@@ -1,0 +1,18 @@
+# Environment variables (very important)
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor / IDE files
+.vscode/
+.idea/
+
+# Log files
+*.log
+
+# Optional: general build artifacts
+dist/
+build/
