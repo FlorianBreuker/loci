@@ -13,12 +13,14 @@ stages:
   - build
   - deploy
 
+# Testing backend
 test-backend:
   stage: test
   script:
     - cd backend
     - mvn -B clean install
 
+# Testing frontend
 test-frontend:
   stage: test
   image: node:24
@@ -32,6 +34,7 @@ test-frontend:
       - frontend/dist
     expire_in: 1 hour
 
+# Testing e2e
 e2e-test:
   stage: test
   image: registry.reset.inso-w.at/pub/docker/cypress:latest
@@ -57,6 +60,7 @@ e2e-test:
       - '**/cypress/screenshots/*.png'
       - '**/cypress/reports/html/**'
 
+# Gitinspector
 gitinspector:
   stage: test
   image: registry.reset.inso-w.at/pub/docker/gitinspector:latest
@@ -67,7 +71,7 @@ gitinspector:
       - gitinspector.html
     expire_in: 1 hour
 
-
+# Building image for registry
 build-image:
   stage: build
   script:
@@ -79,6 +83,7 @@ build-image:
   only:
     - master
 
+# Deploying image on cluster
 deploy:
   stage: deploy
   environment:
