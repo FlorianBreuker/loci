@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -15,7 +16,9 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "posts")
@@ -23,13 +26,13 @@ public class Post {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long postId;
+    private Long id;
 
     @Column(nullable = true, length = 500)
     private String content;
 
     @Column(nullable = false)
-    private LocalDateTime timestamp;
+    private LocalDateTime createdAt;
 
     @Column(nullable = true, length = 500)
     private String advertiser;
@@ -37,30 +40,156 @@ public class Post {
     @Transient
     private int likes;
 
-    // A post is created by one user
-    @ManyToOne
-    @JoinColumn(name = "author_id")
-    private User author;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id", nullable = false)
+    private ApplicationUser author;
 
-    // A post can be liked by many users
     @ManyToMany(mappedBy = "likedPosts")
-    private List<User> likedBy;
+    private List<ApplicationUser> likedBy = new ArrayList<>();
 
-    // A post can have many comments
-    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL)
-    private List<Comment> comments;
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Comment> comments = new ArrayList<>();
 
-    // A post can belong to many collections
     @ManyToMany(mappedBy = "posts")
-    private List<Collection> collections;
+    private List<Collection> collections = new ArrayList<>();
 
-    // A post contains exactly one image
-    @OneToOne(mappedBy = "post", cascade = CascadeType.ALL)
-    private Image images;
+    @OneToOne(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Image image;
 
-    // A post has many tags
-    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL)
-    private List<PostTag> postTags;
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PostTag> postTags = new ArrayList<>();
 
-    // Constructors, Getters, and Setters...
+    public void addComment(Comment comment) {
+        comments.add(comment);
+        comment.setPost(this);
+    }
+
+    public void removeComment(Comment comment) {
+        comments.remove(comment);
+        comment.setPost(null);
+    }
+
+    public void addPostTag(PostTag postTag) {
+        postTags.add(postTag);
+        postTag.setPost(this);
+    }
+
+    public void removePostTag(PostTag postTag) {
+        postTags.remove(postTag);
+        postTag.setPost(null);
+    }
+
+    public void setImage(Image image) {
+        if (image == null) {
+            if (this.image != null) {
+                this.image.setPost(null);
+            }
+        } else {
+            image.setPost(this);
+        }
+        this.image = image;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public String getAdvertiser() {
+        return advertiser;
+    }
+
+    public void setAdvertiser(String advertiser) {
+        this.advertiser = advertiser;
+    }
+
+    public int getLikes() {
+        return likes;
+    }
+
+    public void setLikes(int likes) {
+        this.likes = likes;
+    }
+
+    public ApplicationUser getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(ApplicationUser author) {
+        this.author = author;
+    }
+
+    public List<ApplicationUser> getLikedBy() {
+        return likedBy;
+    }
+
+    public void setLikedBy(List<ApplicationUser> likedBy) {
+        this.likedBy = likedBy;
+    }
+
+    public List<Comment> getComments() {
+        return comments;
+    }
+
+    public void setComments(List<Comment> comments) {
+        this.comments = comments;
+    }
+
+    public List<Collection> getCollections() {
+        return collections;
+    }
+
+    public void setCollections(List<Collection> collections) {
+        this.collections = collections;
+    }
+
+    public Image getImage() {
+        return image;
+    }
+
+    public List<PostTag> getPostTags() {
+        return postTags;
+    }
+
+    public void setPostTags(List<PostTag> postTags) {
+        this.postTags = postTags;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Post that)) {
+            return false;
+        }
+        return Objects.equals(id, that.id)
+            && Objects.equals(content, that.content)
+            && Objects.equals(createdAt, that.createdAt)
+            && Objects.equals(author, that.author);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, content, createdAt, author);
+    }
 }
