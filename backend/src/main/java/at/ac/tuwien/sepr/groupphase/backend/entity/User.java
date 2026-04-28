@@ -1,6 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -42,6 +51,7 @@ public class User {
     @Column(nullable = false)
     private Boolean isBanned;
 
+    // A user follows many other users
     @ManyToMany
     @JoinTable(
         name = "user_follows",
@@ -50,15 +60,19 @@ public class User {
     )
     private List<User> following;
 
+    // A user is followed many other users
     @ManyToMany(mappedBy = "following")
     private List<User> followers;
 
+    // A user creates many collections
     @OneToMany(mappedBy = "creator")
     private List<Collection> collections;
 
+    // A user authors many posts
     @OneToMany(mappedBy = "author")
     private List<Post> posts;
 
+    // A user likes many posts
     @ManyToMany
     @JoinTable(
         name = "user_likes_post",
@@ -67,15 +81,19 @@ public class User {
     )
     private List<Post> likedPosts;
 
+    // A user authors many comments
     @OneToMany(mappedBy = "author")
     private List<Comment> comments;
 
+    // A user authors receives many notifications
     @OneToMany(mappedBy = "recipient")
     private List<Notification> receivedNotifications;
 
+    // A user authors triggers many notifications
     @OneToMany(mappedBy = "actor")
     private List<Notification> triggeredNotifications;
 
+    // A user preference many tags
     @ManyToMany
     @JoinTable(
         name = "user_tag_preferences",

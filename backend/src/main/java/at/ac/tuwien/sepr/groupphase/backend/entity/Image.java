@@ -1,9 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
-import jakarta.persistence.*;
-
-import java.util.UUID;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "images")
@@ -40,9 +47,10 @@ public class Image {
     @Enumerated(EnumType.STRING)
     private LocationAccuracy locationAccuracy;
 
-    @ManyToOne
+    // An image belongs to one post
+    @OneToOne
     @JoinColumn(name = "post_id")
-    private Post post; // "features" relationship
+    private Post post;
 
     // Constructors, Getters, and Setters...
 }

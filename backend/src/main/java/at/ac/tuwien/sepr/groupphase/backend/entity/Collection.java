@@ -1,9 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
-import jakarta.persistence.*;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 import java.util.List;
-import java.util.UUID;
 
 @Entity
 @Table(name = "collections")
@@ -16,10 +25,12 @@ public class Collection {
     @Column(nullable = false, length = 255)
     private String name;
 
+    // A collection has one creator
     @ManyToOne
     @JoinColumn(name = "creator_id")
     private User creator;
 
+    // A collection has many posts in it (can be empty)
     @ManyToMany
     @JoinTable(
         name = "collection_posts",
