@@ -220,6 +220,7 @@ public class DataGenerator {
             }
             post.setPostTags(postTags);
 
+            postRepository.save(post);
             persistedPosts.add(post);
         }
         return persistedPosts;
@@ -244,6 +245,8 @@ public class DataGenerator {
         img.setLongitude(-180.0 + (random.nextDouble() * 360.0));
 
         img.setLocationAccuracy(LocationAccuracy.values()[random.nextInt(LocationAccuracy.values().length)]);
+
+        img.setCreatedAt(post.getCreatedAt());
 
         img.setPost(post);
         return img;
