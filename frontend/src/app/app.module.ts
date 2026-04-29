@@ -1,3 +1,5 @@
+import { TuiRoot, provideTaiga } from "@taiga-ui/core";
+import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import {BrowserModule} from '@angular/platform-browser';
 import {NgModule, provideZoneChangeDetection} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
@@ -27,11 +29,15 @@ import {httpInterceptorProviders} from './interceptors';
     AppRoutingModule,
     ReactiveFormsModule,
     NgbModule,
-    FormsModule],
+    FormsModule,
+      BrowserAnimationsModule,
+      TuiRoot
+],
   providers: [
     httpInterceptorProviders,
     provideHttpClient(withInterceptorsFromDi()),
     provideZoneChangeDetection(),
-  ] })
+      provideTaiga()
+] })
 export class AppModule {
 }
