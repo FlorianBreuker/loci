@@ -1,0 +1,77 @@
+package at.ac.tuwien.sepr.groupphase.backend.service.mapper;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TagDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Component
+public class UserMapper {
+    private final PasswordEncoder passwordEncoder;
+
+    public UserMapper(PasswordEncoder passwordEncoder) {
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    public ApplicationUser userCreateToEntity(UserCreateDto create) {
+        ApplicationUser user = new ApplicationUser();
+        user.setEmail(create.email());
+        user.setUsername(create.username());
+        user.setDisplayName(create.username());
+        user.setPassword(passwordEncoder.encode(create.password()));
+        user.setMemberSince(LocalDateTime.now());
+        user.setBiography(create.biography());
+
+        return user;
+    }
+
+    public UserProfileDto userEntityToUserProfileDto(ApplicationUser applicationUser) {
+        List<TagDetailDto> userPreferences = new ArrayList<>();
+        for (Tag tag : applicationUser.getPreferences()
+        ) {
+            userPreferences.add(new TagDetailDto(tag.getName(), tag.getType()));
+        }
+
+
+        List<PostSummaryDto> postSummaries = new ArrayList<>();
+        for (var post : applicationUser.getPosts()) {
+            List<String> tagNames = new ArrayList<>();
+
+            for (var postTag : post.getPostTags()) {
+                tagNames.add(postTag.getTag().getName());
+            }
+
+            postSummaries.add(new PostSummaryDto(
+                post.getId(),
+                post.getContent(),
+                post.getCreatedAt(),
+                post.getImage().getImageUrl(),
+                tagNames
+            ));
+        }
+
+        return new UserProfileDto(
+            applicationUser.getId(),
+            applicationUser.getUsername(),
+            applicationUser.getDisplayName(),
+            applicationUser.getAvatarUrl(),
+            applicationUser.getEmail(),
+            applicationUser.getDateOfBirth(),
+            applicationUser.getMemberSince(),
+            applicationUser.getBiography(),
+            applicationUser.getIsAdmin(),
+            applicationUser.getIsBanned(),
+            userPreferences,
+            postSummaries
+        );
+    }
+}
+

@@ -1,0 +1,10 @@
+a {
+  --tui-stroke-width: 2px; /* Base thickness for stroked icons */
+  color: var(--tui-text-primary);
+}
+
+a.active-link {
+  --tui-stroke-width: 2.5px; /* Thickens stroked icons like @tui.mail */
+  stroke: currentColor;
+  stroke-width: 1px;
+}

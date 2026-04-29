@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  max-inline-size: 32rem;
+}
+
+form {
+  margin: 1.25rem 0;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+}
+
+tui-textfield label,
+tui-textfield input,
+tui-textfield textarea {
+  transition: unset !important;
+  margin-bottom: 0 !important;
+}
+
+tui-textfield {
+  --tui-duration: 0.2s;
+}
