@@ -1,0 +1,45 @@
+<div class="profile" *ngIf="profile$ | async as profile">
+  <div class="header">
+    <tui-avatar size="xl" [src]="profile.avatarUrl" ></tui-avatar>
+    <div class="info">
+      <div class="names">
+        <div class="username">@{{ profile.username }}</div>
+        <div class="display">{{ profile.displayName }}</div>
+      </div>
+      <div class="bio">{{ profile.biography }}</div>
+      <div class="stats">
+        <span><b>{{ profile.postCount }}</b> Posts</span>
+        <span><b>{{ profile.followerCount }}</b> Followers</span>
+        <span><b>{{ profile.followingCount }}</b> Following</span>
+      </div>
+    </div>
+  </div>
+
+  <tui-tabs [(activeItemIndex)]="activeTab">
+    <button tuiTab>Posts</button>
+    <button tuiTab>Map</button>
+    <button tuiTab>Collections</button>
+  </tui-tabs>
+
+  <div class="tab-content" [ngSwitch]="activeTab">
+    <div *ngSwitchCase="0">
+      <div class="posts-grid">
+        <a class="post" *ngFor="let p of profile.recentPosts" [href]="p.imageUrl" target="_blank" rel="noopener noreferrer">
+          <img [src]="p.imageUrl" alt="post preview" loading="lazy" />
+        </a>
+      </div>
+    </div>
+
+    <div *ngSwitchCase="1" class="placeholder">
+      Map content coming soon.
+    </div>
+
+    <div *ngSwitchCase="2" class="placeholder">
+      Collections content coming soon.
+    </div>
+  </div>
+</div>
+
+<div class="empty" *ngIf="(profile$ | async) === null">
+  Profile not found.
+</div>

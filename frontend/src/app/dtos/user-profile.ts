@@ -1,0 +1,12 @@
+import { PostPreviewDto } from './post-preview';
+
+export interface UserProfileDto {
+  username: string;
+  displayName: string;
+  avatarUrl: string;
+  biography: string;
+  postCount: number;
+  followerCount: number;
+  followingCount: number;
+  recentPosts: PostPreviewDto[];
+}

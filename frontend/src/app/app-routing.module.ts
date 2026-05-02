@@ -8,7 +8,8 @@ import {MessageComponent} from './components/message/message.component';
 const routes: Routes = [
   {path: '', component: HomeComponent},
   {path: 'login', component: LoginComponent},
-  {path: 'message', canActivate: mapToCanActivate([AuthGuard]), component: MessageComponent}
+  {path: 'message', canActivate: mapToCanActivate([AuthGuard]), component: MessageComponent},
+  {path: 'profile/:username', loadComponent: () => import('./components/profile/profile.component').then(m => m.ProfileComponent)}
 ];
 
 @NgModule({
