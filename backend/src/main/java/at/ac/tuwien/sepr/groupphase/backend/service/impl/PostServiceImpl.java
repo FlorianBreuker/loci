@@ -18,11 +18,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class PostServiceImpl implements PostService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final double MODERATE_PRIVACY_OFFSET = 0.02; //+/- 1.1km
     private final PostRepository postRepository;
     private final ApplicationUserRepository userRepository;
     private final ImgBbRepository imgBbRepository;
@@ -50,6 +52,28 @@ public class PostServiceImpl implements PostService {
         post.setAuthor(author);
 
         Image imageMetadata = postMapper.postCreateDtoToImageEntity(dto);
+
+        if (imageMetadata.getLocationAccuracy() != null) {
+            switch (imageMetadata.getLocationAccuracy()) {
+                case HIDDEN:
+                    imageMetadata.setLatitude(null);
+                    imageMetadata.setLongitude(null);
+                    break;
+                case MODERATE:
+                    if (imageMetadata.getLatitude() != null && imageMetadata.getLongitude() != null) {
+                        double latOffset = (ThreadLocalRandom.current().nextDouble() - 0.5) * MODERATE_PRIVACY_OFFSET;
+                        double lngOffset = (ThreadLocalRandom.current().nextDouble() - 0.5) * MODERATE_PRIVACY_OFFSET;
+
+                        imageMetadata.setLatitude(imageMetadata.getLatitude() + latOffset);
+                        imageMetadata.setLongitude(imageMetadata.getLongitude() + lngOffset);
+                    }
+                    break;
+                case PRECISE:
+                default:
+                    LOGGER.trace("No coordinate modification needed for accuracy: {}", imageMetadata.getLocationAccuracy());
+                    break;
+            }
+        }
 
         ImgBbResponse imgBbResponse = imgBbRepository.save(dto.image());
 

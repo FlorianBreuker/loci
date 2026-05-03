@@ -67,7 +67,7 @@ public class PostEndpointTest implements TestData {
     public void setup() {
         postRepository.deleteAll();
         userRepository.deleteAll();
-        userRepository.flush(); // Match the exact MessageEndpointTest setup flow but ensure DB cleans up safely
+        userRepository.flush();
 
         ApplicationUser testUser = new ApplicationUser();
         testUser.setEmail(DEFAULT_USER);

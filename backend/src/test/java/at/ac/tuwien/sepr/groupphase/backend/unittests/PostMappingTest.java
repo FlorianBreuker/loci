@@ -35,7 +35,7 @@ public class PostMappingTest implements TestData {
         postCreateDto = new PostCreateDto(
             TEST_POST_CONTENT, TEST_POST_ADVERTISER,
             TEST_LONGITUDE, TEST_LATITUDE,
-            100, 0.01, 2.8, 50.0, "Canon EOS 5D",
+            TEST_ISO, TEST_SHUTTER_SPEED, TEST_APERTURE, TEST_FOCAL_LENGTH, TEST_CAMERA,
             LocationAccuracy.PRECISE, LocalDateTime.now(), mockFile
         );
     }
@@ -65,11 +65,11 @@ public class PostMappingTest implements TestData {
         assertAll(
             () -> assertEquals(TEST_LONGITUDE, image.getLongitude()),
             () -> assertEquals(TEST_LATITUDE, image.getLatitude()),
-            () -> assertEquals(100, image.getIso()),
-            () -> assertEquals(0.01, image.getShutterSpeed()),
-            () -> assertEquals(2.8, image.getAperture()),
-            () -> assertEquals(50.0, image.getFocalLength()),
-            () -> assertEquals("Canon EOS 5D", image.getCamera()),
+            () -> assertEquals(TEST_ISO, image.getIso()),
+            () -> assertEquals(TEST_SHUTTER_SPEED, image.getShutterSpeed()),
+            () -> assertEquals(TEST_APERTURE, image.getAperture()),
+            () -> assertEquals(TEST_FOCAL_LENGTH, image.getFocalLength()),
+            () -> assertEquals(TEST_CAMERA, image.getCamera()),
             () -> assertEquals(LocationAccuracy.PRECISE, image.getLocationAccuracy()),
             () -> assertNotNull(image.getCreatedAt())
         );
