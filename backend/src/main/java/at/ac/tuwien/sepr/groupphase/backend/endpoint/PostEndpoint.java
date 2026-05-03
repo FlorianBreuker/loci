@@ -33,7 +33,7 @@ public class PostEndpoint {
     @PostMapping(consumes = {"multipart/form-data"})
     public PostSummaryDto create(@Valid @ModelAttribute PostCreateDto postCreateDto, Authentication authentication) {
         LOGGER.info("POST /api/v1/posts with image: {}", postCreateDto.image().getOriginalFilename());
-        String userEmail = authentication.getName();
-        return postService.createPost(postCreateDto, userEmail);
+        String username = authentication.getName();
+        return postService.createPost(postCreateDto, username);
     }
 }

@@ -40,10 +40,10 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
-    public PostSummaryDto createPost(PostCreateDto dto, String userEmail) {
-        LOGGER.debug("Creating new post for user: {}", userEmail);
+    public PostSummaryDto createPost(PostCreateDto dto, String username) {
+        LOGGER.debug("Creating new post for user: {}", username);
 
-        ApplicationUser author = userRepository.findByEmailIgnoreCase(userEmail)
+        ApplicationUser author = userRepository.findByUsernameIgnoreCase(username)
             .orElseThrow(() -> new RuntimeException("User not found"));
 
         Post post = postMapper.postCreateDtoToEntity(dto);
