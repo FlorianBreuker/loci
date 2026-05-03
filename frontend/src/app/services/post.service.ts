@@ -1,16 +1,15 @@
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {HttpClient} from '@angular/common/http';
-import {tap} from 'rxjs/operators';
-import {jwtDecode} from 'jwt-decode';
 import {Globals} from '../global/globals';
+import { PostSummary } from '../dtos/post';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PostService {
 
-  private postBaseUri: string = this.globals.backendUri + '/post';
+  private postBaseUri: string = this.globals.backendUri + '/posts';
 
   constructor(private httpClient: HttpClient, private globals: Globals) {
   }
@@ -22,7 +21,7 @@ export class PostService {
    * @return an Observable for the created post
    */
   create(post: FormData
-  ): Observable<any>{
-    return this.httpClient.post(`${this.postBaseUri}`, post);
+  ): Observable<PostSummary>{
+    return this.httpClient.post<PostSummary>(`${this.postBaseUri}`, post);
   }
 }

@@ -1,7 +1,7 @@
 import {BrowserModule} from '@angular/platform-browser';
 import {NgModule, provideZoneChangeDetection} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
+import {provideHttpClient, withInterceptors, withInterceptorsFromDi} from '@angular/common/http';
 import {AppRoutingModule} from './app-routing.module';
 import {AppComponent} from './app.component';
 import {HomeComponent} from './components/home/home.component';
@@ -19,6 +19,7 @@ import {
 import {TuiCardLarge, TuiForm, TuiHeader} from "@taiga-ui/layout";
 import {provideAnimationsAsync} from "@angular/platform-browser/animations/async";
 import {HeaderComponent} from "./components/header/header.component";
+import { errorInterceptor } from './interceptors/error.interceptor';
 
 @NgModule({
   declarations: [
@@ -35,7 +36,10 @@ import {HeaderComponent} from "./components/header/header.component";
   ],
   providers: [
     httpInterceptorProviders,
-    provideHttpClient(withInterceptorsFromDi()),
+    provideHttpClient(
+      withInterceptorsFromDi(), 
+      withInterceptors([errorInterceptor])
+    ),
     provideZoneChangeDetection(),
     provideAnimationsAsync(),
     provideTaiga()

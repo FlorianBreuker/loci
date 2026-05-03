@@ -32,6 +32,7 @@ import {
   TuiInput,
   TuiLabel,
   TuiNotification,
+  TuiNotificationService,
   TuiTextfield,
   TuiTitle
 } from '@taiga-ui/core';
@@ -45,6 +46,9 @@ import { TuiPlatform } from '@taiga-ui/cdk/directives/platform';
 import L from 'leaflet';
 import { PostService } from '../../services/post.service';
 import { Router } from '@angular/router';
+import { PostSummary } from '../../dtos/post';
+import { MaskitoOptions } from '@maskito/core';
+import { maskitoAddOnFocusPlugin, maskitoCaretGuard, maskitoNumberOptionsGenerator, maskitoRemoveOnBlurPlugin } from '@maskito/kit';
 
 const iconDefault = L.icon({
   iconRetinaUrl: 'assets/marker-icon-2x.png',
@@ -128,8 +132,9 @@ export class UploadComponent implements OnDestroy {
   protected readonly accuracyOptions: LocationAccuracy[] = Object.values(LocationAccuracy);
 
   constructor(
-    private service: PostService,
-    private router: Router
+    private postService: PostService,
+    private router: Router,
+    private notifications: TuiNotificationService
   ) {
     effect(() => {
       if (this.index() === 1) {
@@ -175,9 +180,9 @@ export class UploadComponent implements OnDestroy {
       if (!exif) return;
 
       const camera = [exif['Make'], exif['Model']].filter(Boolean).join(' ').trim();
-      const aperture = exif['FNumber'] ? `f/${exif['FNumber']}` : '';
-      const shutterSpeed = exif['ExposureTime'] ? this.formatShutterSpeed(exif['ExposureTime']) : '';
-      const focalLength = exif['FocalLength'] ? `${exif['FocalLength']}mm` : '';
+      const aperture = exif['FNumber'] ? String(exif['FNumber']) : '';
+      const shutterSpeed = exif['ExposureTime'] ? String(exif['ExposureTime']) : '';
+      const focalLength = exif['FocalLength'] ? String(exif['FocalLength']) : '';
       const iso = exif['ISO'] ? String(exif['ISO']) : '';
       const time: [TuiDay, TuiTime] | null = exif['DateTimeOriginal'] ? this.dateToTui(exif['DateTimeOriginal']) : null;
 
@@ -191,9 +196,16 @@ export class UploadComponent implements OnDestroy {
     }
   }
 
+  private dateToTui(date: Date): [TuiDay, TuiTime] {
+    return [
+      new TuiDay(date.getFullYear(), date.getMonth(), date.getDate()),
+      new TuiTime(date.getHours(), date.getMinutes(), date.getSeconds()),
+    ];
+  }
+
   private initMap(): void {
-    const lat = this.form.value.latitude ?? 51.505;
-    const lng = this.form.value.longitude ?? -0.09;
+    const lat = this.form.value.latitude ?? 48.19866529820715;
+    const lng = this.form.value.longitude ?? 16.368457232991677;
     const hasCoords = this.form.value.latitude !== null && this.form.value.longitude !== null;
 
     if (this.map) {
@@ -235,19 +247,6 @@ export class UploadComponent implements OnDestroy {
         this.form.patchValue({ latitude: position.lat, longitude: position.lng });
       });
     }
-  }
-
-  private formatShutterSpeed(value: number): string {
-    if (value >= 1) return `${value}s`;
-    const denominator = Math.round(1 / value);
-    return `1/${denominator}s`;
-  }
-
-  private dateToTui(date: Date): [TuiDay, TuiTime] {
-    return [
-      new TuiDay(date.getFullYear(), date.getMonth(), date.getDate()),
-      new TuiTime(date.getHours(), date.getMinutes(), date.getSeconds()),
-    ];
   }
 
   protected getAccuracyInfo(): string {
@@ -326,11 +325,31 @@ export class UploadComponent implements OnDestroy {
       formData.append('iso', values.iso ?? '');
       formData.append('latitude', String(values.latitude ?? ''));
       formData.append('longitude', String(values.longitude ?? ''));
-      formData.append('accuracy', values.accuracy ?? LocationAccuracy.PRECISE);
-      formData.append('caption', values.caption ?? '');
-      formData.append('time', values.time?.toString() ?? '');
+      formData.append('locationAccuracy', values.accuracy ?? LocationAccuracy.HIDDEN);
+      formData.append('content', values.caption ?? '');
 
-      // TODO: Implement api call to create post.
+      const [tuiDay, tuiTime] = values.time ?? [null, null];
+      if (tuiDay && tuiTime) {
+        const formatted = `${tuiDay.getFormattedDay('yyyy/mm/dd', '-')}T${tuiTime.toString()}`;
+        formData.append('imageCreatedAt', formatted);
+      }
+
+      let observable: Observable<PostSummary> = this.postService.create(formData);
+      observable.subscribe({
+        next: () => {
+          this.notifications.open("Your creation has been published.", {
+            label: 'Posted:',
+            appearance: 'positive',
+            autoClose: 3000
+          }).subscribe();
+          this.router.navigate(['/feed']);
+        },
+        error: error => {
+          if (error.status === 404) {
+            this.router.navigate(['/feed']);
+          }
+        }
+      });
     }
   }
 
