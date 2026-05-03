@@ -8,6 +8,7 @@ import { HomeComponent } from "./components/home/home.component";
 import { LayoutComponent } from './components/layout/layout.component';
 import {AuthLayoutComponent} from "./components/auth-layout/auth-layout.component";
 import {SignUpComponent} from "./components/sign-up/sign-up.component";
+import { UploadComponent } from './components/upload/upload.component';
 
 const routes: Routes = [
   {
@@ -32,6 +33,7 @@ const routes: Routes = [
     canActivate: mapToCanActivate([AuthGuard]),
     children: [
       { path: 'feed', component: HomeComponent },
+      { path: 'upload', component: UploadComponent },
       { path: 'message', component: MessageComponent }
     ]
   },
