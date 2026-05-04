@@ -47,8 +47,6 @@ import L from 'leaflet';
 import { PostService } from '../../services/post.service';
 import { Router } from '@angular/router';
 import { PostSummary } from '../../dtos/post';
-import { MaskitoOptions } from '@maskito/core';
-import { maskitoAddOnFocusPlugin, maskitoCaretGuard, maskitoNumberOptionsGenerator, maskitoRemoveOnBlurPlugin } from '@maskito/kit';
 
 const iconDefault = L.icon({
   iconRetinaUrl: 'assets/marker-icon-2x.png',
@@ -362,8 +360,6 @@ export class UploadComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.map) {
-      this.map.remove();
-    }
+    this.destroyMap()
   }
 }
