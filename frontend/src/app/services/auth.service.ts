@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {AuthRequest} from '../dtos/auth-request';
 import {Observable} from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import {HttpClient} from '@angular/common/http';
 import {tap} from 'rxjs/operators';
 import {jwtDecode} from 'jwt-decode';
 import {Globals} from '../global/globals';
@@ -65,6 +65,17 @@ export class AuthService {
       }
     }
     return 'UNDEFINED';
+  }
+
+  getUserName(): string {
+    const fullToken = this.getToken();
+    if (!fullToken) {
+      return "";
+    }
+    const token = fullToken.replace('Bearer ', '').trim();
+    const decodedToken = jwtDecode(token);
+    console.log(decodedToken);
+    return decodedToken.sub || "";
   }
 
   private setToken(authResponse: string) {
