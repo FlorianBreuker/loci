@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
@@ -66,4 +67,13 @@ public interface UserService extends UserDetailsService {
      * @return the UserProfileDto, if successful
      */
     UserProfileDto create(UserCreateDto userCreateDto) throws ValidationException, ConflictException;
+
+    /**
+     * Change the password of an authenticated user.
+     *
+     * @param username              the authenticated username
+     * @param userPasswordChangeDto current and new password
+     * @throws ValidationException if validation fails
+     */
+    void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException;
 }
