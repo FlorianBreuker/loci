@@ -16,6 +16,12 @@
         <tui-icon icon="@tui.mail"/>
       </a>
 
+      <a routerLink="/settings"
+         class="fs-2 text-decoration-none"
+         style="cursor: pointer;">
+        <tui-icon icon="@tui.settings"/>
+      </a>
+
       <a (click)="authService.logoutUser()"
          routerLink="/signin"
          class="fs-2 text-decoration-none"

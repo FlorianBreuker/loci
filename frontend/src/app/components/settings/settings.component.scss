@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #222222;
+  padding: 40px 0;
+}
+
+/* Column layout */
+.settings-grid {
+  display: flex;
+  gap: 1.2rem;
+}
+
+.left-column,
+.right-column {
+  flex: 1;
+}
+
+.settings-wrapper {
+  margin-top: 40px;
+}
+
+@media (max-width: 700px) {
+  .columns {
+    flex-direction: column;
+  }
+}
+
+/* Avatar layout */
+.avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.col-9 {
+  flex: 1;
+}
+
+.col-2 {
+  flex: 0 0 auto;
+}
+
+/*Text above preferences*/
+.preferences {
+  font-size: 1.2rem !important;
+  margin-bottom: 0.25rem;
+}
+
+
+

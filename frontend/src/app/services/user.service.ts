@@ -13,10 +13,17 @@ export class UserService {
   }
 
   /**
-   * Sign up a new user.
+   * Sign up a new user
    */
   signUp(formData: FormData): Observable<any> {
     return this.httpClient.post(`${this.userBaseUri}`, formData);
   }
 
+  //TODO missing implementation of update
+  /**
+   * Updates user information
+   */
+  update(formData: FormData): Observable<any> {
+    return this.httpClient.post(`${this.userBaseUri}`, formData);
+  }
 }
