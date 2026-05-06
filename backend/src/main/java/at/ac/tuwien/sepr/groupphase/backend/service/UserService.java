@@ -1,10 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
+import java.util.List;
 
 public interface UserService extends UserDetailsService {
 
@@ -30,6 +36,14 @@ public interface UserService extends UserDetailsService {
     ApplicationUser findApplicationUserByEmail(String email);
 
     /**
+     * Find an application user based on the username.
+     *
+     * @param username the username
+     * @return a application user
+     */
+    ApplicationUser findApplicationUserByUsername(String username);
+
+    /**
      * Log in a user.
      *
      * @param userLoginDto login credentials
@@ -37,4 +51,19 @@ public interface UserService extends UserDetailsService {
      * @throws org.springframework.security.authentication.BadCredentialsException if credentials are bad
      */
     String login(UserLoginDto userLoginDto);
+
+    /**
+     * Find all user entries ordered by their id (descending).
+     *
+     * @return ordered list of all user entries
+     */
+    List<UserProfileDto> findAll();
+
+    /**
+     * Create a user.
+     *
+     * @param userCreateDto user data
+     * @return the UserProfileDto, if successful
+     */
+    UserProfileDto create(UserCreateDto userCreateDto) throws ValidationException, ConflictException;
 }

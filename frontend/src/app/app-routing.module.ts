@@ -1,20 +1,54 @@
-import {NgModule} from '@angular/core';
-import {mapToCanActivate, RouterModule, Routes} from '@angular/router';
-import {HomeComponent} from './components/home/home.component';
-import {LoginComponent} from './components/login/login.component';
-import {AuthGuard} from './guards/auth.guard';
-import {MessageComponent} from './components/message/message.component';
+import { NgModule } from '@angular/core';
+import { mapToCanActivate, RouterModule, Routes } from '@angular/router';
+import { SignInComponent } from './components/sign-in/sign-in.component';
+import { AuthGuard } from './guards/auth.guard';
+import { MessageComponent } from './components/message/message.component';
+import { rootRedirectGuard } from './guards/root-redirect.guard';
+import { HomeComponent } from './components/home/home.component';
+import { LayoutComponent } from './components/layout/layout.component';
+import { AuthLayoutComponent } from './components/auth-layout/auth-layout.component';
+import { SignUpComponent } from './components/sign-up/sign-up.component';
+import { ProfileComponent } from './components/profile/profile.component';
 
 const routes: Routes = [
-  {path: '', component: HomeComponent},
-  {path: 'login', component: LoginComponent},
-  {path: 'message', canActivate: mapToCanActivate([AuthGuard]), component: MessageComponent},
-  {path: 'profile/:username', loadComponent: () => import('./components/profile/profile.component').then(m => m.ProfileComponent)}
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [rootRedirectGuard],
+    children: []
+  },
+
+  {
+    path: '',
+    component: AuthLayoutComponent,
+    children: [
+      { path: 'signin', component: SignInComponent },
+      { path: 'signup', component: SignUpComponent },
+    ]
+  },
+
+  {
+    path: '',
+    component: LayoutComponent,
+    canActivate: mapToCanActivate([AuthGuard]),
+    children: [
+      { path: 'feed', component: HomeComponent },
+      { path: 'message', component: MessageComponent },
+    ]
+  },
+
+  // US4: Profile route
+  {
+    path: 'profile/:username',
+    canActivate: mapToCanActivate([AuthGuard]),
+    component: ProfileComponent,
+  },
+
+  { path: '**', redirectTo: '' }
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, {useHash: true})],
+  imports: [RouterModule.forRoot(routes, { useHash: true })],
   exports: [RouterModule]
 })
-export class AppRoutingModule {
-}
+export class AppRoutingModule {}

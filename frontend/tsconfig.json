@@ -18,7 +18,6 @@
   },
   "angularCompilerOptions": {
     "fullTemplateTypeCheck": true,
-    "skipLibCheck": true,
     "strictInjectionParameters": true
   }
 }

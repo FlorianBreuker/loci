@@ -1,0 +1,159 @@
+package at.ac.tuwien.sepr.groupphase.backend.service.impl;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
+import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
+import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
+import at.ac.tuwien.sepr.groupphase.backend.service.TagService;
+import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import at.ac.tuwien.sepr.groupphase.backend.service.mapper.UserMapper;
+import at.ac.tuwien.sepr.groupphase.backend.service.validator.UserValidator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+@Service
+public class UserServiceImpl implements UserService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private final ApplicationUserRepository userRepository;
+    private final ImgBbRepository imgBbRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtTokenizer jwtTokenizer;
+    private final UserMapper userMapper;
+
+    private final UserValidator userValidator;
+    private final TagService tagService;
+
+    @Autowired
+    public UserServiceImpl(
+        ApplicationUserRepository userRepository,
+        ImgBbRepository imgBbRepository,
+        PasswordEncoder passwordEncoder,
+        JwtTokenizer jwtTokenizer,
+        UserMapper userMapper,
+        UserValidator userValidator, TagService tagService) {
+        this.userRepository = userRepository;
+        this.imgBbRepository = imgBbRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtTokenizer = jwtTokenizer;
+        this.userMapper = userMapper;
+        this.userValidator = userValidator;
+        this.tagService = tagService;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        LOGGER.debug("Load all user by email");
+        try {
+            ApplicationUser applicationUser = findApplicationUserByEmail(email);
+
+            List<GrantedAuthority> grantedAuthorities;
+            if (applicationUser.getIsAdmin()) {
+                grantedAuthorities = AuthorityUtils.createAuthorityList("ROLE_ADMIN", "ROLE_USER");
+            } else {
+                grantedAuthorities = AuthorityUtils.createAuthorityList("ROLE_USER");
+            }
+
+            return new User(applicationUser.getUsername(),
+                applicationUser.getPassword(),
+                !applicationUser.getIsBanned(),
+                true,
+                true,
+                !applicationUser.getIsBanned(),
+                grantedAuthorities
+            );
+        } catch (NotFoundException e) {
+            throw new UsernameNotFoundException(e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public ApplicationUser findApplicationUserByEmail(String email) {
+        LOGGER.debug("Find application user by email");
+        return userRepository.findByEmailIgnoreCase(email).orElseThrow(() -> new NotFoundException("No user found with email: " + email));
+    }
+
+    @Override
+    public ApplicationUser findApplicationUserByUsername(String username) {
+        LOGGER.debug("Find application user by username");
+        return userRepository.findByUsernameIgnoreCase(username).orElseThrow(() -> new NotFoundException("No user found with username: " + username));
+    }
+
+    @Override
+    public String login(UserLoginDto userLoginDto) {
+        UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
+        if (userDetails.isAccountNonExpired() && userDetails.isAccountNonLocked() && userDetails.isCredentialsNonExpired() && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())
+        ) {
+            List<String> roles = userDetails.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+            return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles);
+        }
+        throw new BadCredentialsException("Username or password is incorrect or account is locked");
+    }
+
+    @Override
+    @Transactional
+    public List<UserProfileDto> findAll() {
+        LOGGER.debug("Find all users");
+        List<ApplicationUser> users = userRepository.findAllByOrderByIdDesc();
+
+        List<UserProfileDto> userProfiles = new ArrayList<>();
+        for (ApplicationUser user : users
+        ) {
+            userProfiles.add(userMapper.userEntityToUserProfileDto(user));
+        }
+        return userProfiles;
+    }
+
+    @Override
+    public UserProfileDto create(UserCreateDto userCreateDto) throws ValidationException, ConflictException {
+        userValidator.validateForCreate(userCreateDto);
+
+        ApplicationUser newUser = userMapper.userCreateToEntity(userCreateDto);
+
+        List<Tag> userTags = new ArrayList<>();
+        userTags.addAll(Arrays.stream(userCreateDto.locations())
+            .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
+            .toList());
+
+        userTags.addAll(Arrays.stream(userCreateDto.preferences())
+            .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
+            .toList());
+
+        newUser.setPreferences(userTags);
+
+        if (userCreateDto.avatar() != null && !userCreateDto.avatar().isEmpty()) {
+            ImgBbResponse response = imgBbRepository.save(userCreateDto.avatar());
+            newUser.setAvatarUrl(response.data().thumb().url());
+        }
+
+        userRepository.save(newUser);
+        return userMapper.userEntityToUserProfileDto(newUser);
+    }
+}

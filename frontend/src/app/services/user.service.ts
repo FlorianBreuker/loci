@@ -1,0 +1,32 @@
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Globals } from '../global/globals';
+import { UserProfileDto } from '../dtos/user-profile';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UserService {
+  private readonly http = inject(HttpClient);
+  private readonly globals = inject(Globals);
+
+  private readonly userBaseUri: string = this.globals.backendUri + '/users';
+
+  /**
+   * Sign up a new user.
+   */
+  signUp(formData: FormData): Observable<any> {
+    return this.http.post(`${this.userBaseUri}`, formData);
+  }
+
+  /**
+   * Fetch the public profile for a given username.
+   * Replaces the deleted UserApiService.getUserProfile().
+   */
+  getUserProfile(username: string): Observable<UserProfileDto> {
+    return this.http.get<UserProfileDto>(
+      `${this.userBaseUri}/${encodeURIComponent(username)}`
+    );
+  }
+}

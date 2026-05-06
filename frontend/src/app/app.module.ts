@@ -1,39 +1,45 @@
 import {BrowserModule} from '@angular/platform-browser';
-import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {NgModule, provideZoneChangeDetection} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
- import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-
+import {provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
 import {AppRoutingModule} from './app-routing.module';
 import {AppComponent} from './app.component';
-import {HeaderComponent} from './components/header/header.component';
-import {FooterComponent} from './components/footer/footer.component';
 import {HomeComponent} from './components/home/home.component';
-import {LoginComponent} from './components/login/login.component';
 import {MessageComponent} from './components/message/message.component';
 import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {httpInterceptorProviders} from './interceptors';
+import {
+  provideTaiga, TuiButton,
+  TuiErrorComponent,
+  TuiInputDirective,
+  TuiLabel, TuiNotificationDirective,
+  TuiRoot,
+  TuiTextfieldComponent, TuiTitle
+} from "@taiga-ui/core";
+import {TuiCardLarge, TuiForm, TuiHeader} from "@taiga-ui/layout";
+import {provideAnimationsAsync} from "@angular/platform-browser/animations/async";
+import {HeaderComponent} from "./components/header/header.component";
 
 @NgModule({
   declarations: [
     AppComponent,
-    HeaderComponent,
-    FooterComponent,
     HomeComponent,
-    LoginComponent,
     MessageComponent,
   ],
   bootstrap: [AppComponent],
   imports: [BrowserModule,
-    BrowserAnimationsModule,
     AppRoutingModule,
     ReactiveFormsModule,
     NgbModule,
-    FormsModule],
+    FormsModule, TuiRoot, TuiTextfieldComponent, TuiErrorComponent, TuiLabel, TuiInputDirective, TuiButton, TuiNotificationDirective, TuiHeader, TuiTitle, TuiCardLarge, TuiForm, HeaderComponent
+  ],
   providers: [
     httpInterceptorProviders,
     provideHttpClient(withInterceptorsFromDi()),
     provideZoneChangeDetection(),
-  ] })
+    provideAnimationsAsync(),
+    provideTaiga()
+  ]
+})
 export class AppModule {
 }

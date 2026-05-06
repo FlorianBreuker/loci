@@ -1,45 +1,52 @@
-<div class="profile" *ngIf="profile$ | async as profile">
-  <div class="header">
-    <tui-avatar size="xl" [src]="profile.avatarUrl" ></tui-avatar>
-    <div class="info">
-      <div class="names">
-        <div class="username">@{{ profile.username }}</div>
-        <div class="display">{{ profile.displayName }}</div>
+@if (profile$ | async; as profile) {
+  <div class="profile">
+    <div class="header">
+      <div tuiAvatar size="xl">
+        <picture>
+          <source [srcset]="profile.avatarUrl"/>
+          <img alt="Avatar" [src]="profile.avatarUrl"/>
+        </picture>
       </div>
-      <div class="bio">{{ profile.biography }}</div>
-      <div class="stats">
-        <span><b>{{ profile.postCount }}</b> Posts</span>
-        <span><b>{{ profile.followerCount }}</b> Followers</span>
-        <span><b>{{ profile.followingCount }}</b> Following</span>
+      <div class="info">
+        <div class="names">
+          <div class="username">@{{ profile.username }}</div>
+          <div class="display">{{ profile.displayName }}</div>
+        </div>
+        <div class="bio">{{ profile.biography }}</div>
+        <div class="stats">
+          <span><b>{{ profile.postCount }}</b> Posts</span>
+          <span><b>{{ profile.followerCount }}</b> Followers</span>
+          <span><b>{{ profile.followingCount }}</b> Following</span>
+        </div>
       </div>
+    </div>
+
+    <tui-tabs [(activeItemIndex)]="activeTab">
+      <button tuiTab>Posts</button>
+      <button tuiTab>Map</button>
+      <button tuiTab>Collections</button>
+    </tui-tabs>
+
+    <div class="tab-content">
+      @switch (activeTab) {
+        @case (0) {
+          <div class="posts-grid">
+            @for (p of profile.recentPosts; track p.imageUrl) {
+              <a class="post" [href]="p.imageUrl" target="_blank" rel="noopener noreferrer">
+                <img [src]="p.imageUrl" alt="post preview" loading="lazy" />
+              </a>
+            }
+          </div>
+        }
+        @case (1) {
+          <div class="placeholder">Map content coming soon.</div>
+        }
+        @case (2) {
+          <div class="placeholder">Collections content coming soon.</div>
+        }
+      }
     </div>
   </div>
-
-  <tui-tabs [(activeItemIndex)]="activeTab">
-    <button tuiTab>Posts</button>
-    <button tuiTab>Map</button>
-    <button tuiTab>Collections</button>
-  </tui-tabs>
-
-  <div class="tab-content" [ngSwitch]="activeTab">
-    <div *ngSwitchCase="0">
-      <div class="posts-grid">
-        <a class="post" *ngFor="let p of profile.recentPosts" [href]="p.imageUrl" target="_blank" rel="noopener noreferrer">
-          <img [src]="p.imageUrl" alt="post preview" loading="lazy" />
-        </a>
-      </div>
-    </div>
-
-    <div *ngSwitchCase="1" class="placeholder">
-      Map content coming soon.
-    </div>
-
-    <div *ngSwitchCase="2" class="placeholder">
-      Collections content coming soon.
-    </div>
-  </div>
-</div>
-
-<div class="empty" *ngIf="(profile$ | async) === null">
-  Profile not found.
-</div>
+} @else {
+  <div class="empty">Profile not found.</div>
+}

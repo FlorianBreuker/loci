@@ -6,10 +6,10 @@ import {UntypedFormBuilder, NgForm} from '@angular/forms';
 import {AuthService} from '../../services/auth.service';
 
 @Component({
-    selector: 'app-message',
-    templateUrl: './message.component.html',
-    styleUrls: ['./message.component.scss'],
-    standalone: false
+  selector: 'app-message',
+  templateUrl: './message.component.html',
+  styleUrls: ['./message.component.scss'],
+  standalone: false
 })
 export class MessageComponent implements OnInit {
 
@@ -25,9 +25,6 @@ export class MessageComponent implements OnInit {
   message: Message[] = [];
 
   constructor(private messageService: MessageService,
-              private ngbPaginationConfig: NgbPaginationConfig,
-              private formBuilder: UntypedFormBuilder,
-              private cd: ChangeDetectorRef,
               private authService: AuthService,
               private modalService: NgbModal) {
   }
