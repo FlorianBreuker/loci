@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
@@ -155,5 +156,16 @@ public class UserServiceImpl implements UserService {
 
         userRepository.save(newUser);
         return userMapper.userEntityToUserProfileDto(newUser);
+    }
+
+    // Created with AI-support
+    @Override
+    @Transactional
+    public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException {
+        ApplicationUser user = findApplicationUserByUsername(username);
+        userValidator.validateForPasswordChange(user, userPasswordChangeDto.currentPassword(), userPasswordChangeDto.newPassword());
+
+        user.setPassword(passwordEncoder.encode(userPasswordChangeDto.newPassword()));
+        userRepository.save(user);
     }
 }
