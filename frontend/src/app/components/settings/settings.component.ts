@@ -1,19 +1,22 @@
-import {Component, DestroyRef, OnInit, signal} from '@angular/core';
+import {Component, DestroyRef, OnInit, signal, inject,} from '@angular/core';
 import {
   TuiAvatar,
   TuiFilter,
   TuiInputFiles,
   TuiInputFilesDirective,
   TuiPassword,
-  TuiTextareaComponent, TuiTextareaDirective
+  TuiTextareaComponent,
+  TuiTextareaDirective,
 } from "@taiga-ui/kit";
 import {TuiCardLarge, TuiForm, TuiHeader} from "@taiga-ui/layout";
+import {POLYMORPHEUS_CONTEXT} from '@taiga-ui/polymorpheus';
 import {
   TuiButton, TuiButtonX,
   TuiIcon,
   TuiInputDirective,
   TuiLabel, TuiNotificationService,
   TuiTextfieldComponent,
+  TuiDialogContext,
 } from "@taiga-ui/core";
 import {
   AbstractControl,
@@ -30,7 +33,7 @@ import {UserService} from "../../services/user.service";
 import {AuthService} from "../../services/auth.service";
 
 @Component({
-  selector: 'app-sign-up',
+  selector: 'app-settings',
   imports: [
     TuiButton,
     TuiCardLarge,
@@ -55,7 +58,10 @@ import {AuthService} from "../../services/auth.service";
 })
 export class SettingsComponent implements OnInit {
   protected readonly index = signal(0);
-
+  private readonly context =
+    inject<TuiDialogContext<boolean, void>>(POLYMORPHEUS_CONTEXT, {
+      optional: true,
+    });
   userName: string = "";
   biography: string = "";
   preferences: string[] | undefined;
@@ -196,12 +202,13 @@ export class SettingsComponent implements OnInit {
     //TODO has to be looked over after implementing backend
     this.userService.update(formData).subscribe({
       next: () => {
-        this.router.navigate(['/settings']);
         this.notifications.open("Yor data has been updated", {
           label: 'Save',
           appearance: 'positive',
           autoClose: 5000
         }).subscribe();
+
+        this.context?.completeWith(true);
       },
       error: (err) => {
         let displayMessage = 'An unknown error occurred';
