@@ -27,7 +27,7 @@ import {
   ValidatorFn,
   Validators
 } from "@angular/forms";
-import {Router, RouterLink} from "@angular/router";
+import {Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {UserService} from "../../services/user.service";
 import {AuthService} from "../../services/auth.service";
@@ -55,6 +55,7 @@ import {AuthService} from "../../services/auth.service";
   ],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
+  standalone: true
 })
 export class SettingsComponent implements OnInit {
   protected readonly index = signal(0);
@@ -120,21 +121,6 @@ export class SettingsComponent implements OnInit {
   ];
 
   protected readonly updateForm = new FormGroup({
-    currentPassword: new FormControl<string>('', [
-      Validators.required,
-      Validators.minLength(8),
-      Validators.maxLength(255)
-    ]),
-    password: new FormControl<string>('', [
-      Validators.required,
-      Validators.minLength(8),
-      Validators.maxLength(255)
-    ]),
-    confirmPassword: new FormControl<string>('', [
-      Validators.required,
-      Validators.minLength(8),
-      Validators.maxLength(255)
-    ]),
     avatar: new FormControl<File | null>(null),
     username: new FormControl<string>('', [
       Validators.required,
@@ -146,7 +132,20 @@ export class SettingsComponent implements OnInit {
     ]),
     preferences: new FormControl<string[]>([]),
     locations: new FormControl<string[]>([]),
-  }, {validators: passwordMatchValidator});
+
+    currentPassword: new FormControl<string>('', [
+      Validators.minLength(8),
+      Validators.maxLength(255)
+    ]),
+    newPassword: new FormControl<string>('', [
+      Validators.minLength(8),
+      Validators.maxLength(255)
+    ]),
+    confirmNewPassword: new FormControl<string>('', [
+      Validators.minLength(8),
+      Validators.maxLength(255)
+    ])
+  }, {validators: passwordUpdateValidator});
 
   ngOnInit() {
     // Getting persistent data
@@ -176,6 +175,8 @@ export class SettingsComponent implements OnInit {
   }
 
   onSubmit(): void {
+    console.log('Submit clicked', this.updateForm.value, this.updateForm.valid, this.updateForm.errors);
+
     if (this.updateForm.invalid) {
       this.updateForm.markAllAsTouched();
       return;
@@ -184,8 +185,6 @@ export class SettingsComponent implements OnInit {
     const formData = new FormData();
     const controls = this.updateForm.controls;
 
-    formData.append('password', controls.password.value || '');
-    formData.append('confirmPassword', controls.confirmPassword.value || '');
     formData.append('username', controls.username.value || '');
     formData.append('biography', controls.biography.value || '');
 
@@ -199,10 +198,50 @@ export class SettingsComponent implements OnInit {
     if (avatarFile instanceof File) {
       formData.append('avatar', avatarFile);
     }
-    //TODO has to be looked over after implementing backend
-    this.userService.update(formData).subscribe({
+    // Updates data
+    this.userService.updateInfo(formData).subscribe({
       next: () => {
         this.notifications.open("Yor data has been updated", {
+          label: 'Save',
+          appearance: 'positive',
+          autoClose: 5000
+        }).subscribe();
+
+        this.context?.completeWith(true);
+      },
+      error: (err) => {
+        let displayMessage = 'An unknown error occurred';
+
+        if (err.error && typeof err.error === 'object') {
+          if (Array.isArray(err.error.errors) && err.error.errors.length > 0) {
+            displayMessage = err.error.errors.join(', ');
+          } else if (err.error.message) {
+            displayMessage = err.error.message;
+          }
+        } else if (typeof err.error === 'string') {
+          displayMessage = err.error;
+        }
+        this.notifications.open(displayMessage, {
+          label: 'Authentication:',
+          appearance: 'negative',
+          autoClose: 5000
+        }).subscribe();
+      }
+    });
+    // change password
+    const wantsToChangePassword = !!this.updateForm.controls.currentPassword.value?.trim();
+    if (!wantsToChangePassword) {
+      return;
+    }
+
+    const passwordDto = {
+      currentPassword:controls.currentPassword.value || '',
+      newPassword: controls.newPassword.value || '',
+    };
+
+    this.userService.changePassword(passwordDto).subscribe({
+      next: () => {
+        this.notifications.open("Yor Password has been changed", {
           label: 'Save',
           appearance: 'positive',
           autoClose: 5000
@@ -238,11 +277,22 @@ export class SettingsComponent implements OnInit {
   }
 }
 
-export const passwordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
-  const password = control.get('password');
-  const confirmPassword = control.get('confirmPassword');
+export const passwordUpdateValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const currentPassword = control.get('currentPassword')?.value?.trim();
+  const newPassword = control.get('newPassword');
+  const confirmNewPassword = control.get('confirmNewPassword');
 
-  return password && confirmPassword && password.value !== confirmPassword.value
-    ? {passwordMismatch: true}
-    : null;
+  if (!currentPassword) {
+    return null;
+  }
+
+  if (!newPassword || !confirmNewPassword) {
+    return {passwordRequired: true};
+  }
+
+  if (newPassword.value !== confirmNewPassword.value) {
+    return {passwordMismatch: true};
+  }
+
+  return null;
 };

@@ -2,6 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {HttpClient} from "@angular/common/http";
 import {Observable} from "rxjs";
 import {Globals} from "../global/globals";
+import {Password} from "../dtos/user";
 
 @Injectable({
   providedIn: 'root',
@@ -23,7 +24,13 @@ export class UserService {
   /**
    * Updates user information
    */
-  update(formData: FormData): Observable<any> {
-    return this.httpClient.post(`${this.userBaseUri}`, formData);
+  updateInfo(formData: FormData): Observable<any> {
+    return this.httpClient.put(`${this.userBaseUri}`, formData);
+  }
+  /**
+   * Updates user password
+   */
+  changePassword(password: Password): Observable<any> {
+    return this.httpClient.patch(`${this.userBaseUri}/password`, password);
   }
 }
