@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
@@ -62,5 +63,12 @@ public class UserEndpoint {
     public void changePassword(@AuthenticationPrincipal String username, @Valid @RequestBody UserPasswordChangeDto userPasswordChangeDto) throws ValidationException {
         LOGGER.info("PATCH /api/v1/users/password");
         userService.changePassword(username, userPasswordChangeDto);
+    }
+
+    @Secured("ROLE_USER")
+    @PatchMapping("/profile")
+    public UserProfileDto updateProfile(@AuthenticationPrincipal String username, @Valid @ModelAttribute UserProfileUpdateDto userProfileUpdateDto) {
+        LOGGER.info("PATCH /api/v1/users/profile");
+        return userService.updateProfile(username, userProfileUpdateDto);
     }
 }
