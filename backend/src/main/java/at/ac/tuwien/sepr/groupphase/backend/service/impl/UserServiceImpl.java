@@ -29,11 +29,20 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Comparator;
+import java.util.stream.Collectors;
+
+
+
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -155,5 +164,45 @@ public class UserServiceImpl implements UserService {
 
         userRepository.save(newUser);
         return userMapper.userEntityToUserProfileDto(newUser);
+    }
+
+
+    @Override
+    @Transactional
+    public UserProfileDetailDto getUserProfile(String username) throws NotFoundException {
+        LOGGER.debug("getUserProfile({})", username);
+
+        ApplicationUser user = userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException(
+                "User with username '" + username + "' not found"
+            ));
+
+        // Take up to 9 most recent posts that have an image, sorted newest first.
+        // Posts without an image are skipped (image upload may have failed).
+        List<PostSummaryDto> recentPosts = user.getPosts().stream()
+            .filter(p -> p.getImage() != null)
+            .sorted(Comparator.comparing(Post::getCreatedAt).reversed())
+            .limit(9)
+            .map(p -> new PostSummaryDto(
+                p.getId(),
+                p.getContent(),
+                p.getCreatedAt(),
+                p.getImage().getImageUrl(),
+                p.getPostTags().stream()
+                    .map(pt -> pt.getTag().getName())
+                    .collect(Collectors.toList())
+            ))
+            .collect(Collectors.toList());
+
+        return new UserProfileDetailDto(
+            user.getUsername(),
+            user.getDisplayName(),
+            user.getAvatarUrl(),
+            user.getBiography(),
+            user.getPosts().size(),
+            user.getFollowers().size(),
+            user.getFollowing().size(),
+            recentPosts
+        );
     }
 }

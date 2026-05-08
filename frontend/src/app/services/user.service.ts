@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { Globals } from '../global/globals';
 import { UserProfileDto } from '../dtos/user-profile';
 
@@ -24,9 +25,11 @@ export class UserService {
    * Fetch the public profile for a given username.
    * Replaces the deleted UserApiService.getUserProfile().
    */
-  getUserProfile(username: string): Observable<UserProfileDto> {
+  getUserProfile(username: string): Observable<UserProfileDto | null> {
     return this.http.get<UserProfileDto>(
       `${this.userBaseUri}/${encodeURIComponent(username)}`
+    ).pipe(
+      catchError(() => of(null))
     );
   }
 }
