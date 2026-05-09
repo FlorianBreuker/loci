@@ -25,8 +25,9 @@ export class UserService {
    * Updates user information
    */
   updateInfo(formData: FormData): Observable<any> {
-    return this.httpClient.put(`${this.userBaseUri}`, formData);
+    return this.httpClient.patch(`${this.userBaseUri}/profile`, formData);
   }
+
   /**
    * Updates user password
    */

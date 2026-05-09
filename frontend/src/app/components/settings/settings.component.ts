@@ -122,9 +122,7 @@ export class SettingsComponent implements OnInit {
 
   protected readonly updateForm = new FormGroup({
     avatar: new FormControl<File | null>(null),
-    username: new FormControl<string>('', [
-      Validators.required,
-      Validators.pattern(/^\S*$/),
+    displayName: new FormControl<string>('', [
       Validators.maxLength(255),
     ]),
     biography: new FormControl<string>('', [
@@ -155,7 +153,7 @@ export class SettingsComponent implements OnInit {
     // this.biography = this.authService.getBiography();
     // this.preferences = this.authService.getPreferences():
     this.updateForm.patchValue({
-      username: this.userName,
+      displayName: this.userName,
     });
 
 
@@ -185,7 +183,7 @@ export class SettingsComponent implements OnInit {
     const formData = new FormData();
     const controls = this.updateForm.controls;
 
-    formData.append('username', controls.username.value || '');
+    formData.append('displayName', controls.displayName.value || '');
     formData.append('biography', controls.biography.value || '');
 
     const preferences = controls.preferences.value || [];
