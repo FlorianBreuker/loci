@@ -119,7 +119,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<UserProfileDto> findAll() {
         LOGGER.debug("Find all users");
         List<ApplicationUser> users = userRepository.findAllByOrderByIdDesc();
@@ -133,6 +133,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserProfileDto create(UserCreateDto userCreateDto) throws ValidationException, ConflictException {
         userValidator.validateForCreate(userCreateDto);
 
@@ -161,7 +162,8 @@ public class UserServiceImpl implements UserService {
     // Created with AI-support
     @Override
     @Transactional
-    public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException {
+    public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException, ConflictException {
+        LOGGER.debug("changePassword({})", username);
         ApplicationUser user = findApplicationUserByUsername(username);
         userValidator.validateForPasswordChange(user, userPasswordChangeDto.currentPassword(), userPasswordChangeDto.newPassword());
 

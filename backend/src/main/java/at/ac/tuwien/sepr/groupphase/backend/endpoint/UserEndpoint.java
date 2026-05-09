@@ -60,12 +60,13 @@ public class UserEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PatchMapping("/password")
-    public void changePassword(@AuthenticationPrincipal String username, @Valid @RequestBody UserPasswordChangeDto userPasswordChangeDto) throws ValidationException {
+    public void changePassword(@AuthenticationPrincipal String username, @Valid @RequestBody UserPasswordChangeDto userPasswordChangeDto) throws ValidationException, ConflictException {
         LOGGER.info("PATCH /api/v1/users/password");
         userService.changePassword(username, userPasswordChangeDto);
     }
 
     @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
     @PatchMapping("/profile")
     public UserProfileDto updateProfile(@AuthenticationPrincipal String username, @Valid @ModelAttribute UserProfileUpdateDto userProfileUpdateDto) {
         LOGGER.info("PATCH /api/v1/users/profile");
