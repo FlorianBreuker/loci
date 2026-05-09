@@ -68,21 +68,28 @@ public class UserValidator {
      * @param currentPassword current password
      * @param newPassword     new password
      * @throws ValidationException if validation fails
+     * @throws ConflictException if update conflicts with current user state
      */
-    public void validateForPasswordChange(ApplicationUser user, String currentPassword, String newPassword) throws ValidationException {
+    public void validateForPasswordChange(ApplicationUser user, String currentPassword, String newPassword) throws ValidationException, ConflictException {
         LOGGER.trace("validateForPasswordChange({})", user.getUsername());
         List<String> validationErrors = new ArrayList<>();
+        List<String> conflictErrors = new ArrayList<>();
 
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             validationErrors.add("Current password is incorrect");
         }
 
         if (currentPassword.equals(newPassword)) {
-            validationErrors.add("New password must be different from current password");
+            conflictErrors.add("New password must be different from current password");
         }
 
         if (!validationErrors.isEmpty()) {
             throw new ValidationException("Validation of user password change failed", validationErrors);
         }
+
+        if (!conflictErrors.isEmpty()) {
+            throw new ConflictException("Validation of user password change failed", conflictErrors);
+        }
     }
+
 }
