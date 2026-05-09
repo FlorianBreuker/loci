@@ -5,6 +5,9 @@ import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbData;
+import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbImage;
+import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
@@ -16,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -32,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -45,6 +52,7 @@ public class UserEndpointTest implements TestData {
 
     private static final String USERS_BASE_URI = BASE_URI + "/users";
     private static final String AUTH_BASE_URI = BASE_URI + "/authentication";
+    private static final String PROFILE_BASE_URI = USERS_BASE_URI + "/profile";
     private static final String USERNAME = "us6_user";
     private static final String EMAIL = "us6@loci.com";
     private static final String SECOND_USERNAME = "second_user";
@@ -155,6 +163,107 @@ public class UserEndpointTest implements TestData {
     }
 
     @Test
+    public void givenAuthenticatedUser_whenUpdateDisplayName_then200AndDisplayNameUpdated() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(PROFILE_BASE_URI)
+                .param("displayName", "Visible Name")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER")))
+                .with(request -> {
+                    request.setMethod("PATCH");
+                    return request;
+                }))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+        ApplicationUser updatedUser = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
+
+        assertEquals(HttpStatus.OK.value(), response.getStatus());
+        assertEquals("Visible Name", updatedUser.getDisplayName());
+    }
+
+    @Test
+    public void givenBlankDisplayName_whenUpdateDisplayName_then200AndDisplayNameFallsBackToUsername() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(PROFILE_BASE_URI)
+                .param("displayName", "   ")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER")))
+                .with(request -> {
+                    request.setMethod("PATCH");
+                    return request;
+                }))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+        ApplicationUser updatedUser = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
+
+        assertEquals(HttpStatus.OK.value(), response.getStatus());
+        assertEquals(USERNAME, updatedUser.getDisplayName());
+    }
+
+    @Test
+    public void givenAuthenticatedUser_whenUpdateAvatar_then200AndAvatarUrlUpdated() throws Exception {
+        MockMultipartFile avatarFile = new MockMultipartFile(
+            "avatar",
+            "avatar.jpg",
+            MediaType.IMAGE_JPEG_VALUE,
+            "image-content".getBytes()
+        );
+
+        ImgBbResponse imgBbResponse = new ImgBbResponse(
+            new ImgBbData(
+                "1",
+                "title",
+                "viewer",
+                "url",
+                "display",
+                "100",
+                "100",
+                "1",
+                "now",
+                "never",
+                new ImgBbImage("image.jpg", "image", "image/jpeg", "jpg", "https://imgbb.com/image.jpg"),
+                new ImgBbImage("thumb.jpg", "thumb", "image/jpeg", "jpg", "https://imgbb.com/thumb.jpg"),
+                null,
+                "delete"
+            ),
+            true,
+            200
+        );
+        when(imgBbRepository.save(any())).thenReturn(imgBbResponse);
+
+        MvcResult mvcResult = this.mockMvc.perform(multipart(PROFILE_BASE_URI)
+                .file(avatarFile)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER")))
+                .with(request -> {
+                    request.setMethod("PATCH");
+                    return request;
+                }))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+        ApplicationUser updatedUser = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
+
+        assertEquals(HttpStatus.OK.value(), response.getStatus());
+        assertEquals("https://imgbb.com/thumb.jpg", updatedUser.getAvatarUrl());
+    }
+
+    @Test
+    public void givenNoAuthentication_whenUpdateProfile_then403() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(PROFILE_BASE_URI)
+                .param("displayName", "Visible Name")
+                .with(request -> {
+                    request.setMethod("PATCH");
+                    return request;
+                }))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+        assertEquals(HttpStatus.FORBIDDEN.value(), response.getStatus());
+    }
+
+    @Test
     public void givenInvalidAuthenticationToken_whenChangePassword_then401() throws Exception {
         UserPasswordChangeDto passwordChangeDto = new UserPasswordChangeDto(CURRENT_PASSWORD, NEW_PASSWORD);
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
@@ -171,7 +280,7 @@ public class UserEndpointTest implements TestData {
     }
 
     @Test
-    public void givenSameCurrentAndNewPassword_whenChangePassword_then400AndPasswordUnchanged() throws Exception {
+    public void givenSameCurrentAndNewPassword_whenChangePassword_then409AndPasswordUnchanged() throws Exception {
         UserPasswordChangeDto passwordChangeDto = new UserPasswordChangeDto(CURRENT_PASSWORD, CURRENT_PASSWORD);
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
@@ -185,7 +294,7 @@ public class UserEndpointTest implements TestData {
 
         ApplicationUser user = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
 
-        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
+        assertEquals(HttpStatus.CONFLICT.value(), response.getStatus());
         assertTrue(response.getContentAsString().contains("Validation of user password change failed"));
         assertTrue(response.getContentAsString().contains("New password must be different from current password"));
         assertTrue(passwordEncoder.matches(CURRENT_PASSWORD, user.getPassword()));
