@@ -1,235 +1,238 @@
-<tui-stepper [activeItemIndex]="index()">
-  <button
-    tuiStep
-    [disabled]="index() !== 0"
-  >
-    Account
-  </button>
-  <button
-    tuiStep
-    [disabled]="index() !== 1"
-  >
-    Appearance
-  </button>
-  <button
-    tuiStep
-    [disabled]="index() !== 2"
-  >
-    Preferences
-  </button>
-</tui-stepper>
-
-@switch (index()) {
-  @case (0) {
-    <form
-      appearance="floating"
-      tuiCardLarge
-      tuiForm="m"
-      [formGroup]="signUpForm"
+<div class="signup-wrapper p-4 rounded-4">
+  <tui-stepper [activeItemIndex]="index()">
+    <button
+      tuiStep
+      [disabled]="index() !== 0"
     >
-      <header tuiHeader>
-        <h2 tuiTitle>
-          Account
-          <span tuiSubtitle>Sign In Information</span>
-        </h2>
-      </header>
-      <tui-textfield>
-        <label tuiLabel>Email</label>
-        <input
-          formControlName="email"
-          placeholder="bilbo@shire.io"
-          type="email"
-          tuiInput
-        />
-      </tui-textfield>
+      Account
+    </button>
+    <button
+      tuiStep
+      [disabled]="index() !== 1"
+    >
+      Appearance
+    </button>
+    <button
+      tuiStep
+      [disabled]="index() !== 2"
+    >
+      Preferences
+    </button>
+  </tui-stepper>
 
-      <tui-textfield>
-        <label tuiLabel>Password</label>
-        <input
-          formControlName="password"
-          placeholder="password"
-          type="password"
-          tuiInput
-        />
-        <tui-icon tuiPassword/>
-      </tui-textfield>
+  @switch (index()) {
+    @case (0) {
+      <form
+        appearance="floating"
+        tuiCardLarge
+        tuiForm="m"
+        [formGroup]="signUpForm"
+      >
+        <header tuiHeader>
+          <h2 tuiTitle>
+            Account
+            <span tuiSubtitle>Sign In Information</span>
+          </h2>
+        </header>
+        <tui-textfield>
+          <label tuiLabel>Email</label>
+          <input
+            formControlName="email"
+            placeholder="bilbo@shire.io"
+            type="email"
+            tuiInput
+          />
+        </tui-textfield>
 
-      <tui-textfield>
-        <label tuiLabel>Confirm Password</label>
-        <input
-          formControlName="confirmPassword"
-          placeholder="confirm password"
-          type="password"
-          tuiInput
-        />
-        <tui-icon tuiPassword/>
-      </tui-textfield>
-      @if (signUpForm.hasError('passwordMismatch') && signUpForm.get('confirmPassword')?.touched) {
-        <tui-error error="Passwords do not match"/>
-      }
+        <tui-textfield>
+          <label tuiLabel>Password</label>
+          <input
+            formControlName="password"
+            placeholder="password"
+            type="password"
+            tuiInput
+          />
+          <tui-icon tuiPassword/>
+        </tui-textfield>
 
-      <footer>
-        <button
-          appearance="secondary"
-          size="m"
-          tuiButton
-          type="button"
-          routerLink="/signin"
-        >
-          Cancel
-        </button>
-        <button
-          size="m"
-          tuiButton
-          type="submit"
-          (click)="next()"
-          [disabled]="
+        <tui-textfield>
+          <label tuiLabel>Confirm Password</label>
+          <input
+            formControlName="confirmPassword"
+            placeholder="confirm password"
+            type="password"
+            tuiInput
+          />
+          <tui-icon tuiPassword/>
+        </tui-textfield>
+        @if (signUpForm.hasError('passwordMismatch') && signUpForm.get('confirmPassword')?.touched) {
+          <tui-error error="Passwords do not match"/>
+        }
+
+        <footer>
+          <button
+            appearance="secondary"
+            size="m"
+            tuiButton
+            type="button"
+            routerLink="/signin"
+          >
+            Cancel
+          </button>
+          <button
+            size="m"
+            tuiButton
+            type="submit"
+            (click)="next()"
+            [disabled]="
             signUpForm.controls.email.invalid ||
             signUpForm.controls.password.invalid ||
             signUpForm.controls.confirmPassword.invalid ||
             signUpForm.hasError('passwordMismatch')
           "
-        >
-          Next
-        </button>
-      </footer>
-    </form>
-  }
-  @case (1) {
-    <form
-      appearance="floating"
-      tuiCardLarge
-      tuiForm="m"
-      [formGroup]="signUpForm"
-    >
-      <header tuiHeader>
-        <h2 tuiTitle>
-          Appearance
-          <span tuiSubtitle>Decide how you appear</span>
-        </h2>
-      </header>
-      <div class="row">
-        <div class="col-9">
-          <label tuiInputFiles>
-            <input
-              accept="image/*"
-              capture="user"
-              title="Choose your avatar"
-              tuiInputFiles
-              formControlName="avatar"
-            />
-          </label>
-        </div>
-        @if (avatarPreviewUrl) {
-          <div class="col-2">
-            <div style="position: relative; display: inline-block;">
-              <div tuiAvatar size="l">
-                <picture>
-                  <source [srcset]="avatarPreviewUrl"/>
-                  <img alt="Avatar" [src]="avatarPreviewUrl"/>
-                </picture>
-              </div>
-              <button
-                size="xs"
-                tuiButtonX
-                (click)="removeAvatar()"
-                style="position: absolute; top: -15px; right: -15px; z-index: 10;"
-              >
-                Close
-              </button>
-
-            </div>
+          >
+            Next
+          </button>
+        </footer>
+      </form>
+    }
+    @case (1) {
+      <form
+        appearance="floating"
+        tuiCardLarge
+        tuiForm="m"
+        [formGroup]="signUpForm"
+      >
+        <header tuiHeader>
+          <h2 tuiTitle>
+            Appearance
+            <span tuiSubtitle>Decide how you appear</span>
+          </h2>
+        </header>
+        <div class="row">
+          <div class="col-9">
+            <label tuiInputFiles>
+              <input
+                accept="image/*"
+                capture="user"
+                title="Choose your avatar"
+                tuiInputFiles
+                formControlName="avatar"
+              />
+            </label>
           </div>
-        }
-      </div>
+          @if (avatarPreviewUrl) {
+            <div class="col-2">
+              <div style="position: relative; display: inline-block;">
+                <div tuiAvatar size="l">
+                  <picture>
+                    <source [srcset]="avatarPreviewUrl"/>
+                    <img alt="Avatar" [src]="avatarPreviewUrl"/>
+                  </picture>
+                </div>
+                <button
+                  size="xs"
+                  tuiButtonX
+                  (click)="removeAvatar()"
+                  style="position: absolute; top: -15px; right: -15px; z-index: 10;"
+                >
+                  Close
+                </button>
 
-      <tui-textfield>
-        <label tuiLabel>Username</label>
-        <input
-          formControlName="username"
-          placeholder="Bilbo"
-          tuiInput
+              </div>
+            </div>
+          }
+        </div>
+
+        <tui-textfield>
+          <label tuiLabel>Username</label>
+          <input
+            formControlName="username"
+            placeholder="Bilbo"
+            tuiInput
+          />
+        </tui-textfield>
+
+        <tui-textfield [style.margin-block-end.rem]="1">
+          <label tuiLabel>Biography</label>
+          <textarea
+            placeholder="Placeholder"
+            tuiTextarea
+            [formControl]="signUpForm.controls.biography"
+            [limit]="1000"
+            [max]="6"
+            [min]="3"
+          ></textarea>
+        </tui-textfield>
+        <footer>
+          <button
+            appearance="secondary"
+            size="m"
+            tuiButton
+            type="button"
+            (click)="previous()"
+          >
+            Back
+          </button>
+          <button
+            size="m"
+            tuiButton
+            type="submit"
+            (click)="next()"
+            [disabled]="signUpForm.controls.username.invalid"
+          >
+            Next
+          </button>
+        </footer>
+      </form>
+
+    }
+    @case (2) {
+      <form
+        appearance="floating"
+        tuiCardLarge
+        tuiForm="m"
+        [formGroup]="signUpForm"
+        (ngSubmit)="onSubmit()"
+      >
+        <header tuiHeader>
+          <h2 tuiTitle>
+            Preferences
+            <span tuiSubtitle>Choose what you want to explore</span>
+          </h2>
+        </header>
+        <label tuiLabel>Genres</label>
+        <tui-filter
+          formControlName="preferences"
+          [items]="availablePreferences"
         />
-      </tui-textfield>
 
-      <tui-textfield [style.margin-block-end.rem]="1">
-        <label tuiLabel>Biography</label>
-        <textarea
-          placeholder="Placeholder"
-          tuiTextarea
-          [formControl]="signUpForm.controls.biography"
-          [limit]="1000"
-          [max]="6"
-          [min]="3"
-        ></textarea>
-      </tui-textfield>
-      <footer>
-        <button
-          appearance="secondary"
-          size="m"
-          tuiButton
-          type="button"
-          (click)="previous()"
-        >
-          Back
-        </button>
-        <button
-          size="m"
-          tuiButton
-          type="submit"
-          (click)="next()"
-          [disabled]="signUpForm.controls.username.invalid"
-        >
-          Next
-        </button>
-      </footer>
-    </form>
-
+        <label tuiLabel>Locations</label>
+        <tui-filter
+          formControlName="locations"
+          [items]="availableLocations"
+        />
+        <footer>
+          <button
+            appearance="secondary"
+            size="m"
+            tuiButton
+            type="button"
+            (click)="previous()"
+          >
+            Back
+          </button>
+          <button
+            size="m"
+            tuiButton
+            type="submit"
+            [disabled]="signUpForm.invalid"
+          >
+            Save
+          </button>
+        </footer>
+      </form>
+    }
   }
-  @case (2) {
-    <form
-      appearance="floating"
-      tuiCardLarge
-      tuiForm="m"
-      [formGroup]="signUpForm"
-      (ngSubmit)="onSubmit()"
-    >
-      <header tuiHeader>
-        <h2 tuiTitle>
-          Preferences
-          <span tuiSubtitle>Choose what you want to explore</span>
-        </h2>
-      </header>
-      <label tuiLabel>Genres</label>
-      <tui-filter
-        formControlName="preferences"
-        [items]="availablePreferences"
-      />
+</div>
 
-      <label tuiLabel>Locations</label>
-      <tui-filter
-        formControlName="locations"
-        [items]="availableLocations"
-      />
-      <footer>
-        <button
-          appearance="secondary"
-          size="m"
-          tuiButton
-          type="button"
-          (click)="previous()"
-        >
-          Back
-        </button>
-        <button
-          size="m"
-          tuiButton
-          type="submit"
-          [disabled]="signUpForm.invalid"
-        >
-          Save
-        </button>
-      </footer>
-    </form>
-  }
-}
