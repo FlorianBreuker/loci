@@ -2,7 +2,9 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
@@ -127,7 +129,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<UserProfileDto> findAll() {
         LOGGER.debug("Find all users");
         List<ApplicationUser> users = userRepository.findAllByOrderByIdDesc();
@@ -141,6 +143,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserProfileDto create(UserCreateDto userCreateDto) throws ValidationException, ConflictException {
         userValidator.validateForCreate(userCreateDto);
 
@@ -165,7 +168,6 @@ public class UserServiceImpl implements UserService {
         userRepository.save(newUser);
         return userMapper.userEntityToUserProfileDto(newUser);
     }
-
 
     @Override
     @Transactional
@@ -204,5 +206,38 @@ public class UserServiceImpl implements UserService {
             user.getFollowing().size(),
             recentPosts
         );
+    }
+
+    // Created with AI-support
+    @Override
+    @Transactional
+    public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException, ConflictException {
+        LOGGER.debug("changePassword({})", username);
+        ApplicationUser user = findApplicationUserByUsername(username);
+        userValidator.validateForPasswordChange(user, userPasswordChangeDto.currentPassword(), userPasswordChangeDto.newPassword());
+
+        user.setPassword(passwordEncoder.encode(userPasswordChangeDto.newPassword()));
+        userRepository.save(user);
+    }
+
+    // Created with AI-support
+    @Override
+    @Transactional
+    public UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) {
+        LOGGER.debug("updateProfile({})", username);
+        ApplicationUser user = findApplicationUserByUsername(username);
+
+        if (userProfileUpdateDto.displayName() != null) {
+            String displayName = userProfileUpdateDto.displayName().trim();
+            user.setDisplayName(displayName.isBlank() ? user.getUsername() : displayName);
+        }
+
+        if (userProfileUpdateDto.avatar() != null && !userProfileUpdateDto.avatar().isEmpty()) {
+            ImgBbResponse response = imgBbRepository.save(userProfileUpdateDto.avatar());
+            user.setAvatarUrl(response.data().thumb().url());
+        }
+
+        userRepository.save(user);
+        return userMapper.userEntityToUserProfileDto(user);
     }
 }

@@ -4,6 +4,7 @@ import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Globals } from '../global/globals';
 import { UserProfileDto } from '../dtos/user-profile';
+import {Password} from "../dtos/user";
 
 @Injectable({
   providedIn: 'root',
@@ -31,5 +32,19 @@ export class UserService {
     ).pipe(
       catchError(() => of(null))
     );
+  }
+  //TODO missing implementation of update
+  /**
+   * Updates user information
+   */
+  updateInfo(formData: FormData): Observable<any> {
+    return this.http.patch(`${this.userBaseUri}/profile`, formData);
+  }
+
+  /**
+   * Updates user password
+   */
+  changePassword(password: Password): Observable<any> {
+    return this.http.patch(`${this.userBaseUri}/password`, password);
   }
 }
