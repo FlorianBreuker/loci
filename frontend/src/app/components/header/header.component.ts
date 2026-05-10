@@ -1,9 +1,7 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {AuthService} from '../../services/auth.service';
 import {RouterLink, RouterLinkActive} from '@angular/router';
-import {TuiDialogService, TuiIcon} from '@taiga-ui/core';
-import {PolymorpheusComponent} from '@taiga-ui/polymorpheus';
-import {SettingsComponent} from '../settings/settings.component';
+import {TuiIcon} from '@taiga-ui/core';
 
 @Component({
   selector: 'app-header',
@@ -16,9 +14,6 @@ import {SettingsComponent} from '../settings/settings.component';
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent implements OnInit {
-
-  private readonly dialogs = inject(TuiDialogService);
-
   userName: string = "";
 
   constructor(public authService: AuthService) {
@@ -27,25 +22,4 @@ export class HeaderComponent implements OnInit {
   ngOnInit() {
     this.userName = this.authService.getUserName();
   }
-
-  /*
-  * Opens the settings component inside a Taiga UI dialog.
-  * When the dialog returns `true`, the user has successfully updated their settings.
-  */
-  openSettings(): void {
-    this.dialogs
-      .open<boolean>(new PolymorpheusComponent(SettingsComponent), {
-        label: 'Settings',
-        size: 'l',
-        dismissible: true,
-        closable: true,
-      })
-      .subscribe((updated) => {
-        if (updated) {
-          // optional: Userdaten im Header neu laden
-          // z.B. this.authService.refreshUser();
-        }
-      });
-  }
-
 }
