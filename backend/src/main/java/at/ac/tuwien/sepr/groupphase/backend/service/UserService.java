@@ -3,9 +3,11 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -21,7 +23,7 @@ public interface UserService extends UserDetailsService {
      *
      * @param email the email address
      * @return a Spring Security user
-     * @throws UsernameNotFoundException if the specified user does not exist
+     * @throws UsernameNotFoundException is thrown if the specified user does not exists
      */
     @Override
     UserDetails loadUserByUsername(String email) throws UsernameNotFoundException;
@@ -46,7 +48,7 @@ public interface UserService extends UserDetailsService {
      * Log in a user.
      *
      * @param userLoginDto login credentials
-     * @return the JWT if successful
+     * @return the JWT, if successful
      * @throws org.springframework.security.authentication.BadCredentialsException if credentials are bad
      */
     String login(UserLoginDto userLoginDto);
@@ -76,4 +78,23 @@ public interface UserService extends UserDetailsService {
      * @throws NotFoundException if no user with that username exists
      */
     UserProfileDetailDto getUserProfile(String username) throws NotFoundException;
+
+    /**
+     * Change the password of an authenticated user.
+     *
+     * @param username              the authenticated username
+     * @param userPasswordChangeDto current and new password
+     * @throws ValidationException if validation fails
+     * @throws ConflictException if update conflicts with current user state
+     */
+    void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException, ConflictException;
+
+    /**
+     * Update display name and/or avatar of an authenticated user.
+     *
+     * @param username             the authenticated username
+     * @param userProfileUpdateDto profile update data
+     * @return updated user profile
+     */
+    UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto);
 }

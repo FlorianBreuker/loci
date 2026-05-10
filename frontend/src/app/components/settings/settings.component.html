@@ -1,0 +1,155 @@
+<div class="settings-wrapper">
+  <form
+    class="update"
+    appearance="floating"
+    tuiCardLarge
+    tuiForm="m"
+    [formGroup]="updateForm"
+    (ngSubmit)="onSubmit()"
+  >
+    <div class="settings-page">
+
+      <div class="settings-grid">
+        <!-- Left column -->
+
+        <section class="left-column">
+          <h2>Avatar</h2>
+          <!-- Avatar Upload -->
+          <div class="avatar-row">
+            <div class="col-9">
+              <label tuiInputFiles>
+                <input
+                  accept="image/*"
+                  capture="user"
+                  title="Choose your avatar"
+                  tuiInputFiles
+                  formControlName="avatar"
+                />
+              </label>
+            </div>
+            @if (avatarPreviewUrl) {
+              <div class="col-2">
+                <div style="position: relative; display: inline-block;">
+                  <div tuiAvatar size="l">
+                    <picture>
+                      <source [srcset]="avatarPreviewUrl"/>
+                      <img alt="Avatar" [src]="avatarPreviewUrl"/>
+                    </picture>
+                  </div>
+                  <button
+                    size="xs"
+                    tuiButtonX
+                    (click)="removeAvatar()"
+                    style="position: absolute; top: -15px; right: -15px; z-index: 10;"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+          <!-- Display name change -->
+          <tui-textfield>
+            <label tuiLabel>Display Name</label>
+            <input
+              formControlName="displayName"
+              placeholder="{{ userName }}"
+              tuiInput
+            />
+          </tui-textfield>
+          <!-- Biography change -->
+          <tui-textfield [style.margin-block-end.rem]="1">
+            <label tuiLabel>Biography</label>
+            <textarea
+              placeholder="Placeholder"
+              tuiTextarea
+              [formControl]="updateForm.controls.biography"
+              [limit]="1000"
+              [max]="6"
+              [min]="3"
+            ></textarea>
+          </tui-textfield>
+
+          <!-- Password change change -->
+          <tui-textfield>
+            <label tuiLabel>Current Password</label>
+            <input
+              formControlName="currentPassword"
+              placeholder="current password"
+              type="password"
+              tuiInput
+            />
+            <tui-icon tuiPassword/>
+          </tui-textfield>
+          <!-- New password -->
+          <tui-textfield>
+            <label tuiLabel>Password</label>
+            <input
+              formControlName="newPassword"
+              placeholder="new password"
+              type="password"
+              tuiInput
+            />
+            <tui-icon tuiPassword/>
+          </tui-textfield>
+          <!-- Confirm password -->
+          <tui-textfield>
+            <label tuiLabel>Confirm Password</label>
+            <input
+              formControlName="confirmNewPassword"
+              placeholder="confirm password"
+              type="password"
+              tuiInput
+            />
+            <tui-icon tuiPassword/>
+          </tui-textfield>
+          <!-- buttons -->
+          <footer>
+            <!-- save buttons -->
+            <button
+              size="m"
+              tuiButton
+              type="submit"
+              [disabled]="updateForm.invalid"
+            >
+              Save
+            </button>
+            <!-- TODO Implement -->
+            <!-- Accound delete Button -->
+            <div class="delete-section">
+              <h2>Delete Account</h2>
+
+              <button
+                tuiButton
+                type="button"
+                appearance="accent"
+                size="m"
+                class="delete-button"
+              >
+                Delete
+              </button>
+            </div>
+          </footer>
+        </section>
+
+        <!-- Right column -->
+        <section class="right-column">
+          <header tuiHeader>
+            <h2> Preferences</h2>
+          </header>
+          <label tuiLabel class="preferences">Genres</label>
+          <tui-filter
+            formControlName="preferences"
+            [items]="availablePreferences"
+          />
+
+          <label tuiLabel class="preferences">Locations</label>
+          <tui-filter
+            formControlName="locations"
+            [items]="availableLocations"
+          />
+        </section>
+      </div>
+    </div>
+  </form>
+</div>
