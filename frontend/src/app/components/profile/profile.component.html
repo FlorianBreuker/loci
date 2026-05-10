@@ -19,6 +19,11 @@
           <span><b>{{ profile.followingCount }}</b> Following</span>
         </div>
       </div>
+      @if (isOwnProfile(profile)) {
+        <button class="settings-gear" type="button" (click)="openSettings()" aria-label="Open settings">
+          ⚙
+        </button>
+      }
     </div>
 
     <tui-tabs [(activeItemIndex)]="activeTab">

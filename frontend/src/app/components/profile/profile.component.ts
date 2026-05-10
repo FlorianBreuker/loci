@@ -6,6 +6,10 @@ import { UserService } from '../../services/user.service';
 import { UserProfileDto } from '../../dtos/user-profile';
 import { TuiAvatar, TuiTabs } from '@taiga-ui/kit';
 import { BehaviorSubject, EMPTY, switchMap, tap } from 'rxjs';
+import { TuiDialogService } from '@taiga-ui/core';
+import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
+import { SettingsComponent } from '../settings/settings.component';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-profile',
@@ -19,9 +23,12 @@ export class ProfileComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly userService = inject(UserService); // replaces UserApiService
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dialogs = inject(TuiDialogService);
+  private readonly authService = inject(AuthService);
 
   readonly profile$ = new BehaviorSubject<UserProfileDto | null>(null);
   activeTab = 0;
+  currentUsername = this.authService.getUserName();
 
   constructor() {
     this.route.paramMap
@@ -39,5 +46,26 @@ export class ProfileComponent {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe();
+  }
+
+  isOwnProfile(profile: UserProfileDto): boolean {
+    return profile.username === this.currentUsername;
+  }
+
+  openSettings(): void {
+    this.dialogs.open<boolean>(new PolymorpheusComponent(SettingsComponent), {
+      label: 'Settings',
+      size: 'l',
+      dismissible: true,
+      closable: true,
+    }).subscribe((updated) => {
+      if (updated) {
+        const username = this.profile$.value?.username;
+        if (!username) {
+          return;
+        }
+        this.userService.getUserProfile(username).subscribe((profile) => this.profile$.next(profile));
+      }
+    });
   }
 }
