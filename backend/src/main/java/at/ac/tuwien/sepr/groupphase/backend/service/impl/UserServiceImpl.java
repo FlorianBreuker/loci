@@ -177,12 +177,10 @@ public class UserServiceImpl implements UserService {
                 "User with username '" + username + "' not found"
             ));
 
-        // Take up to 9 most recent posts that have an image, sorted newest first.
-        // Posts without an image are skipped (image upload may have failed).
+
         List<PostSummaryDto> recentPosts = user.getPosts().stream()
             .filter(p -> p.getImage() != null)
             .sorted(Comparator.comparing(Post::getCreatedAt).reversed())
-            .limit(9)
             .map(p -> new PostSummaryDto(
                 p.getId(),
                 p.getContent(),
@@ -190,7 +188,9 @@ public class UserServiceImpl implements UserService {
                 p.getImage().getImageUrl(),
                 p.getPostTags().stream()
                     .map(pt -> pt.getTag().getName())
-                    .collect(Collectors.toList())
+                    .collect(Collectors.toList()),
+                p.getImage().getLatitude(),
+                p.getImage().getLongitude()
             ))
             .collect(Collectors.toList());
 
