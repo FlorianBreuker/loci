@@ -4,7 +4,8 @@ import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Globals } from '../global/globals';
 import { UserProfileDto } from '../dtos/user-profile';
-import { Password } from "../dtos/user";
+import { Password } from '../dtos/user';
+import { PostMapPinDto } from '../dtos/post-map-pin';
 
 @Injectable({
   providedIn: 'root',
@@ -69,5 +70,16 @@ export class UserService {
    */
   unfollowUser(username: string): Observable<any> {
     return this.http.delete(`${this.userBaseUri}/${encodeURIComponent(username)}/follow`);
+  }
+
+  /**
+   * Fetch map pins for a user's profile.
+   */
+  getProfileMapPins(username: string): Observable<PostMapPinDto[]> {
+    return this.http.get<PostMapPinDto[]>(
+      `${this.userBaseUri}/${encodeURIComponent(username)}/map-pins`
+    ).pipe(
+      catchError(() => of([]))
+    );
   }
 }

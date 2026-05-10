@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostMapPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
@@ -12,6 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Notification;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
@@ -19,6 +21,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.TagService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
@@ -55,6 +58,7 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final UserValidator userValidator;
     private final TagService tagService;
+    private final PostRepository postRepository;
 
     @Autowired
     public UserServiceImpl(
@@ -64,7 +68,8 @@ public class UserServiceImpl implements UserService {
         JwtTokenizer jwtTokenizer,
         UserMapper userMapper,
         UserValidator userValidator,
-        TagService tagService) {
+        TagService tagService,
+        PostRepository postRepository) {
         this.userRepository = userRepository;
         this.imgBbRepository = imgBbRepository;
         this.passwordEncoder = passwordEncoder;
@@ -72,6 +77,7 @@ public class UserServiceImpl implements UserService {
         this.userMapper = userMapper;
         this.userValidator = userValidator;
         this.tagService = tagService;
+        this.postRepository = postRepository;
     }
 
     @Override
@@ -326,5 +332,16 @@ public class UserServiceImpl implements UserService {
 
         currentUser.removeFollowing(targetUser);
         userRepository.save(currentUser);
+    }
+
+    // --- US40: Map Profile Implementations ---
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PostMapPinDto> getProfileMapPins(String username) {
+        LOGGER.debug("getProfileMapPins({})", username);
+        userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
+        return postRepository.findMapPinsByUsername(username, LocationAccuracy.NONE);
     }
 }

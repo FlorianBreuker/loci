@@ -20,7 +20,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -81,9 +90,6 @@ public class UserEndpoint {
         return userService.getUserProfile(currentUsername, targetUsername);
     }
 
-
-
-
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/profile")
@@ -114,5 +120,13 @@ public class UserEndpoint {
     public void unfollowUser(@AuthenticationPrincipal String currentUsername, @PathVariable("username") String targetUsername) throws ConflictException, NotFoundException {
         LOGGER.info("DELETE /api/v1/users/{}/follow requested by {}", targetUsername, currentUsername);
         userService.unfollowUser(currentUsername, targetUsername);
+    }
+
+    @Secured("ROLE_USER")
+    @GetMapping("/{username}/map-pins")
+    @Operation(summary = "Get all geotagged post pins for a user's profile map", security = @SecurityRequirement(name = "apiKey"))
+    public List<PostMapPinDto> getProfileMapPins(@PathVariable("username") String username) {
+        LOGGER.info("GET /api/v1/users/{}/map-pins", username);
+        return userService.getProfileMapPins(username);
     }
 }
