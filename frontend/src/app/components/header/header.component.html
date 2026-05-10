@@ -16,10 +16,11 @@
         <tui-icon icon="@tui.mail"/>
       </a>
       <!-- Opens Settings as an overlay -->
-      <a (click)="openSettings()"
-         class="fs-2 text-decoration-none"
-         style="cursor: pointer;">
-        <tui-icon icon="@tui.settings"/>
+
+      <a [routerLink]="['/profile', userName]"
+         routerLinkActive="active-link"
+         class="fs-2 text-decoration-none">
+        <tui-icon icon="@tui.user"/>
       </a>
 
       <a (click)="authService.logoutUser()"

@@ -19,13 +19,19 @@ export class HeaderComponent implements OnInit {
 
   private readonly dialogs = inject(TuiDialogService);
 
-  constructor(public authService: AuthService) { }
+  userName: string = "";
 
-  ngOnInit() {}
+  constructor(public authService: AuthService) {
+  }
+
+  ngOnInit() {
+    this.userName = this.authService.getUserName();
+  }
+
   /*
   * Opens the settings component inside a Taiga UI dialog.
- * When the dialog returns `true`, the user has successfully updated their settings.
-   */
+  * When the dialog returns `true`, the user has successfully updated their settings.
+  */
   openSettings(): void {
     this.dialogs
       .open<boolean>(new PolymorpheusComponent(SettingsComponent), {

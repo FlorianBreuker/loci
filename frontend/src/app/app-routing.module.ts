@@ -34,6 +34,11 @@ const routes: Routes = [
     children: [
       { path: 'feed', component: HomeComponent },
       { path: 'message', component: MessageComponent },
+      {
+        path: 'profile/:username',
+        canActivate: mapToCanActivate([AuthGuard]),
+        component: ProfileComponent,
+      },
     ]
   },
 
