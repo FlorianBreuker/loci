@@ -54,7 +54,9 @@ public class UserMapper {
                 post.getContent(),
                 post.getCreatedAt(),
                 post.getImage().getImageUrl(),
-                tagNames
+                tagNames,
+                post.getImage().getLongitude(),
+                post.getImage().getLatitude()
             ));
         }
 
