@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, signal, inject,} from '@angular/core';
+import {Component, DestroyRef, OnInit, inject,} from '@angular/core';
 import {
   TuiAvatar,
   TuiFilter,
@@ -27,7 +27,6 @@ import {
   ValidatorFn,
   Validators
 } from "@angular/forms";
-import {Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {UserService} from "../../services/user.service";
 import {AuthService} from "../../services/auth.service";
@@ -58,17 +57,13 @@ import {AuthService} from "../../services/auth.service";
   standalone: true
 })
 export class SettingsComponent implements OnInit {
-  protected readonly index = signal(0);
   private readonly context =
     inject<TuiDialogContext<boolean, void>>(POLYMORPHEUS_CONTEXT, {
       optional: true,
     });
   userName: string = "";
-  biography: string = "";
-  preferences: string[] | undefined;
-  avatar: File | undefined;
 
-  constructor(private destroyRef: DestroyRef, private userService: UserService, private router: Router,
+  constructor(private destroyRef: DestroyRef, private userService: UserService,
               private notifications: TuiNotificationService, private authService: AuthService) {
   }
 
@@ -120,7 +115,7 @@ export class SettingsComponent implements OnInit {
     'Oslo'
   ];
 
-  protected readonly updateForm = new FormGroup({
+  protected readonly profileForm = new FormGroup({
     avatar: new FormControl<File | null>(null),
     displayName: new FormControl<string>('', [
       Validators.maxLength(255),
@@ -130,7 +125,9 @@ export class SettingsComponent implements OnInit {
     ]),
     preferences: new FormControl<string[]>([]),
     locations: new FormControl<string[]>([]),
+  });
 
+  protected readonly passwordForm = new FormGroup({
     currentPassword: new FormControl<string>('', [
       Validators.minLength(8),
       Validators.maxLength(255)
@@ -148,16 +145,11 @@ export class SettingsComponent implements OnInit {
   ngOnInit() {
     // Getting persistent data
     this.userName = this.authService.getUserName();
-    //TODO implement functions
-    // this.avatar = this.authService.getAvatar();
-    // this.biography = this.authService.getBiography();
-    // this.preferences = this.authService.getPreferences():
-    this.updateForm.patchValue({
+    this.profileForm.patchValue({
       displayName: this.userName,
     });
 
-
-    this.updateForm.controls.avatar.valueChanges
+    this.profileForm.controls.avatar.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((file) => {
         if (file && file instanceof File) {
@@ -172,16 +164,14 @@ export class SettingsComponent implements OnInit {
       });
   }
 
-  onSubmit(): void {
-    console.log('Submit clicked', this.updateForm.value, this.updateForm.valid, this.updateForm.errors);
-
-    if (this.updateForm.invalid) {
-      this.updateForm.markAllAsTouched();
+  saveProfile(): void {
+    if (this.profileForm.invalid) {
+      this.profileForm.markAllAsTouched();
       return;
     }
 
     const formData = new FormData();
-    const controls = this.updateForm.controls;
+    const controls = this.profileForm.controls;
 
     formData.append('displayName', controls.displayName.value || '');
     formData.append('biography', controls.biography.value || '');
@@ -196,82 +186,87 @@ export class SettingsComponent implements OnInit {
     if (avatarFile instanceof File) {
       formData.append('avatar', avatarFile);
     }
-    // Updates data
+
     this.userService.updateInfo(formData).subscribe({
       next: () => {
-        this.notifications.open("Yor data has been updated", {
-          label: 'Save',
-          appearance: 'positive',
-          autoClose: 5000
-        }).subscribe();
-
+        this.showSuccessNotification('Your profile has been updated');
         this.context?.completeWith(true);
       },
-      error: (err) => {
-        let displayMessage = 'An unknown error occurred';
-
-        if (err.error && typeof err.error === 'object') {
-          if (Array.isArray(err.error.errors) && err.error.errors.length > 0) {
-            displayMessage = err.error.errors.join(', ');
-          } else if (err.error.message) {
-            displayMessage = err.error.message;
-          }
-        } else if (typeof err.error === 'string') {
-          displayMessage = err.error;
-        }
-        this.notifications.open(displayMessage, {
-          label: 'Authentication:',
-          appearance: 'negative',
-          autoClose: 5000
-        }).subscribe();
+      error: (err: any) => {
+        this.showErrorNotification(err);
       }
     });
-    // change password
-    const wantsToChangePassword = !!this.updateForm.controls.currentPassword.value?.trim();
+  }
+
+  changePassword(): void {
+    const wantsToChangePassword = !!this.passwordForm.controls.currentPassword.value?.trim();
     if (!wantsToChangePassword) {
       return;
     }
 
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      return;
+    }
+
     const passwordDto = {
-      currentPassword:controls.currentPassword.value || '',
-      newPassword: controls.newPassword.value || '',
+      currentPassword: this.passwordForm.controls.currentPassword.value || '',
+      newPassword: this.passwordForm.controls.newPassword.value || '',
     };
 
     this.userService.changePassword(passwordDto).subscribe({
       next: () => {
-        this.notifications.open("Yor Password has been changed", {
-          label: 'Save',
-          appearance: 'positive',
-          autoClose: 5000
-        }).subscribe();
+        this.showSuccessNotification('Your password has been changed');
+
+        this.passwordForm.reset({
+          currentPassword: '',
+          newPassword: '',
+          confirmNewPassword: ''
+        });
 
         this.context?.completeWith(true);
       },
-      error: (err) => {
-        let displayMessage = 'An unknown error occurred';
-
-        if (err.error && typeof err.error === 'object') {
-          if (Array.isArray(err.error.errors) && err.error.errors.length > 0) {
-            displayMessage = err.error.errors.join(', ');
-          } else if (err.error.message) {
-            displayMessage = err.error.message;
-          }
-        } else if (typeof err.error === 'string') {
-          displayMessage = err.error;
-        }
-        this.notifications.open(displayMessage, {
-          label: 'Authentication:',
-          appearance: 'negative',
-          autoClose: 5000
-        }).subscribe();
+      error: (err: any) => {
+        this.showErrorNotification(err);
       }
     });
   }
 
   removeAvatar(): void {
     this.avatarPreviewUrl = null;
-    this.updateForm.controls.avatar.setValue(null);
-    this.updateForm.controls.avatar.markAsTouched();
+    this.profileForm.controls.avatar.setValue(null);
+    this.profileForm.controls.avatar.markAsTouched();
+  }
+
+  private showSuccessNotification(message: string): void {
+    this.notifications.open(message, {
+      label: 'Save',
+      appearance: 'positive',
+      autoClose: 5000
+    }).subscribe();
+  }
+
+  private showErrorNotification(err: any): void {
+    this.notifications.open(this.extractErrorMessage(err), {
+      label: 'Settings:',
+      appearance: 'negative',
+      autoClose: 5000
+    }).subscribe();
+  }
+
+  private extractErrorMessage(err: any): string {
+    if (err?.error && typeof err.error === 'object') {
+      if (Array.isArray(err.error.errors) && err.error.errors.length > 0) {
+        return err.error.errors.join(', ');
+      }
+      if (err.error.message) {
+        return err.error.message;
+      }
+    }
+    if (typeof err?.error === 'string') {
+      return err.error;
+    }
+    return 'An unknown error occurred';
   }
 }
 
