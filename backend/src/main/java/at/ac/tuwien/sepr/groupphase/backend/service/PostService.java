@@ -12,5 +12,5 @@ public interface PostService {
      * @param username the username of the currently authenticated user
      * @return a summary of the created post
      */
-    PostSummaryDto createPost(PostCreateDto postCreateDto, String username) throws ValidationException;;
+    PostSummaryDto createPost(PostCreateDto postCreateDto, String username) throws ValidationException;
 }
