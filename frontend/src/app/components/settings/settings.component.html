@@ -133,11 +133,13 @@
           <div class="delete-section">
             <h2>Delete Account</h2>
             <button
+              routerLink="/signin"
               tuiButton
               type="button"
               appearance="accent"
               size="m"
               class="delete-button"
+              (click)="deleteProfile()"
             >
               Delete
             </button>
