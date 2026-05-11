@@ -74,7 +74,6 @@ export class AuthService {
     }
     const token = fullToken.replace('Bearer ', '').trim();
     const decodedToken = jwtDecode(token);
-    console.log(decodedToken);
     return decodedToken.sub || "";
   }
   //TODO missing Biography avatar and Preferences
