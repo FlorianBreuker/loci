@@ -240,4 +240,14 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
         return userMapper.userEntityToUserProfileDto(user);
     }
+
+    @Override
+    @Transactional
+    public void deleteProfile(String username) {
+        LOGGER.debug("deleteProfile({})", username);
+
+        ApplicationUser user = findApplicationUserByUsername(username);
+        //TODO delete/anonymise releations
+        userRepository.delete(user);
+    }
 }
