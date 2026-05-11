@@ -11,33 +11,44 @@ $image-urls: (
   'https://images.unsplash.com/photo-1682688759350-050208b1211c',
   'https://images.unsplash.com/photo-1469474968028-56623f02e42e',
   'https://images.unsplash.com/photo-1496619465405-721b2b66a868',
-  'https://images.unsplash.com/photo-1486314030120-d5ab85fe58cd',
+  'https://images.unsplash.com/photo-1486314030120-d5ab85fe58cd'
 );
 
 $total-images: list.length($image-urls);
-$duration-per-image: 60s;
+$duration-per-image: 10s;
+$crossfade-duration: 2s;
 $total-duration: $total-images * $duration-per-image;
 
-@keyframes backgroundLoop {
-  @for $i from 1 through $total-images {
-    $percentage: (($i - 1) * math.div(100, $total-images)) * 1%;
+$fade-in-pct: math.div($crossfade-duration, $total-duration) * 100%;
+$visible-pct: math.div($duration-per-image, $total-duration) * 100%;
 
-    $current-url: list.nth($image-urls, $i);
-
-    #{$percentage} {
-      background-image: url(#{$current-url});
-    }
-  }
-
-  100% {
-    background-image: url("#{list.nth($image-urls, 1)}");
-  }
+@keyframes fadeSlide {
+  0% { opacity: 0; }
+  #{$fade-in-pct} { opacity: 1; }
+  #{$visible-pct} { opacity: 1; }
+  #{$visible-pct + $fade-in-pct} { opacity: 0; }
+  100% { opacity: 0; }
 }
 
 .auth-wrapper {
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  animation: backgroundLoop $total-duration infinite;
-  transition: background-image 0.5s ease-in-out;
+  position: relative;
+  overflow: hidden;
+
+  .bg-layer {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    z-index: 1;
+    animation: fadeSlide $total-duration linear infinite;
+  }
+
+  @for $i from 1 through $total-images {
+    .bg-layer:nth-child(#{$i}) {
+      background-image: url("#{list.nth($image-urls, $i)}");
+      animation-delay: (($i - 1) * $duration-per-image) - $crossfade-duration;
+    }
+  }
 }

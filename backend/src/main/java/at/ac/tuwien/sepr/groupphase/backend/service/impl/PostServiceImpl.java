@@ -88,6 +88,7 @@ public class PostServiceImpl implements PostService {
 
         imageMetadata.setImageUrl(imgBbResponse.data().url());
         imageMetadata.setThumbUrl(imgBbResponse.data().thumb().url());
+        imageMetadata.setMediumUrl(imgBbResponse.data().medium().url());
 
         post.setImage(imageMetadata);
 
@@ -97,7 +98,7 @@ public class PostServiceImpl implements PostService {
             savedPost.getId(),
             savedPost.getContent(),
             savedPost.getCreatedAt(),
-            savedPost.getImage().getImageUrl(),
+            savedPost.getImage().getMediumUrl(),
             new ArrayList<>(), // TODO Empty tags for now, implement tag logic later
             imageMetadata.getLatitude(),
             imageMetadata.getLongitude()

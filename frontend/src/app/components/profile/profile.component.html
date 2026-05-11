@@ -9,10 +9,7 @@
       </div>
       <div class="info">
         <div class="names">
-          <div class="username">@{{ profile.username }}</div>
-          @if (profile.displayName && profile.displayName !== profile.username) {
-            <div class="display">{{ profile.displayName }}</div>
-          }
+          <div class="username">{{ profile.displayName }}</div>
         </div>
         <div class="bio">{{ profile.biography }}</div>
         <div class="stats">

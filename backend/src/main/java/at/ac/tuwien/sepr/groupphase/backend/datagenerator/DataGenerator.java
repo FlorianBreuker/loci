@@ -230,7 +230,8 @@ public class DataGenerator {
         Image img = new Image();
 
         img.setImageUrl("https://picsum.photos/id/" + (10 + index) + "/1200/800");
-        img.setThumbUrl("https://picsum.photos/id/" + (10 + index) + "/300/200");
+        img.setMediumUrl("https://picsum.photos/id/" + (10 + index) + "/1200/800");
+        img.setThumbUrl("https://picsum.photos/id/" + (10 + index) + "/1200/800");
 
         img.setCamera(cameras[random.nextInt(cameras.length)]);
         img.setIso(new int[]{100, 200, 400, 800, 1600, 3200}[random.nextInt(6)]);
