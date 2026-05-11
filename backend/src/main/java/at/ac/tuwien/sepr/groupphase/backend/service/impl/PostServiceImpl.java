@@ -11,6 +11,8 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PostService;
 import at.ac.tuwien.sepr.groupphase.backend.service.mapper.PostMapper;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.service.validator.PostValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -29,21 +31,26 @@ public class PostServiceImpl implements PostService {
     private final ApplicationUserRepository userRepository;
     private final ImgBbRepository imgBbRepository;
     private final PostMapper postMapper;
+    private final PostValidator postValidator;
 
     public PostServiceImpl(PostRepository postRepository,
                            ApplicationUserRepository userRepository,
                            ImgBbRepository imgBbRepository,
-                           PostMapper postMapper) {
+                           PostMapper postMapper,
+                           PostValidator postValidator) {
         this.postRepository = postRepository;
         this.userRepository = userRepository;
         this.imgBbRepository = imgBbRepository;
         this.postMapper = postMapper;
+        this.postValidator = postValidator;
     }
 
     @Override
     @Transactional
-    public PostSummaryDto createPost(PostCreateDto dto, String username) {
+    public PostSummaryDto createPost(PostCreateDto dto, String username) throws ValidationException {
         LOGGER.debug("Creating new post for user: {}", username);
+
+        postValidator.validateForCreate(dto);
 
         ApplicationUser author = userRepository.findByUsernameIgnoreCase(username)
             .orElseThrow(() -> new RuntimeException("User not found"));
