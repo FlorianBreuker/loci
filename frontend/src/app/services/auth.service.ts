@@ -77,6 +77,7 @@ export class AuthService {
     console.log(decodedToken);
     return decodedToken.sub || "";
   }
+  //TODO missing Biography avatar and Preferences
 
   private setToken(authResponse: string) {
     localStorage.setItem('authToken', authResponse);

@@ -2,8 +2,12 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -16,9 +20,6 @@ public interface UserService extends UserDetailsService {
 
     /**
      * Find a user in the context of Spring Security based on the email address.
-     * <br>
-     * For more information have a look at this tutorial:
-     * https://www.baeldung.com/spring-security-authentication-with-a-database
      *
      * @param email the email address
      * @return a Spring Security user
@@ -31,7 +32,7 @@ public interface UserService extends UserDetailsService {
      * Find an application user based on the email address.
      *
      * @param email the email address
-     * @return a application user
+     * @return the application user
      */
     ApplicationUser findApplicationUserByEmail(String email);
 
@@ -39,7 +40,7 @@ public interface UserService extends UserDetailsService {
      * Find an application user based on the username.
      *
      * @param username the username
-     * @return a application user
+     * @return the application user
      */
     ApplicationUser findApplicationUserByUsername(String username);
 
@@ -63,7 +64,37 @@ public interface UserService extends UserDetailsService {
      * Create a user.
      *
      * @param userCreateDto user data
-     * @return the UserProfileDto, if successful
+     * @return the created UserProfileDto
+     * @throws ValidationException if input data is invalid
+     * @throws ConflictException   if username or email is already taken
      */
     UserProfileDto create(UserCreateDto userCreateDto) throws ValidationException, ConflictException;
+
+    /**
+     * Get the public profile of a user by their username (US4).
+     *
+     * @param username the username to look up
+     * @return the public UserProfileDetailDto containing counts and recent posts
+     * @throws NotFoundException if no user with that username exists
+     */
+    UserProfileDetailDto getUserProfile(String username) throws NotFoundException;
+
+    /**
+     * Change the password of an authenticated user.
+     *
+     * @param username              the authenticated username
+     * @param userPasswordChangeDto current and new password
+     * @throws ValidationException if validation fails
+     * @throws ConflictException if update conflicts with current user state
+     */
+    void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException, ConflictException;
+
+    /**
+     * Update display name and/or avatar of an authenticated user.
+     *
+     * @param username             the authenticated username
+     * @param userProfileUpdateDto profile update data
+     * @return updated user profile
+     */
+    UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto);
 }

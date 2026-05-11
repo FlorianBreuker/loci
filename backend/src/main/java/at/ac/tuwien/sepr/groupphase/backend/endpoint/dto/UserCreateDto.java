@@ -13,6 +13,10 @@ public record UserCreateDto(
     @Size(min = 8, max = 255, message = "Password must contain between 8 and 255 characters")
     String password,
 
+    @NotNull(message = "Confirm password must not be null")
+    @Size(min = 8, max = 255, message = "Confirm password must contain between 8 and 255 characters")
+    String confirmPassword,
+
     @NotNull(message = "Username must not be null")
     @Size(max = 255, message = "Username must be under 255 characters")
     String username,

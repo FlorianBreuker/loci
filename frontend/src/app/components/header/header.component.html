@@ -15,6 +15,13 @@
          class="fs-2 text-decoration-none">
         <tui-icon icon="@tui.mail"/>
       </a>
+      <!-- Opens Settings as an overlay -->
+
+      <a [routerLink]="['/profile', userName]"
+         routerLinkActive="active-link"
+         class="fs-2 text-decoration-none">
+        <tui-icon icon="@tui.user"/>
+      </a>
 
       <a (click)="authService.logoutUser()"
          routerLink="/signin"

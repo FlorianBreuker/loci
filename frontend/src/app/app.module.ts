@@ -31,7 +31,8 @@ import {HeaderComponent} from "./components/header/header.component";
     AppRoutingModule,
     ReactiveFormsModule,
     NgbModule,
-    FormsModule, TuiRoot, TuiTextfieldComponent, TuiErrorComponent, TuiLabel, TuiInputDirective, TuiButton, TuiNotificationDirective, TuiHeader, TuiTitle, TuiCardLarge, TuiForm, HeaderComponent
+    FormsModule, TuiRoot, TuiTextfieldComponent, TuiErrorComponent, TuiLabel, TuiInputDirective, TuiButton, TuiNotificationDirective, TuiHeader, TuiTitle, TuiCardLarge, TuiForm,
+    HeaderComponent
   ],
   providers: [
     httpInterceptorProviders,
