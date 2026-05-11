@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,7 +33,7 @@ public class PostEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(consumes = {"multipart/form-data"})
-    public PostSummaryDto create(@Valid @ModelAttribute PostCreateDto postCreateDto, Authentication authentication) throws ValidationException {
+    public PostSummaryDto create(@Valid @ModelAttribute PostCreateDto postCreateDto, Authentication authentication) throws ValidationException, UsernameNotFoundException {
         LOGGER.info("POST /api/v1/posts with image: {}", postCreateDto.image().getOriginalFilename());
         String username = authentication.getName();
         return postService.createPost(postCreateDto, username);

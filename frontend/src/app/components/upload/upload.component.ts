@@ -8,7 +8,7 @@ import {
   signal,
   ViewChild
 } from '@angular/core';
-import {AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
+import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {TuiCardLarge, TuiForm, TuiHeader, TuiItemGroup} from '@taiga-ui/layout';
 import {
   TuiFile,
@@ -36,21 +36,23 @@ import {
   TuiLabel,
   TuiNotification,
   TuiNotificationService,
+  TuiNumberFormat,
   TuiTextfield,
   TuiTitle
 } from '@taiga-ui/core';
-import {Observable, of, startWith, switchMap} from 'rxjs';
+import {finalize, Observable, of, startWith, switchMap} from 'rxjs';
 import {TuiDay, TuiTime} from '@taiga-ui/cdk/date-time';
-import * as exifr from 'exifr';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LocationAccuracy } from '../../dtos/LocationAccuracy.enum';
 import { TuiPlatform } from '@taiga-ui/cdk/directives/platform';
+import ExifReader from 'exifreader';
 
 import L from 'leaflet';
 import { PostService } from '../../services/post.service';
 import { Router } from '@angular/router';
 import { PostSummary } from '../../dtos/post';
 import { AsyncPipe } from '@angular/common';
+import { LoadingFullComponent } from '../../loading-full/loading-full.component';
 
 const iconDefault = L.icon({
   iconRetinaUrl: 'assets/marker-icon-2x.png',
@@ -107,7 +109,10 @@ L.Marker.prototype.options.icon = iconDefault;
     TuiTextarea,
     TuiError,
     TuiInputNumber,
-    AsyncPipe
+    AsyncPipe,
+    TuiNumberFormat,
+    TuiInputNumber,
+    LoadingFullComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -115,6 +120,7 @@ export class UploadComponent implements OnDestroy {
   @ViewChild('mapContainer') mapContainer!: ElementRef;
 
   protected readonly index = signal(0);
+  protected readonly isLoading = signal(false);
 
   protected readonly form = new FormGroup({
     camera:       new FormControl('', [Validators.maxLength(255)]),
@@ -187,27 +193,50 @@ export class UploadComponent implements OnDestroy {
 
   private async extractExif(file: File): Promise<void> {
     try {
-      const exif = await exifr.parse(file, {
-        pick: ['Make', 'Model', 'FNumber', 'ExposureTime', 'FocalLength', 'ISO', 'DateTimeOriginal', 'GPSLatitude', 'GPSLongitude'],
+      const tags = await ExifReader.load(file, { expanded: true });
+
+      if (!tags) return;
+
+      const camera = [tags.exif?.['Make']?.description, tags.exif?.['Model']?.description]
+        .filter(Boolean).join(' ').trim();
+
+      const rawAperture = tags.exif?.['FNumber']?.description ?? '';
+      const rawShutter = tags.exif?.['ExposureTime']?.description ?? '';
+      const rawFocal = tags.exif?.['FocalLength']?.description ?? '';
+      const iso = tags.exif?.['ISOSpeedRatings']?.description ?? '';
+
+      const aperture = rawAperture.replace(/^f\//i, '');
+      const shutterSpeed = rawShutter.includes('/')
+        ? rawShutter.split('/')[1]
+        : rawShutter;
+      const focalLength = rawFocal.replace(/\s*mm$/i, '');
+
+      const rawDate = tags.exif?.['DateTimeOriginal']?.description;
+      const time: [TuiDay, TuiTime] | null = rawDate
+        ? this.dateToTui(this.parseExifDate(rawDate))
+        : null;
+
+      const latitude = tags.gps?.Latitude ?? null;
+      const longitude = tags.gps?.Longitude ?? null;
+
+      this.form.patchValue({
+        camera, aperture, shutterSpeed, focalLength, iso, time,
+        latitude, longitude,
+        accuracy: (latitude != null && longitude != null)
+          ? LocationAccuracy.PRECISE
+          : LocationAccuracy.HIDDEN,
       });
-
-      if (!exif) return;
-
-      const camera = [exif['Make'], exif['Model']].filter(Boolean).join(' ').trim();
-      const aperture = exif['FNumber'] ? String(exif['FNumber']) : '';
-      const shutterSpeed = exif['ExposureTime'] ? String(exif['ExposureTime']) : '';
-      const focalLength = exif['FocalLength'] ? String(exif['FocalLength']) : '';
-      const iso = exif['ISO'] ? String(exif['ISO']) : '';
-      const time: [TuiDay, TuiTime] | null = exif['DateTimeOriginal'] ? this.dateToTui(exif['DateTimeOriginal']) : null;
-
-      const latitude = exif['latitude'] ?? null;
-      const longitude = exif['longitude'] ?? null;
-
-      this.form.patchValue({camera, aperture, shutterSpeed, focalLength, iso, time, latitude, longitude});
 
     } catch (e) {
       console.warn('Could not read EXIF data:', e);
     }
+  }
+
+  private parseExifDate(raw: string): Date {
+    const [datePart, timePart] = raw.split(' ');
+    const [year, month, day] = datePart.split(':').map(Number);
+    const [hours, minutes, seconds] = timePart.split(':').map(Number);
+    return new Date(year, month - 1, day, hours, minutes, seconds);
   }
 
   private dateToTui(date: Date): [TuiDay, TuiTime] {
@@ -238,28 +267,56 @@ export class UploadComponent implements OnDestroy {
       this.updateLocation(e.latlng.lat, e.latlng.lng);
     });
 
-    if (hasCoords) {
-      this.createOrUpdateMarker(lat, lng);
-    }
+    this.form.valueChanges.subscribe((values) => {
+      const lat = values.latitude;
+      const lng = values.longitude;
 
-    this.map.invalidateSize();
+      if (lat != null && lng != null) {
+        this.createOrUpdateMarker(lat, lng);
+        this.map?.panTo([lat, lng]);
+      } else {
+        this.marker?.remove();
+        this.marker = undefined;
+        
+        if (this.form.get('accuracy')?.value !== LocationAccuracy.HIDDEN) {
+          this.form.get('accuracy')?.setValue(LocationAccuracy.HIDDEN, { emitEvent: false });
+        }
+      }
+    });
+
+  if (hasCoords) {
+    this.createOrUpdateMarker(lat, lng);
   }
 
+  this.map.invalidateSize();
+}
+
   private updateLocation(lat: number, lng: number): void {
-    this.form.patchValue({ latitude: lat, longitude: lng });
+    this.form.patchValue({ 
+      latitude: lat, 
+      longitude: lng, 
+      accuracy: lat !== null && lng !== null ? this.form.value.accuracy : LocationAccuracy.HIDDEN 
+    },
+    { emitEvent: false }
+    );
     this.createOrUpdateMarker(lat, lng);
   }
 
   private createOrUpdateMarker(lat: number, lng: number): void {
+    if (!this.map) return;
+    
     if (this.marker) {
       this.marker.setLatLng([lat, lng]);
     } else if (this.map) {
       this.marker = L.marker([lat, lng], { draggable: true }).addTo(this.map);
 
       this.marker.on('dragend', () => {
-        const position = this.marker!.getLatLng();
-        this.form.patchValue({ latitude: position.lat, longitude: position.lng });
-      });
+      const position = this.marker!.getLatLng();
+      this.form.patchValue({
+        latitude: position.lat,
+        longitude: position.lng
+      }, { emitEvent: false });
+    });
     }
   }
 
@@ -348,8 +405,16 @@ export class UploadComponent implements OnDestroy {
         formData.append('imageCreatedAt', formatted);
       }
 
+      this.isLoading.set(true);
+
       let observable: Observable<PostSummary> = this.postService.create(formData);
-      observable.subscribe({
+      observable
+      .pipe(
+        finalize(() => {
+          this.isLoading.set(false);
+        })
+      )
+      .subscribe({
         next: () => {
           this.notifications.open("Your creation has been published.", {
             label: 'Posted:',
