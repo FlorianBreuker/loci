@@ -96,7 +96,9 @@ public class PostServiceImpl implements PostService {
             savedPost.getContent(),
             savedPost.getCreatedAt(),
             savedPost.getImage().getImageUrl(),
-            new ArrayList<>() // TODO Empty tags for now, implement tag logic later
+            new ArrayList<>(), // TODO Empty tags for now, implement tag logic later
+            imageMetadata.getLatitude(),
+            imageMetadata.getLongitude()
         );
     }
 }

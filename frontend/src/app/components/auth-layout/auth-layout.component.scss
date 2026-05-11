@@ -1,3 +1,6 @@
+@use "sass:list";
+@use "sass:math";
+
 $image-urls: (
   'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1',
   'https://images.unsplash.com/photo-1612917415677-1c010b9a4994',
@@ -11,14 +14,15 @@ $image-urls: (
   'https://images.unsplash.com/photo-1486314030120-d5ab85fe58cd',
 );
 
-$total-images: length($image-urls);
+$total-images: list.length($image-urls);
 $duration-per-image: 60s;
 $total-duration: $total-images * $duration-per-image;
 
 @keyframes backgroundLoop {
   @for $i from 1 through $total-images {
-    $percentage: (($i - 1) * (100 / $total-images)) * 1%;
-    $current-url: nth($image-urls, $i);
+    $percentage: (($i - 1) * math.div(100, $total-images)) * 1%;
+
+    $current-url: list.nth($image-urls, $i);
 
     #{$percentage} {
       background-image: url(#{$current-url});
@@ -26,7 +30,7 @@ $total-duration: $total-images * $duration-per-image;
   }
 
   100% {
-    background-image: url(nth($image-urls, 1));
+    background-image: url("#{list.nth($image-urls, 1)}");
   }
 }
 
@@ -34,7 +38,6 @@ $total-duration: $total-images * $duration-per-image;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-
   animation: backgroundLoop $total-duration infinite;
   transition: background-image 0.5s ease-in-out;
 }
