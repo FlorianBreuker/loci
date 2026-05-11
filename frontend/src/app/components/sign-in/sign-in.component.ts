@@ -71,13 +71,6 @@ export class SignInComponent {
         this.router.navigate(['/']);
       },
       error: (err) => {
-        const message = typeof err.error === 'object' ? err.error.error : err.error;
-
-        this.notifications.open(message, {
-          label: 'Authentication:',
-          appearance: 'negative',
-          autoClose: 5000
-        }).subscribe();
       }
     });
   }

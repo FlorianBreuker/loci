@@ -101,8 +101,8 @@ L.Marker.prototype.options.icon = iconDefault;
     TuiForm,
     TuiHeader,
     TuiAvatar,
-    TuiChip, 
-    TuiItemGroup, 
+    TuiChip,
+    TuiItemGroup,
     TuiPlatform,
     TuiShrinkWrap,
     TuiToast,
@@ -125,19 +125,19 @@ export class UploadComponent implements OnDestroy {
 
   protected readonly form = new FormGroup({
     camera:       new FormControl('', [Validators.maxLength(255)]),
-    aperture:     new FormControl(''),
-    shutterSpeed: new FormControl(''),
-    focalLength:  new FormControl(''),
-    iso:          new FormControl(''),
+    aperture:     new FormControl<string>(''),
+    shutterSpeed: new FormControl<string>(''),
+    focalLength:  new FormControl<string>(''),
+    iso:          new FormControl<string>(''),
     time:         new FormControl<[TuiDay, TuiTime] | null>(null),
     latitude:     new FormControl<number | null>(null),
     longitude:    new FormControl<number | null>(null),
     accuracy:     new FormControl<LocationAccuracy>(LocationAccuracy.PRECISE),
-    caption:      new FormControl('', [Validators.maxLength(500)]),
+    caption:      new FormControl<string>('', [Validators.maxLength(500)]),
   });
 
   protected readonly fileControl = new FormControl<TuiFileLike | null>(
-    null, 
+    null,
     Validators.required
   );
 
@@ -246,7 +246,7 @@ export class UploadComponent implements OnDestroy {
 
     this.map = L.map(this.mapContainer.nativeElement).setView([lat, lng], hasCoords ? 13 : 3);
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap'
     }).addTo(this.map);
@@ -297,7 +297,7 @@ export class UploadComponent implements OnDestroy {
       this.marker.setLatLng([lat, lng]);
     } else if (this.map) {
       this.marker = L.marker([lat, lng], { draggable: true }).addTo(this.map);
-      
+
       this.marker.on('dragend', () => {
       const position = this.marker!.getLatLng();
       this.form.patchValue({
@@ -334,7 +334,7 @@ export class UploadComponent implements OnDestroy {
     const fields = this.stepFields[currentStep];
 
     fields.forEach(name => this.form.get(name)?.markAsTouched());
-    
+
     if (currentStep === 0) {
       this.fileControl.markAsTouched();
     }

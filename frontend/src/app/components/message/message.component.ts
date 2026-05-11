@@ -2,14 +2,20 @@ import {ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild, ViewChildr
 import {MessageService} from '../../services/message.service';
 import {Message} from '../../dtos/message';
 import {NgbModal, NgbPaginationConfig} from '@ng-bootstrap/ng-bootstrap';
-import {UntypedFormBuilder, NgForm} from '@angular/forms';
+import {UntypedFormBuilder, NgForm, FormsModule} from '@angular/forms';
 import {AuthService} from '../../services/auth.service';
+import {DatePipe, NgClass} from "@angular/common";
 
 @Component({
   selector: 'app-message',
   templateUrl: './message.component.html',
   styleUrls: ['./message.component.scss'],
-  standalone: false
+  imports: [
+    FormsModule,
+    DatePipe,
+    NgClass
+  ],
+  standalone: true
 })
 export class MessageComponent implements OnInit {
 

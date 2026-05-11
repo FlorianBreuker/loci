@@ -1,11 +1,16 @@
 import {TuiRoot} from '@taiga-ui/core';
 import {Component} from '@angular/core';
+import {RouterOutlet} from "@angular/router";
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  standalone: false
+  imports: [
+    RouterOutlet,
+    TuiRoot
+  ],
+  standalone: true
 })
 export class AppComponent {
   title = 'SE PR Group Phase';
