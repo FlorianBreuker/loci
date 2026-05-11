@@ -27,9 +27,14 @@ import {
   ValidatorFn,
   Validators
 } from "@angular/forms";
+import { UserProfileDto } from '../../dtos/user-profile';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {UserService} from "../../services/user.service";
 import {AuthService} from "../../services/auth.service";
+
+interface SettingsDialogData {
+  profile: UserProfileDto;
+}
 
 @Component({
   selector: 'app-settings',
@@ -58,13 +63,27 @@ import {AuthService} from "../../services/auth.service";
 })
 export class SettingsComponent implements OnInit {
   private readonly context =
-    inject<TuiDialogContext<boolean, void>>(POLYMORPHEUS_CONTEXT, {
-      optional: true,
-    });
+    inject<TuiDialogContext<boolean, SettingsDialogData> | null>(
+      POLYMORPHEUS_CONTEXT,
+      { optional: true }
+    );
   userName: string = "";
+  readonly profile: UserProfileDto;
+
 
   constructor(private destroyRef: DestroyRef, private userService: UserService,
               private notifications: TuiNotificationService, private authService: AuthService) {
+    if (!this.context) {
+      throw new Error('SettingsComponent must be opened inside a dialog.');
+    }
+
+    const profile = this.context.data?.profile;
+
+    if (!profile) {
+      throw new Error('SettingsComponent requires profile data.');
+    }
+
+    this.profile = profile;
   }
 
 
@@ -146,7 +165,8 @@ export class SettingsComponent implements OnInit {
     // Getting persistent data
     this.userName = this.authService.getUserName();
     this.profileForm.patchValue({
-      displayName: this.userName,
+      displayName: this.profile.displayName ?? '',
+      biography: this.profile.biography ?? '',
     });
 
     this.profileForm.controls.avatar.valueChanges
