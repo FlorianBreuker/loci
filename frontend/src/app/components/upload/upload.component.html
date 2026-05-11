@@ -1,3 +1,7 @@
+@if (isLoading()) {
+  <app-loading-full/>
+}
+
 <div class="container py-5 vstack gap-3">
     <header tuiHeader="h1">
         <hgroup tuiTitle>
@@ -90,8 +94,9 @@
                                     <tui-textfield iconStart="@tui.aperture">
                                         <label tuiLabel>Aperture</label>
                                         <input
-                                            tuiInput
+                                            tuiInputNumber
                                             formControlName="aperture"
+                                            [tuiNumberFormat]="{precision: 1, decimalSeparator: '.'}"
                                         />
                                         <tui-icon tuiTooltip="e.g. f/1.8" />
                                     </tui-textfield>
@@ -99,8 +104,9 @@
                                     <tui-textfield iconStart="@tui.timer">
                                         <label tuiLabel>Shutter speed</label>
                                         <input
-                                            tuiInput
+                                            tuiInputNumber
                                             formControlName="shutterSpeed"
+                                            [tuiNumberFormat]="{precision: 0}"
                                         />
                                         <tui-icon tuiTooltip="e.g. 1/200s" />
                                     </tui-textfield>
@@ -108,8 +114,9 @@
                                     <tui-textfield iconStart="@tui.blend">
                                         <label tuiLabel>Focal length</label>
                                         <input
-                                            tuiInput
+                                            tuiInputNumber
                                             formControlName="focalLength"
+                                            [tuiNumberFormat]="{precision: 1, decimalSeparator: '.'}"
                                         />
                                         <tui-icon tuiTooltip="e.g. 50mm" />
                                     </tui-textfield>
@@ -117,7 +124,7 @@
                                     <tui-textfield iconStart="@tui.sun">
                                         <label tuiLabel>ISO</label>
                                         <input
-                                            tuiInput
+                                            tuiInputNumber
                                             formControlName="iso"
                                         />
                                         <tui-icon tuiTooltip="e.g. 400" />
@@ -199,20 +206,24 @@
                                 <tui-textfield iconStart="@tui.move-horizontal">
                                     <label tuiLabel>Latitude</label>
                                     <input
-                                        tuiInput
-                                        type="number"
+                                        tuiInputNumber
                                         formControlName="latitude"
                                         placeholder="e.g. 48.2093"
+                                        [tuiNumberFormat]="{precision: 8, decimalSeparator: '.'}"
+                                        [max]="90"
+                                        [min]="-90"
                                     />
                                 </tui-textfield>
 
                                 <tui-textfield iconStart="@tui.move-vertical">
                                     <label tuiLabel>Longitude</label>
                                     <input
-                                        tuiInput
-                                        type="number"
+                                        tuiInputNumber
                                         formControlName="longitude"
                                         placeholder="e.g. 16.3564"
+                                        [tuiNumberFormat]="{precision: 8, decimalSeparator: '.'}"
+                                        [max]="180"
+                                        [min]="-180"
                                     />
                                 </tui-textfield>
                             </div>

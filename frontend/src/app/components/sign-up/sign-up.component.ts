@@ -31,6 +31,7 @@ import {Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {finalize} from 'rxjs/operators';
 import {UserService} from "../../services/user.service";
+import { LoadingFullComponent } from '../../loading-full/loading-full.component';
 
 @Component({
   selector: 'app-sign-up',
@@ -57,14 +58,14 @@ import {UserService} from "../../services/user.service";
     TuiTextareaDirective,
     TuiTextareaComponent,
     TuiButtonX,
-    TuiLoader
+    LoadingFullComponent
   ],
   templateUrl: './sign-up.component.html',
   styleUrl: './sign-up.component.scss',
 })
 export class SignUpComponent implements OnInit {
   protected readonly index = signal(0);
-  protected readonly isLoading = signal(false); // <-- 1. Add the loading state flag
+  protected readonly isLoading = signal(false);
 
   constructor(private destroyRef: DestroyRef, private userService: UserService, private router: Router,
               private notifications: TuiNotificationService) {
