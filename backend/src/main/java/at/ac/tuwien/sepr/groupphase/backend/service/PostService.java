@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 public interface PostService {
     /**
@@ -11,5 +12,5 @@ public interface PostService {
      * @param username the username of the currently authenticated user
      * @return a summary of the created post
      */
-    PostSummaryDto createPost(PostCreateDto postCreateDto, String username);
+    PostSummaryDto createPost(PostCreateDto postCreateDto, String username) throws ValidationException;;
 }

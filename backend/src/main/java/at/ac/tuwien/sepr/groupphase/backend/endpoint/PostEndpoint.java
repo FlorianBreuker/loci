@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.PostService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -31,7 +32,7 @@ public class PostEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(consumes = {"multipart/form-data"})
-    public PostSummaryDto create(@Valid @ModelAttribute PostCreateDto postCreateDto, Authentication authentication) {
+    public PostSummaryDto create(@Valid @ModelAttribute PostCreateDto postCreateDto, Authentication authentication) throws ValidationException {
         LOGGER.info("POST /api/v1/posts with image: {}", postCreateDto.image().getOriginalFilename());
         String username = authentication.getName();
         return postService.createPost(postCreateDto, username);
