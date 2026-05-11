@@ -187,7 +187,7 @@ public class UserServiceImpl implements UserService {
                 p.getId(),
                 p.getContent(),
                 p.getCreatedAt(),
-                p.getImage().getImageUrl(),
+                p.getImage().getMediumUrl(),
                 p.getPostTags().stream()
                     .map(pt -> pt.getTag().getName())
                     .collect(Collectors.toList()),

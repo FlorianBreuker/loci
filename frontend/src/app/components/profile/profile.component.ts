@@ -58,7 +58,6 @@ export class ProfileComponent {
       return;
     }
     this.dialogs.open<boolean>(new PolymorpheusComponent(SettingsComponent), {
-      label: 'Settings',
       size: 'l',
       dismissible: true,
       closable: true,

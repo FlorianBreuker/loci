@@ -29,6 +29,9 @@ public class Image {
     @Column(nullable = false)
     private String thumbUrl;
 
+    @Column(nullable = false)
+    private String mediumUrl;
+
     @Column(nullable = true)
     private LocalDateTime createdAt;
 
@@ -162,6 +165,14 @@ public class Image {
 
     public void setPost(Post post) {
         this.post = post;
+    }
+
+    public String getMediumUrl() {
+        return mediumUrl;
+    }
+
+    public void setMediumUrl(String mediumUrl) {
+        this.mediumUrl = mediumUrl;
     }
 
     @Override
