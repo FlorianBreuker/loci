@@ -19,6 +19,9 @@ import at.ac.tuwien.sepr.groupphase.backend.service.TagService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import at.ac.tuwien.sepr.groupphase.backend.service.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.validator.UserValidator;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Notification;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -252,7 +255,32 @@ public class UserServiceImpl implements UserService {
         LOGGER.debug("deleteProfile({})", username);
 
         ApplicationUser user = findApplicationUserByUsername(username);
-        //TODO delete/anonymise releations
+
+        for (ApplicationUser followed : new ArrayList<>(user.getFollowing())) {
+            user.removeFollowing(followed);
+        }
+
+        for (ApplicationUser follower : new ArrayList<>(user.getFollowers())) {
+            follower.removeFollowing(user);
+        }
+
+        for (Post post : new ArrayList<>(user.getPosts())) {
+            for (ApplicationUser likedBy : new ArrayList<>(post.getLikedBy())) {
+                likedBy.getLikedPosts().remove(post);
+            }
+
+            for (Collection collection : new ArrayList<>(post.getCollections())) {
+                collection.removePost(post);
+            }
+        }
+
+        for (Notification notification : new ArrayList<>(user.getTriggeredNotifications())) {
+            notification.setActor(null);
+        }
+
+        user.getLikedPosts().clear();
+        user.getPreferences().clear();
+
         userRepository.delete(user);
     }
 }
