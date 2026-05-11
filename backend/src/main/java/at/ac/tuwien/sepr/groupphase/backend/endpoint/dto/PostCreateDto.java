@@ -14,15 +14,23 @@ public record PostCreateDto(
     @Size(max = 500, message = "Advertiser name must be under 500 characters")
     String advertiser,
 
-    // EXIF and Location Data
     Double longitude,
+
     Double latitude,
+
     Integer iso,
+
     Double shutterSpeed,
+
     Double aperture,
+
     Double focalLength,
+
+    @Size(max = 255, message = "Camera must be under 255 characters")
     String camera,
+
     LocationAccuracy locationAccuracy,
+
     LocalDateTime imageCreatedAt,
 
     @NotNull(message = "An image must be provided")
