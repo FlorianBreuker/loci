@@ -9,7 +9,7 @@ import {
   TuiTextareaDirective,
 } from "@taiga-ui/kit";
 import {TuiCardLarge, TuiForm, TuiHeader} from "@taiga-ui/layout";
-import {POLYMORPHEUS_CONTEXT} from '@taiga-ui/polymorpheus';
+import {POLYMORPHEUS_CONTEXT, PolymorpheusComponent} from '@taiga-ui/polymorpheus';
 import {
   TuiButton, TuiButtonX,
   TuiIcon,
@@ -17,6 +17,7 @@ import {
   TuiLabel, TuiNotificationService,
   TuiTextfieldComponent,
   TuiDialogContext,
+  TuiDialogService,
 } from "@taiga-ui/core";
 import {
   AbstractControl,
@@ -31,7 +32,8 @@ import { UserProfileDto } from '../../dtos/user-profile';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {UserService} from "../../services/user.service";
 import {AuthService} from "../../services/auth.service";
-import {RouterLink} from "@angular/router";
+import {Router} from "@angular/router";
+import {ConfirmDeleteDialogComponent} from "../confirm-delete-diaolog/confirm-delete-dialog.component";
 
 interface SettingsDialogData {
   profile: UserProfileDto;
@@ -57,7 +59,6 @@ interface SettingsDialogData {
     TuiTextareaDirective,
     TuiTextareaComponent,
     TuiButtonX,
-    RouterLink
   ],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
@@ -74,7 +75,8 @@ export class SettingsComponent implements OnInit {
 
 
   constructor(private destroyRef: DestroyRef, private userService: UserService,
-              private notifications: TuiNotificationService, private authService: AuthService) {
+              private notifications: TuiNotificationService, private authService: AuthService,
+              private dialogs: TuiDialogService, private router:Router) {
     if (!this.context) {
       throw new Error('SettingsComponent must be opened inside a dialog.');
     }
@@ -257,18 +259,32 @@ export class SettingsComponent implements OnInit {
   deleteProfile(): void {
     console.log('Delete button clicked');
 
-    this.userService.deleteUser().subscribe({
-      next: () => {
-        this.showSuccessNotification('Your Profile has been deleted successfully');
+    this.dialogs
+      .open<boolean>(
+        new PolymorpheusComponent(ConfirmDeleteDialogComponent),
+        {
+          label: 'Confirm deletion',
+          dismissible: true,
+        }
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        console.log('Delete user initiated');
+        this.userService.deleteUser().subscribe({
+          next: () => {
+            this.showSuccessNotification('Your profile has been deleted successfully');
 
-        this.context?.completeWith(true);
-
-        this.authService.logoutUser();
-      },
-      error: err => {
-        this.showErrorNotification(err);
-      }
-    });
+            this.authService.logoutUser();
+            this.router.navigate(['/signin']);
+          },
+          error: err => {
+            this.showErrorNotification(err);
+          }
+        });
+      });
   }
 
 
