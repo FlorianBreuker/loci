@@ -34,7 +34,6 @@ import {
   TuiIcon,
   TuiInput,
   TuiLabel,
-  TuiLoader,
   TuiNotification,
   TuiNotificationService,
   TuiNumberFormat,
@@ -43,10 +42,10 @@ import {
 } from '@taiga-ui/core';
 import {finalize, Observable, of, startWith, switchMap} from 'rxjs';
 import {TuiDay, TuiTime} from '@taiga-ui/cdk/date-time';
-import * as exifr from 'exifr';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LocationAccuracy } from '../../dtos/LocationAccuracy.enum';
 import { TuiPlatform } from '@taiga-ui/cdk/directives/platform';
+import ExifReader from 'exifreader';
 
 import L from 'leaflet';
 import { PostService } from '../../services/post.service';
@@ -194,37 +193,50 @@ export class UploadComponent implements OnDestroy {
 
   private async extractExif(file: File): Promise<void> {
     try {
-      const exif = await exifr.parse(file, {
-        pick: ['Make', 'Model', 'FNumber', 'ExposureTime', 'FocalLength', 'ISO', 'DateTimeOriginal', 'GPSLatitude', 'GPSLongitude'],
-      });
+      const tags = await ExifReader.load(file, { expanded: true });
 
-      if (!exif) return;
+      if (!tags) return;
 
-      const camera = [exif['Make'], exif['Model']].filter(Boolean).join(' ').trim();
-      const aperture = exif['FNumber'] ? String(exif['FNumber']) : '';
-      const shutterSpeed = exif['ExposureTime'] ? String(1/exif['ExposureTime']) : '';
-      const focalLength = exif['FocalLength'] ? String(exif['FocalLength']) : '';
-      const iso = exif['ISO'] ? String(exif['ISO']) : '';
-      const time: [TuiDay, TuiTime] | null = exif['DateTimeOriginal'] ? this.dateToTui(exif['DateTimeOriginal']) : null;
+      const camera = [tags.exif?.['Make']?.description, tags.exif?.['Model']?.description]
+        .filter(Boolean).join(' ').trim();
 
-      const latitude = exif['latitude'] ?? null;
-      const longitude = exif['longitude'] ?? null;
+      const rawAperture = tags.exif?.['FNumber']?.description ?? '';
+      const rawShutter = tags.exif?.['ExposureTime']?.description ?? '';
+      const rawFocal = tags.exif?.['FocalLength']?.description ?? '';
+      const iso = tags.exif?.['ISOSpeedRatings']?.description ?? '';
+
+      const aperture = rawAperture.replace(/^f\//i, '');
+      const shutterSpeed = rawShutter.includes('/')
+        ? rawShutter.split('/')[1]
+        : rawShutter;
+      const focalLength = rawFocal.replace(/\s*mm$/i, '');
+
+      const rawDate = tags.exif?.['DateTimeOriginal']?.description;
+      const time: [TuiDay, TuiTime] | null = rawDate
+        ? this.dateToTui(this.parseExifDate(rawDate))
+        : null;
+
+      const latitude = tags.gps?.Latitude ?? null;
+      const longitude = tags.gps?.Longitude ?? null;
 
       this.form.patchValue({
-        camera, 
-        aperture, 
-        shutterSpeed, 
-        focalLength, 
-        iso, 
-        time, 
-        latitude, 
-        longitude,
-        accuracy: (latitude && longitude) ? LocationAccuracy.PRECISE : LocationAccuracy.HIDDEN
+        camera, aperture, shutterSpeed, focalLength, iso, time,
+        latitude, longitude,
+        accuracy: (latitude != null && longitude != null)
+          ? LocationAccuracy.PRECISE
+          : LocationAccuracy.HIDDEN,
       });
 
     } catch (e) {
       console.warn('Could not read EXIF data:', e);
     }
+  }
+
+  private parseExifDate(raw: string): Date {
+    const [datePart, timePart] = raw.split(' ');
+    const [year, month, day] = datePart.split(':').map(Number);
+    const [hours, minutes, seconds] = timePart.split(':').map(Number);
+    return new Date(year, month - 1, day, hours, minutes, seconds);
   }
 
   private dateToTui(date: Date): [TuiDay, TuiTime] {
