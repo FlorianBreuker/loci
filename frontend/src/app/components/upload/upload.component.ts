@@ -8,7 +8,7 @@ import {
   signal,
   ViewChild
 } from '@angular/core';
-import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
+import {AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {TuiCardLarge, TuiForm, TuiHeader, TuiItemGroup} from '@taiga-ui/layout';
 import {
   TuiFile,
@@ -22,12 +22,15 @@ import {
   TuiChip,
   TuiShrinkWrap,
   TuiToast,
-  TuiTextarea
+  TuiTextarea,
+  TuiInputNumber
 } from '@taiga-ui/kit';
 import {
+  TUI_VALIDATION_ERRORS,
   TuiButton,
   TuiCalendar,
   TuiDropdown,
+  TuiError,
   TuiIcon,
   TuiInput,
   TuiLabel,
@@ -47,6 +50,7 @@ import L from 'leaflet';
 import { PostService } from '../../services/post.service';
 import { Router } from '@angular/router';
 import { PostSummary } from '../../dtos/post';
+import { AsyncPipe } from '@angular/common';
 
 const iconDefault = L.icon({
   iconRetinaUrl: 'assets/marker-icon-2x.png',
@@ -64,6 +68,15 @@ L.Marker.prototype.options.icon = iconDefault;
   selector: 'app-upload',
   templateUrl: './upload.component.html',
   styleUrls: ['./upload.component.scss'],
+  providers: [
+    {
+      provide: TUI_VALIDATION_ERRORS,
+      useValue: {
+        maxlength: ({ requiredLength }: { requiredLength: string }) =>
+          `Maximum ${requiredLength} characters allowed`,
+      },
+    },
+  ],
   imports: [
     ReactiveFormsModule,
     FormsModule,
@@ -91,7 +104,10 @@ L.Marker.prototype.options.icon = iconDefault;
     TuiShrinkWrap,
     TuiToast,
     TuiNotification,
-    TuiTextarea
+    TuiTextarea,
+    TuiError,
+    TuiInputNumber,
+    AsyncPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -101,7 +117,7 @@ export class UploadComponent implements OnDestroy {
   protected readonly index = signal(0);
 
   protected readonly form = new FormGroup({
-    camera:       new FormControl(''),
+    camera:       new FormControl('', [Validators.maxLength(255)]),
     aperture:     new FormControl(''),
     shutterSpeed: new FormControl(''),
     focalLength:  new FormControl(''),

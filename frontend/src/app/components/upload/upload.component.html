@@ -27,13 +27,14 @@
                         </h2>
                     </header>
 
-                    @if (!fileValue()) {
+                    @if (!fileControl.value) {
                         <div class="d-flex flex-column flex-grow-1">
                             <label tuiInputFiles class="flex-grow-1">
                                 <input
                                     tuiInputFiles
-                                    accept="image/*"
+                                    accept=".png,.jpg,.jpeg"
                                     [formControl]="fileControl"
+                                    [maxFileSize]="32 * 1024 * 1024"
                                 />
                                 <ng-template>
                                     <div
@@ -42,33 +43,49 @@
                                         tuiAvatar="@tui.cloud-upload"
                                     ></div>
                                     <div>Drag and drop file here or click to upload</div>
-                                    <div class="types">PNG, JPG, JPEG, PNG, etc</div>
+                                    <div class="types">PNG, JPG, JPEG</div>
                                 </ng-template>
                             </label>
                         </div>
                     }
 
-                    @if (fileValue(); as file) {
+                    @if (fileControl.value) {
                         <div class="row mt-4">
                             <div class="col-12 col-md-3 vstack gap-2 align-self-start">
                                 <label>Selected image</label>
-                                <tui-files>
-                                    <tui-file
-                                        [file]="file"
-                                        (remove)="removeFile()"
-                                    ></tui-file>
-                                </tui-files>
+                                @if (fileControl.value | tuiFileRejected: {accept: '.png,.jpg,.jpeg', maxFileSize: 32 * 1024 * 1024} | async; as file) {
+                                    <tui-files>
+                                        <tui-file
+                                            state="error"
+                                            [file]="file"
+                                            (remove)="removeFile()"
+                                        ></tui-file>
+                                    </tui-files>
+                                } @else if (fileControl.value; as file) {
+                                    <tui-files>
+                                        <tui-file
+                                            [file]="file"
+                                            (remove)="removeFile()"
+                                        ></tui-file>
+                                    </tui-files>
+                                }
 
                                 <label>Image meta data</label>
                                 <div class="vstack gap-2">
-                                    <tui-textfield iconStart="@tui.camera">
-                                        <label tuiLabel>Camera</label>
-                                        <input
-                                            tuiInput
+                                    <div class="vstack gap-3">
+                                        <tui-textfield iconStart="@tui.camera">
+                                            <label tuiLabel>Camera</label>
+                                            <input
+                                                tuiInput
+                                                formControlName="camera"
+                                            />
+                                            <tui-icon tuiTooltip="Camera model used" />
+                                            
+                                        </tui-textfield>
+                                        <tui-error 
                                             formControlName="camera"
                                         />
-                                        <tui-icon tuiTooltip="Camera model used" />
-                                    </tui-textfield>
+                                    </div>
 
                                     <tui-textfield iconStart="@tui.aperture">
                                         <label tuiLabel>Aperture</label>
