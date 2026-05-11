@@ -237,6 +237,11 @@ public class UserServiceImpl implements UserService {
             user.setAvatarUrl(response.data().thumb().url());
         }
 
+        if (userProfileUpdateDto.biography() != null) {
+            String biography = userProfileUpdateDto.biography().trim();
+            user.setBiography(biography);
+        }
+
         userRepository.save(user);
         return userMapper.userEntityToUserProfileDto(user);
     }

@@ -39,6 +39,10 @@ public class UserValidator {
         List<String> validationErrors = new ArrayList<>();
         List<String> conflictErrors = new ArrayList<>();
 
+        if (!user.email().contains("@")) {
+            validationErrors.add("Email address is not valid");
+        }
+
         if (applicationUserRepository.existsApplicationUsersByEmail(user.email())) {
             conflictErrors.add("Email is already taken");
         }

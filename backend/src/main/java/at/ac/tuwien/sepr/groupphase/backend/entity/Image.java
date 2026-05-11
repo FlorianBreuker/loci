@@ -29,7 +29,7 @@ public class Image {
     @Column(nullable = false)
     private String thumbUrl;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private LocalDateTime createdAt;
 
     @Column(nullable = true)

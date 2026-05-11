@@ -1,0 +1,16 @@
+package at.ac.tuwien.sepr.groupphase.backend.service;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+
+public interface PostService {
+    /**
+     * Creates a new post with an attached image.
+     *
+     * @param postCreateDto the data of the post to create
+     * @param username the username of the currently authenticated user
+     * @return a summary of the created post
+     */
+    PostSummaryDto createPost(PostCreateDto postCreateDto, String username) throws ValidationException;
+}

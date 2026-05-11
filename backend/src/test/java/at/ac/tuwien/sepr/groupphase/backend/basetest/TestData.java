@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.basetest;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,4 +32,17 @@ public interface TestData {
         }
     };
 
+    String POST_BASE_URI = BASE_URI + "/posts";
+    String TEST_POST_CONTENT = "This is a beautiful test post!";
+    String TEST_POST_ADVERTISER = "Test Advertiser Inc.";
+
+    // EXIF & Location Constants
+    Double TEST_LATITUDE = 48.2082;
+    Double TEST_LONGITUDE = 16.3738;
+    Integer TEST_ISO = 400;
+    Double TEST_SHUTTER_SPEED = 0.002;
+    Double TEST_APERTURE = 5.6;
+    Double TEST_FOCAL_LENGTH = 35.0;
+    String TEST_CAMERA = "Canon EOS R5";
+    LocationAccuracy TEST_LOCATION_ACCURACY = LocationAccuracy.PRECISE;
 }

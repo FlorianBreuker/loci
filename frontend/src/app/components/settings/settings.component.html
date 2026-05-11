@@ -61,7 +61,7 @@
             <!-- Biography change -->
             <label tuiLabel>Biography</label>
             <textarea
-              placeholder="Placeholder"
+              placeholder="{{ profile.biography }}"
               tuiTextarea
               [formControl]="profileForm.controls.biography"
               [limit]="1000"

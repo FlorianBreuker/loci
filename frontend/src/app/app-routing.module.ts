@@ -6,6 +6,7 @@ import { MessageComponent } from './components/message/message.component';
 import { rootRedirectGuard } from './guards/root-redirect.guard';
 import { HomeComponent } from './components/home/home.component';
 import { LayoutComponent } from './components/layout/layout.component';
+import { UploadComponent } from './components/upload/upload.component';
 import { AuthLayoutComponent } from './components/auth-layout/auth-layout.component';
 import { SignUpComponent } from './components/sign-up/sign-up.component';
 import { ProfileComponent } from './components/profile/profile.component';
@@ -33,6 +34,7 @@ const routes: Routes = [
     canActivate: mapToCanActivate([AuthGuard]),
     children: [
       { path: 'feed', component: HomeComponent },
+      { path: 'upload', component: UploadComponent },
       { path: 'message', component: MessageComponent },
       {
         path: 'profile/:username',

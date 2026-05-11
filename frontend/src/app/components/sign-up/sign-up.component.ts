@@ -14,7 +14,7 @@ import {
   TuiErrorComponent,
   TuiIcon,
   TuiInputDirective,
-  TuiLabel, TuiNotificationService,
+  TuiLabel, TuiLoader, TuiNotificationService,
   TuiTextfieldComponent,
   TuiTitle
 } from "@taiga-ui/core";
@@ -29,8 +29,8 @@ import {
 } from "@angular/forms";
 import {Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {finalize} from 'rxjs/operators';
 import {UserService} from "../../services/user.service";
-import {AuthService} from "../../services/auth.service";
 
 @Component({
   selector: 'app-sign-up',
@@ -56,13 +56,15 @@ import {AuthService} from "../../services/auth.service";
     TuiErrorComponent,
     TuiTextareaDirective,
     TuiTextareaComponent,
-    TuiButtonX
+    TuiButtonX,
+    TuiLoader
   ],
   templateUrl: './sign-up.component.html',
   styleUrl: './sign-up.component.scss',
 })
 export class SignUpComponent implements OnInit {
   protected readonly index = signal(0);
+  protected readonly isLoading = signal(false); // <-- 1. Add the loading state flag
 
   constructor(private destroyRef: DestroyRef, private userService: UserService, private router: Router,
               private notifications: TuiNotificationService) {
@@ -195,34 +197,42 @@ export class SignUpComponent implements OnInit {
       formData.append('avatar', avatarFile);
     }
 
-    this.userService.signUp(formData).subscribe({
-      next: () => {
-        this.router.navigate(['/']);
-        this.notifications.open("Thanks for joining Loci", {
-          label: 'Sign Up',
-          appearance: 'positive',
-          autoClose: 5000
-        }).subscribe();
-      },
-      error: (err) => {
-        let displayMessage = 'An unknown error occurred';
+    this.isLoading.set(true);
 
-        if (err.error && typeof err.error === 'object') {
-          if (Array.isArray(err.error.errors) && err.error.errors.length > 0) {
-            displayMessage = err.error.errors.join(', ');
-          } else if (err.error.message) {
-            displayMessage = err.error.message;
+    this.userService.signUp(formData)
+      .pipe(
+        finalize(() => {
+          this.isLoading.set(false);
+        })
+      )
+      .subscribe({
+        next: () => {
+          this.router.navigate(['/']);
+          this.notifications.open("Thanks for joining Loci", {
+            label: 'Sign Up',
+            appearance: 'positive',
+            autoClose: 5000
+          }).subscribe();
+        },
+        error: (err) => {
+          let displayMessage = 'An unknown error occurred';
+
+          if (err.error && typeof err.error === 'object') {
+            if (Array.isArray(err.error.errors) && err.error.errors.length > 0) {
+              displayMessage = err.error.errors.join(', ');
+            } else if (err.error.message) {
+              displayMessage = err.error.message;
+            }
+          } else if (typeof err.error === 'string') {
+            displayMessage = err.error;
           }
-        } else if (typeof err.error === 'string') {
-          displayMessage = err.error;
+          this.notifications.open(displayMessage, {
+            label: 'Authentication:',
+            appearance: 'negative',
+            autoClose: 5000
+          }).subscribe();
         }
-        this.notifications.open(displayMessage, {
-          label: 'Authentication:',
-          appearance: 'negative',
-          autoClose: 5000
-        }).subscribe();
-      }
-    });
+      });
   }
 
   removeAvatar(): void {
