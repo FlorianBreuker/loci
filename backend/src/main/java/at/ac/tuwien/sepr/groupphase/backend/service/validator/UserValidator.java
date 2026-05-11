@@ -1,9 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.validator;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -16,9 +18,11 @@ import java.util.List;
 public class UserValidator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ApplicationUserRepository applicationUserRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserValidator(ApplicationUserRepository applicationUserRepository) {
+    public UserValidator(ApplicationUserRepository applicationUserRepository, PasswordEncoder passwordEncoder) {
         this.applicationUserRepository = applicationUserRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -35,12 +39,20 @@ public class UserValidator {
         List<String> validationErrors = new ArrayList<>();
         List<String> conflictErrors = new ArrayList<>();
 
+        if (!user.email().contains("@")) {
+            validationErrors.add("Email address is not valid");
+        }
+
         if (applicationUserRepository.existsApplicationUsersByEmail(user.email())) {
             conflictErrors.add("Email is already taken");
         }
 
         if (applicationUserRepository.existsApplicationUsersByUsername(user.username())) {
             conflictErrors.add("Username is already taken");
+        }
+
+        if (!user.password().equals(user.confirmPassword())) {
+            validationErrors.add("Password and confirm password do not match");
         }
 
         if (!validationErrors.isEmpty()) {
@@ -51,4 +63,37 @@ public class UserValidator {
             throw new ConflictException("Validation of user for create failed", conflictErrors);
         }
     }
+
+    /**
+     * Validate the password change request for a user.
+     * Created with AI-support
+     *
+     * @param user            the current user entity
+     * @param currentPassword current password
+     * @param newPassword     new password
+     * @throws ValidationException if validation fails
+     * @throws ConflictException if update conflicts with current user state
+     */
+    public void validateForPasswordChange(ApplicationUser user, String currentPassword, String newPassword) throws ValidationException, ConflictException {
+        LOGGER.trace("validateForPasswordChange({})", user.getUsername());
+        List<String> validationErrors = new ArrayList<>();
+        List<String> conflictErrors = new ArrayList<>();
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            validationErrors.add("Current password is incorrect");
+        }
+
+        if (currentPassword.equals(newPassword)) {
+            conflictErrors.add("New password must be different from current password");
+        }
+
+        if (!validationErrors.isEmpty()) {
+            throw new ValidationException("Validation of user password change failed", validationErrors);
+        }
+
+        if (!conflictErrors.isEmpty()) {
+            throw new ConflictException("Validation of user password change failed", conflictErrors);
+        }
+    }
+
 }

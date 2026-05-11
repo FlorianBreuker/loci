@@ -1,0 +1,40 @@
+$image-urls: (
+  'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1',
+  'https://images.unsplash.com/photo-1612917415677-1c010b9a4994',
+  'https://images.unsplash.com/photo-1748969140358-fb6ea514ae3e',
+  'https://images.unsplash.com/photo-1747633083384-1c481152de23',
+  'https://images.unsplash.com/photo-1591387091135-1bd5a83d27ab',
+  'https://images.unsplash.com/photo-1493689102740-d55bd3d0e3c8',
+  'https://images.unsplash.com/photo-1682688759350-050208b1211c',
+  'https://images.unsplash.com/photo-1469474968028-56623f02e42e',
+  'https://images.unsplash.com/photo-1496619465405-721b2b66a868',
+  'https://images.unsplash.com/photo-1486314030120-d5ab85fe58cd',
+);
+
+$total-images: length($image-urls);
+$duration-per-image: 60s;
+$total-duration: $total-images * $duration-per-image;
+
+@keyframes backgroundLoop {
+  @for $i from 1 through $total-images {
+    $percentage: (($i - 1) * (100 / $total-images)) * 1%;
+    $current-url: nth($image-urls, $i);
+
+    #{$percentage} {
+      background-image: url(#{$current-url});
+    }
+  }
+
+  100% {
+    background-image: url(nth($image-urls, 1));
+  }
+}
+
+.auth-wrapper {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  animation: backgroundLoop $total-duration infinite;
+  transition: background-image 0.5s ease-in-out;
+}

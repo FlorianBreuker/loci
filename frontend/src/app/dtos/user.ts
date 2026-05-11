@@ -8,3 +8,7 @@ export interface UserCreate {
   avatar?: File;
 }
 
+export interface Password {
+  currentPassword: string;
+  newPassword: string;
+}

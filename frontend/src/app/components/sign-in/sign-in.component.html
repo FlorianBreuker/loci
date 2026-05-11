@@ -1,12 +1,13 @@
 <div class="content-container w-100 px-3" [style.max-width.rem]="32">
-  <header tuiHeader="h1">
-    @if (true) {
+
+  <div class="d-flex justify-content-center w-100">
+    <header tuiHeader="h1">
       <hgroup tuiTitle>
         <h2>Loci</h2>
         <p tuiSubtitle>Explore the world!</p>
       </hgroup>
-    }
-  </header>
+    </header>
+  </div>
 
   <form
     class="w-100 custom-dark-card"
@@ -45,7 +46,12 @@
     <tui-error formControlName="password"></tui-error>
 
     <footer>
-      <button tuiButton type="submit" size="m">
+      <button tuiButton
+              type="submit"
+              size="m"
+              [disabled]="signInForm.controls.email.invalid ||
+              signInForm.controls.password.invalid"
+      >
         Sign In
       </button>
     </footer>

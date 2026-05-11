@@ -49,12 +49,19 @@ public class UserMapper {
                 tagNames.add(postTag.getTag().getName());
             }
 
+            var image = post.getImage();
+            String imageUrl = image != null ? image.getImageUrl() : null;
+            Double latitude = image != null ? image.getLatitude() : null;
+            Double longitude = image != null ? image.getLongitude() : null;
+
             postSummaries.add(new PostSummaryDto(
                 post.getId(),
                 post.getContent(),
                 post.getCreatedAt(),
-                post.getImage().getImageUrl(),
-                tagNames
+                imageUrl,
+                tagNames,
+                latitude,
+                longitude
             ));
         }
 
@@ -74,4 +81,3 @@ public class UserMapper {
         );
     }
 }
-

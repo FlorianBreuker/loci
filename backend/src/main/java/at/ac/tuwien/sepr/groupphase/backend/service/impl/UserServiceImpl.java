@@ -2,7 +2,9 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
@@ -29,11 +31,20 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Comparator;
+import java.util.stream.Collectors;
+
+
+
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -118,7 +129,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public List<UserProfileDto> findAll() {
         LOGGER.debug("Find all users");
         List<ApplicationUser> users = userRepository.findAllByOrderByIdDesc();
@@ -132,6 +143,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserProfileDto create(UserCreateDto userCreateDto) throws ValidationException, ConflictException {
         userValidator.validateForCreate(userCreateDto);
 
@@ -155,5 +167,77 @@ public class UserServiceImpl implements UserService {
 
         userRepository.save(newUser);
         return userMapper.userEntityToUserProfileDto(newUser);
+    }
+
+    @Override
+    @Transactional
+    public UserProfileDetailDto getUserProfile(String username) throws NotFoundException {
+        LOGGER.debug("getUserProfile({})", username);
+
+        ApplicationUser user = userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException(
+                "User with username '" + username + "' not found"
+            ));
+
+
+        List<PostSummaryDto> recentPosts = user.getPosts().stream()
+            .filter(p -> p.getImage() != null)
+            .sorted(Comparator.comparing(Post::getCreatedAt).reversed())
+            .map(p -> new PostSummaryDto(
+                p.getId(),
+                p.getContent(),
+                p.getCreatedAt(),
+                p.getImage().getImageUrl(),
+                p.getPostTags().stream()
+                    .map(pt -> pt.getTag().getName())
+                    .collect(Collectors.toList()),
+                p.getImage().getLatitude(),
+                p.getImage().getLongitude()
+            ))
+            .collect(Collectors.toList());
+
+        return new UserProfileDetailDto(
+            user.getUsername(),
+            user.getDisplayName(),
+            user.getAvatarUrl(),
+            user.getBiography(),
+            user.getPosts().size(),
+            user.getFollowers().size(),
+            user.getFollowing().size(),
+            recentPosts
+        );
+    }
+
+    // Created with AI-support
+    @Override
+    @Transactional
+    public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException, ConflictException {
+        LOGGER.debug("changePassword({})", username);
+        ApplicationUser user = findApplicationUserByUsername(username);
+        userValidator.validateForPasswordChange(user, userPasswordChangeDto.currentPassword(), userPasswordChangeDto.newPassword());
+
+        user.setPassword(passwordEncoder.encode(userPasswordChangeDto.newPassword()));
+        userRepository.save(user);
+    }
+
+    // Created with AI-support
+    @Override
+    @Transactional
+    public UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) {
+        LOGGER.debug("updateProfile({})", username);
+        ApplicationUser user = findApplicationUserByUsername(username);
+
+        if (userProfileUpdateDto.displayName() != null) {
+            String displayName = userProfileUpdateDto.displayName().trim();
+            user.setDisplayName(displayName.isBlank() ? user.getUsername() : displayName);
+        }
+
+        if (userProfileUpdateDto.avatar() != null && !userProfileUpdateDto.avatar().isEmpty()) {
+            ImgBbResponse response = imgBbRepository.save(userProfileUpdateDto.avatar());
+            user.setAvatarUrl(response.data().thumb().url());
+        }
+
+        userRepository.save(user);
+        return userMapper.userEntityToUserProfileDto(user);
     }
 }

@@ -1,3 +1,6 @@
-<div class="jumbotron pt-4">
-  <h1 class="display-4">Welcome, {{ userName }}</h1>
+<div class="profile-header">
+  <div class="profile-meta">
+    <div class="profile-avatar">{{ (userName || 'U').charAt(0).toUpperCase() }}</div>
+    <h1 class="display-4">Welcome, {{ displayName }}</h1>
+  </div>
 </div>
