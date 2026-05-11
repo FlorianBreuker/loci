@@ -254,6 +254,25 @@ export class SettingsComponent implements OnInit {
     });
   }
 
+  deleteProfile(): void {
+    console.log('Delete button clicked');
+
+    this.userService.deleteUser().subscribe({
+      next: () => {
+        this.showSuccessNotification('Your Profile has been deleted successfully');
+
+        this.context?.completeWith(true);
+
+        this.authService.logoutUser();
+      },
+      error: err => {
+        this.showErrorNotification(err);
+      }
+    });
+  }
+
+
+
   removeAvatar(): void {
     this.avatarPreviewUrl = null;
     this.profileForm.controls.avatar.setValue(null);
@@ -291,39 +310,6 @@ export class SettingsComponent implements OnInit {
     return 'An unknown error occurred';
   }
 
-  deleteProfile(): void {
-    console.log('Delete button clicked');
-
-    this.userService.deleteUser().subscribe({
-      next: () => {
-        this.notifications.open(`Your Profile has been deleted successfully`, {
-          label: 'Save',
-          appearance: 'positive',
-          autoClose: 5000
-        }).subscribe();
-        this.context?.completeWith(true);
-      },
-      error: err => {
-        let displayMessage = 'An unknown error occurred';
-
-        if (err.error && typeof err.error === 'object') {
-          if (Array.isArray(err.error.errors) && err.error.errors.length > 0) {
-            displayMessage = err.error.errors.join(', ');
-          } else if (err.error.message) {
-            displayMessage = err.error.message;
-          }
-        } else if (typeof err.error === 'string') {
-          displayMessage = err.error;
-        }
-        this.notifications.open(displayMessage, {
-          label: 'Authentication:',
-          appearance: 'negative',
-          autoClose: 5000
-        }).subscribe();
-      }
-    });
-    this.authService.logoutUser();
-  }
 }
 
 export const passwordUpdateValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
