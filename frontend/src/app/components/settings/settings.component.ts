@@ -176,8 +176,14 @@ export class SettingsComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((preferencesLocations) => {
         this.profileForm.patchValue({
-          preferences: preferencesLocations.preferences ?? [] ,
-          locations: preferencesLocations.locations ?? []
+          preferences: this.mapPersistedWithItems(
+            preferencesLocations.preferences ?? [],
+            this.availablePreferences
+          ),
+          locations: this.mapPersistedWithItems(
+            preferencesLocations.locations ?? [],
+            this.availableLocations
+          )
         });
       });
 
@@ -334,6 +340,14 @@ export class SettingsComponent implements OnInit {
     return 'An unknown error occurred';
   }
 
+  private mapPersistedWithItems(values: string[], availableItems: readonly string[]): string[] {
+      const itemByNormalizedValue = new Map(
+        availableItems.map(item => [item.trim().toLowerCase(), item])
+      );
+
+      return values.map(value => itemByNormalizedValue.get(value.trim().toLowerCase()) ?? value);
+    }
+
 }
 
 export const passwordUpdateValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
@@ -355,3 +369,5 @@ export const passwordUpdateValidator: ValidatorFn = (control: AbstractControl): 
 
   return null;
 };
+
+
