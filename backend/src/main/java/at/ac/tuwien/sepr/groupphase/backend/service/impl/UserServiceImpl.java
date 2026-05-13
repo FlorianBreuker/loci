@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
@@ -37,7 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
@@ -209,6 +209,16 @@ public class UserServiceImpl implements UserService {
             user.getFollowing().size(),
             recentPosts
         );
+    }
+
+    @Override
+    @Transactional
+    public PreferencesLocationDto getPreferencesLocations(String username) {
+        LOGGER.debug("getPreferencesLocations({})", username);
+
+        ApplicationUser user = findApplicationUserByUsername(username);
+
+        return userMapper.userEntityToPreferencesLocationsDto(user);
     }
 
     // Created with AI-support

@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
@@ -78,6 +79,15 @@ public interface UserService extends UserDetailsService {
      * @throws NotFoundException if no user with that username exists
      */
     UserProfileDetailDto getUserProfile(String username) throws NotFoundException;
+
+    /**
+     * Get the public preferences and locations of an authenticated user.
+     *
+     * @param username he authenticated username
+     * @return the public UserProfileDetailDto containing counts and recent posts
+     * @throws NotFoundException if no user with that username exists
+     */
+    PreferencesLocationDto getPreferencesLocations(String username) throws NotFoundException;
 
     /**
      * Change the password of an authenticated user.

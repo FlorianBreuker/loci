@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
@@ -83,11 +84,26 @@ public class UserEndpoint {
      * US4 — Get the public profile of a user by username.
      */
     @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
     @GetMapping("/{username}")
     @Operation(summary = "Get public profile of a user by username", security = @SecurityRequirement(name = "apiKey"))
     public UserProfileDetailDto getByUsername(@PathVariable("username") String username) throws NotFoundException {
         LOGGER.info("GET /api/v1/users/{}", username);
         return userService.getUserProfile(username);
+    }
+
+    /**
+     * Gets the preferences and locations of the authenticated user.
+     *
+     * @param username the authenticated username
+     * @return preferences and locations of the user
+     */
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/profile/preferences")
+    public PreferencesLocationDto getPreferencesLocations(@AuthenticationPrincipal String username) {
+        LOGGER.info("GET /api/v1/users/profile/preferences");
+        return userService.getPreferencesLocations(username);
     }
 
     /**
@@ -102,6 +118,4 @@ public class UserEndpoint {
         LOGGER.info("DELETE /api/v1/users/profile");
         userService.deleteProfile(username);
     }
-
-
 }

@@ -1,11 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.mapper;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TagDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -31,6 +33,23 @@ public class UserMapper {
         user.setBiography(create.biography());
 
         return user;
+    }
+
+    public PreferencesLocationDto userEntityToPreferencesLocationsDto(ApplicationUser applicationUser) {
+        List<String> userPreferences = new ArrayList<>();
+        List<String> userLocations = new ArrayList<>();
+        for (Tag tag : applicationUser.getPreferences()
+        ) {
+            if (tag.getType() == TagType.CONTENT) {
+                userPreferences.add(tag.getName());
+            } else {
+                userLocations.add(tag.getName());
+            }
+        }
+        return new PreferencesLocationDto(
+            userPreferences.toArray(new String[0]),
+            userLocations.toArray(new String[0])
+        );
     }
 
     public UserProfileDto userEntityToUserProfileDto(ApplicationUser applicationUser) {
