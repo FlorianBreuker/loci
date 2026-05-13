@@ -26,7 +26,7 @@ public class UserValidator {
     }
 
     /**
-     * Validates an owner before creation, ensuring all fields meet constraints and checking for conflicts.
+     * Validates user data before creation, ensuring all fields meet constraints and checking for conflicts.
      *
      * @param user the {@link UserCreateDto} to validate
      * @throws ValidationException if validation fails

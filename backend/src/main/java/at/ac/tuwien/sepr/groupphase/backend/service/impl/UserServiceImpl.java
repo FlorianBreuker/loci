@@ -238,6 +238,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) {
         LOGGER.debug("updateProfile({})", username);
+        LOGGER.debug("Data({})", userProfileUpdateDto);
         ApplicationUser user = findApplicationUserByUsername(username);
 
         if (userProfileUpdateDto.displayName() != null) {
@@ -254,6 +255,17 @@ public class UserServiceImpl implements UserService {
             String biography = userProfileUpdateDto.biography().trim();
             user.setBiography(biography);
         }
+
+        List<Tag> userTags = new ArrayList<>();
+        userTags.addAll(Arrays.stream(userProfileUpdateDto.locations())
+            .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
+            .toList());
+
+        userTags.addAll(Arrays.stream(userProfileUpdateDto.preferences())
+            .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
+            .toList());
+        LOGGER.debug("updateProfile usertags({})", userTags);
+        user.setPreferences(userTags);
 
         userRepository.save(user);
         return userMapper.userEntityToUserProfileDto(user);
