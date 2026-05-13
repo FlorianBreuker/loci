@@ -33,7 +33,7 @@ export class UserService {
       catchError(() => of(null))
     );
   }
-  //TODO missing implementation of update
+
   /**
    * Updates user information
    */
@@ -46,5 +46,12 @@ export class UserService {
    */
   changePassword(password: Password): Observable<any> {
     return this.http.patch(`${this.userBaseUri}/password`, password);
+  }
+
+  /**
+   * Deletes the user
+   */
+  deleteUser(): Observable<any> {
+    return this.http.delete(`${this.userBaseUri}/profile`);
   }
 }

@@ -28,6 +28,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.DeleteMapping;
+
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -87,4 +89,19 @@ public class UserEndpoint {
         LOGGER.info("GET /api/v1/users/{}", username);
         return userService.getUserProfile(username);
     }
+
+    /**
+     * Deletes a user by their username.
+     *
+     * @param username to delete the user
+     */
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/profile")
+    public void deleteProfile(@AuthenticationPrincipal String username) {
+        LOGGER.info("DELETE /api/v1/users/profile");
+        userService.deleteProfile(username);
+    }
+
+
 }

@@ -76,7 +76,6 @@ export class AuthService {
     const decodedToken = jwtDecode(token);
     return decodedToken.sub || "";
   }
-  //TODO missing Biography avatar and Preferences
 
   private setToken(authResponse: string) {
     localStorage.setItem('authToken', authResponse);

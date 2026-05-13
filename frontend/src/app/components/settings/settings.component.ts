@@ -9,7 +9,7 @@ import {
   TuiTextareaDirective,
 } from "@taiga-ui/kit";
 import {TuiCardLarge, TuiForm, TuiHeader} from "@taiga-ui/layout";
-import {POLYMORPHEUS_CONTEXT} from '@taiga-ui/polymorpheus';
+import {POLYMORPHEUS_CONTEXT, PolymorpheusComponent} from '@taiga-ui/polymorpheus';
 import {
   TuiButton, TuiButtonX,
   TuiIcon,
@@ -17,6 +17,7 @@ import {
   TuiLabel, TuiNotificationService,
   TuiTextfieldComponent,
   TuiDialogContext,
+  TuiDialogService,
 } from "@taiga-ui/core";
 import {
   AbstractControl,
@@ -31,6 +32,8 @@ import { UserProfileDto } from '../../dtos/user-profile';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {UserService} from "../../services/user.service";
 import {AuthService} from "../../services/auth.service";
+import {Router} from "@angular/router";
+import {ConfirmDeleteDialogComponent} from "../confirm-delete-diaolog/confirm-delete-dialog.component";
 
 interface SettingsDialogData {
   profile: UserProfileDto;
@@ -55,7 +58,7 @@ interface SettingsDialogData {
     TuiFilter,
     TuiTextareaDirective,
     TuiTextareaComponent,
-    TuiButtonX
+    TuiButtonX,
   ],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
@@ -72,7 +75,8 @@ export class SettingsComponent implements OnInit {
 
 
   constructor(private destroyRef: DestroyRef, private userService: UserService,
-              private notifications: TuiNotificationService, private authService: AuthService) {
+              private notifications: TuiNotificationService, private authService: AuthService,
+              private dialogs: TuiDialogService, private router:Router) {
     if (!this.context) {
       throw new Error('SettingsComponent must be opened inside a dialog.');
     }
@@ -252,6 +256,39 @@ export class SettingsComponent implements OnInit {
     });
   }
 
+  deleteProfile(): void {
+    console.log('Delete button clicked');
+
+    this.dialogs
+      .open<boolean>(
+        new PolymorpheusComponent(ConfirmDeleteDialogComponent),
+        {
+          label: 'Confirm deletion',
+          dismissible: true,
+        }
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        console.log('Delete user initiated');
+        this.userService.deleteUser().subscribe({
+          next: () => {
+            this.showSuccessNotification('Your profile has been deleted successfully');
+
+            this.authService.logoutUser();
+            this.router.navigate(['/signin']);
+          },
+          error: err => {
+            this.showErrorNotification(err);
+          }
+        });
+      });
+  }
+
+
+
   removeAvatar(): void {
     this.avatarPreviewUrl = null;
     this.profileForm.controls.avatar.setValue(null);
@@ -288,6 +325,7 @@ export class SettingsComponent implements OnInit {
     }
     return 'An unknown error occurred';
   }
+
 }
 
 export const passwordUpdateValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
