@@ -97,4 +97,11 @@ public interface UserService extends UserDetailsService {
      * @return updated user profile
      */
     UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto);
+
+    /**
+     * Deletes a user by their username.
+     *
+     * @param username the authenticated username
+     */
+    void deleteProfile(String username);
 }

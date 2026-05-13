@@ -42,6 +42,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 
 // Created with AI-support
 @ExtendWith(SpringExtension.class)
@@ -432,5 +433,31 @@ public class UserEndpointTest implements TestData {
 
         assertEquals(secondUserHashBefore, secondUser.getPassword());
         assertNotEquals(changedUser.getPassword(), secondUser.getPassword());
+    }
+
+    @Test
+    public void givenAuthenticatedUser_whenDeleteProfile_then204AndUserDeleted() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(delete(PROFILE_BASE_URI)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.NO_CONTENT.value(), response.getStatus());
+        assertTrue(applicationUserRepository.findByUsernameIgnoreCase(USERNAME).isEmpty());
+        assertTrue(applicationUserRepository.findByUsernameIgnoreCase(SECOND_USERNAME).isPresent());
+    }
+
+    @Test
+    public void givenNoAuthentication_whenDeleteProfile_then403AndUserNotDeleted() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(delete(PROFILE_BASE_URI))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.FORBIDDEN.value(), response.getStatus());
+        assertTrue(applicationUserRepository.findByUsernameIgnoreCase(USERNAME).isPresent());
     }
 }
