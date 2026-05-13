@@ -171,6 +171,9 @@ public class DataGenerator {
             user.setIsAdmin(false);
             user.setIsBanned(false);
             user.setMemberSince(LocalDateTime.now());
+            for (ApplicationUser persistedUser : persistedUsers) {
+                user.addFollowing(persistedUser);
+            }
 
             Collections.shuffle(existingTags, random);
             List<Tag> randomTags = existingTags.stream()

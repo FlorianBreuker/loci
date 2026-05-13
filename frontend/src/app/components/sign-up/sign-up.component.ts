@@ -31,7 +31,7 @@ import {Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {finalize} from 'rxjs/operators';
 import {UserService} from "../../services/user.service";
-import { LoadingFullComponent } from '../../loading-full/loading-full.component';
+import { LoadingFullComponent } from '../loading-full/loading-full.component';
 
 @Component({
   selector: 'app-sign-up',
