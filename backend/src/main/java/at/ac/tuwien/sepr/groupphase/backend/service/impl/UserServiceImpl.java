@@ -236,9 +236,10 @@ public class UserServiceImpl implements UserService {
     // Created with AI-support
     @Override
     @Transactional
-    public UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) {
+    public UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) throws ValidationException {
         LOGGER.debug("updateProfile({})", username);
         LOGGER.debug("Data({})", userProfileUpdateDto);
+        userValidator.validateForUpdate(userProfileUpdateDto);
         ApplicationUser user = findApplicationUserByUsername(username);
 
         if (userProfileUpdateDto.displayName() != null) {

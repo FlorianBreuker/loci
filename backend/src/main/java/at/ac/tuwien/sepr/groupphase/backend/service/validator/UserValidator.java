@@ -1,10 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.validator;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TagRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,10 +22,12 @@ public class UserValidator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ApplicationUserRepository applicationUserRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TagRepository tagRepository;
 
-    public UserValidator(ApplicationUserRepository applicationUserRepository, PasswordEncoder passwordEncoder) {
+    public UserValidator(ApplicationUserRepository applicationUserRepository, PasswordEncoder passwordEncoder, TagRepository tagRepository) {
         this.applicationUserRepository = applicationUserRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tagRepository = tagRepository;
     }
 
     /**
@@ -51,6 +56,9 @@ public class UserValidator {
             conflictErrors.add("Username is already taken");
         }
 
+        validateTags(user.preferences(), TagType.CONTENT, "Preferences", validationErrors);
+        validateTags(user.locations(), TagType.LOCATION, "Locations", validationErrors);
+
         if (!user.password().equals(user.confirmPassword())) {
             validationErrors.add("Password and confirm password do not match");
         }
@@ -65,6 +73,24 @@ public class UserValidator {
     }
 
     /**
+     * Validates user data before update, ensuring all fields meet constraints and checking for conflicts.
+     *
+     * @param user the {@link UserProfileUpdateDto} to validate
+     * @throws ValidationException if validation fails
+     */
+    public void validateForUpdate(UserProfileUpdateDto user) throws ValidationException {
+        LOGGER.trace("validateForUpdate({})", user);
+
+        List<String> validationErrors = new ArrayList<>();
+
+        validateTags(user.preferences(), TagType.CONTENT, "Preferences", validationErrors);
+        validateTags(user.locations(), TagType.LOCATION, "Locations", validationErrors);
+
+        if (!validationErrors.isEmpty()) {
+            throw new ValidationException("Validation of user update failed", validationErrors);
+        }
+    }
+    /**
      * Validate the password change request for a user.
      * Created with AI-support
      *
@@ -74,6 +100,7 @@ public class UserValidator {
      * @throws ValidationException if validation fails
      * @throws ConflictException if update conflicts with current user state
      */
+
     public void validateForPasswordChange(ApplicationUser user, String currentPassword, String newPassword) throws ValidationException, ConflictException {
         LOGGER.trace("validateForPasswordChange({})", user.getUsername());
         List<String> validationErrors = new ArrayList<>();
@@ -93,6 +120,21 @@ public class UserValidator {
 
         if (!conflictErrors.isEmpty()) {
             throw new ConflictException("Validation of user password change failed", conflictErrors);
+        }
+    }
+
+    private void validateTags(String[] tags, TagType expectedType, String fieldName, List<String> errors) {
+        for (String tag : tags) {
+            if (tag == null || tag.trim().isBlank()) {
+                errors.add(fieldName + " must not contain empty values");
+                continue;
+            }
+
+            String normalized = tag.trim().toLowerCase();
+
+            if (!tagRepository.existsByNameAndType(normalized, expectedType)) {
+                errors.add(fieldName + " contains unknown tag: " + tag);
+            }
         }
     }
 

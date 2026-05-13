@@ -75,7 +75,7 @@ public class UserEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     @PatchMapping("/profile")
-    public UserProfileDto updateProfile(@AuthenticationPrincipal String username, @Valid @ModelAttribute UserProfileUpdateDto userProfileUpdateDto) {
+    public UserProfileDto updateProfile(@AuthenticationPrincipal String username, @Valid @ModelAttribute UserProfileUpdateDto userProfileUpdateDto) throws ValidationException {
         LOGGER.info("PATCH /api/v1/users/profile");
         return userService.updateProfile(username, userProfileUpdateDto);
     }
