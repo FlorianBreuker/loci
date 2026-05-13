@@ -172,6 +172,14 @@ export class SettingsComponent implements OnInit {
       displayName: this.profile.displayName ?? '',
       biography: this.profile.biography ?? '',
     });
+    this.userService.getPreferencesLocations()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((preferencesLocations) => {
+        this.profileForm.patchValue({
+          preferences: preferencesLocations.preferences ?? [] ,
+          locations: preferencesLocations.locations ?? []
+        });
+      });
 
     this.profileForm.controls.avatar.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))

@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Globals } from '../global/globals';
 import { UserProfileDto } from '../dtos/user-profile';
-import {Password} from "../dtos/user";
+import {Password, UserPreferencesLocations} from "../dtos/user";
 
 @Injectable({
   providedIn: 'root',
@@ -35,21 +35,28 @@ export class UserService {
   }
 
   /**
-   * Updates user information
+   * Fetch the preferences and locations of the user.
+   */
+  getPreferencesLocations(): Observable<UserPreferencesLocations> {
+    return this.http.get<UserPreferencesLocations>(`${this.userBaseUri}/profile/preferences`);
+  }
+
+  /**
+   * Updates user information.
    */
   updateInfo(formData: FormData): Observable<any> {
     return this.http.patch(`${this.userBaseUri}/profile`, formData);
   }
 
   /**
-   * Updates user password
+   * Updates user password.
    */
   changePassword(password: Password): Observable<any> {
     return this.http.patch(`${this.userBaseUri}/password`, password);
   }
 
   /**
-   * Deletes the user
+   * Deletes the user.
    */
   deleteUser(): Observable<any> {
     return this.http.delete(`${this.userBaseUri}/profile`);
