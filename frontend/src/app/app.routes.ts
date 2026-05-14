@@ -44,10 +44,10 @@ export const routes: Routes = [
         canActivate: [AuthGuard],
         component: ProfileComponent,
       },
-      tuiGenerateDialogableRoute(ViewPostComponent), {
-          path: 'view/:id',
-          outlet: 'dialog'
-      },
+      tuiGenerateDialogableRoute(ViewPostComponent,{
+        path: 'view/:postId',
+        outlet: 'dialog'
+      })
     ]
   },
   {

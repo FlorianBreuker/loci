@@ -37,7 +37,9 @@
           @case (0) {
             <div class="posts-grid">
               @for (p of profile.recentPosts; track p.imageUrl) {
-                <a class="post" [href]="p.imageUrl" target="_blank" rel="noopener noreferrer">
+                <a class="post" 
+                  [routerLink]="router.parseUrl(router.url + '(dialog:view/' + p.postId + ')')" 
+                  rel="noopener noreferrer">
                   <img [src]="p.imageUrl" alt="post preview"/>
                 </a>
               }

@@ -1,1 +1,5 @@
-<p>view-post works!</p>
+@if (post.isLoading()) {
+    <app-loading-full/>
+}
+
+<p>Post: {{postId()}}</p>

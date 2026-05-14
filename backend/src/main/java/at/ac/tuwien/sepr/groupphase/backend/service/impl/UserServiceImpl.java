@@ -37,7 +37,6 @@ import org.springframework.transaction.annotation.Transactional;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
@@ -45,9 +44,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Comparator;
 import java.util.stream.Collectors;
-
-
-
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -64,12 +60,12 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     public UserServiceImpl(
-        ApplicationUserRepository userRepository,
-        ImgBbRepository imgBbRepository,
-        PasswordEncoder passwordEncoder,
-        JwtTokenizer jwtTokenizer,
-        UserMapper userMapper,
-        UserValidator userValidator, TagService tagService) {
+            ApplicationUserRepository userRepository,
+            ImgBbRepository imgBbRepository,
+            PasswordEncoder passwordEncoder,
+            JwtTokenizer jwtTokenizer,
+            UserMapper userMapper,
+            UserValidator userValidator, TagService tagService) {
         this.userRepository = userRepository;
         this.imgBbRepository = imgBbRepository;
         this.passwordEncoder = passwordEncoder;
@@ -93,13 +89,12 @@ public class UserServiceImpl implements UserService {
             }
 
             return new User(applicationUser.getUsername(),
-                applicationUser.getPassword(),
-                !applicationUser.getIsBanned(),
-                true,
-                true,
-                !applicationUser.getIsBanned(),
-                grantedAuthorities
-            );
+                    applicationUser.getPassword(),
+                    !applicationUser.getIsBanned(),
+                    true,
+                    true,
+                    !applicationUser.getIsBanned(),
+                    grantedAuthorities);
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
         }
@@ -108,24 +103,27 @@ public class UserServiceImpl implements UserService {
     @Override
     public ApplicationUser findApplicationUserByEmail(String email) {
         LOGGER.debug("Find application user by email");
-        return userRepository.findByEmailIgnoreCase(email).orElseThrow(() -> new NotFoundException("No user found with email: " + email));
+        return userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new NotFoundException("No user found with email: " + email));
     }
 
     @Override
     public ApplicationUser findApplicationUserByUsername(String username) {
         LOGGER.debug("Find application user by username");
-        return userRepository.findByUsernameIgnoreCase(username).orElseThrow(() -> new NotFoundException("No user found with username: " + username));
+        return userRepository.findByUsernameIgnoreCase(username)
+                .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
     }
 
     @Override
     public String login(UserLoginDto userLoginDto) {
         UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
-        if (userDetails.isAccountNonExpired() && userDetails.isAccountNonLocked() && userDetails.isCredentialsNonExpired() && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())
-        ) {
+        if (userDetails.isAccountNonExpired() && userDetails.isAccountNonLocked()
+                && userDetails.isCredentialsNonExpired()
+                && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
             List<String> roles = userDetails.getAuthorities()
-                .stream()
-                .map(GrantedAuthority::getAuthority)
-                .toList();
+                    .stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .toList();
             return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles);
         }
         throw new BadCredentialsException("Username or password is incorrect or account is locked");
@@ -138,8 +136,7 @@ public class UserServiceImpl implements UserService {
         List<ApplicationUser> users = userRepository.findAllByOrderByIdDesc();
 
         List<UserProfileDto> userProfiles = new ArrayList<>();
-        for (ApplicationUser user : users
-        ) {
+        for (ApplicationUser user : users) {
             userProfiles.add(userMapper.userEntityToUserProfileDto(user));
         }
         return userProfiles;
@@ -154,12 +151,12 @@ public class UserServiceImpl implements UserService {
 
         List<Tag> userTags = new ArrayList<>();
         userTags.addAll(Arrays.stream(userCreateDto.locations())
-            .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
-            .toList());
+                .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
+                .toList());
 
         userTags.addAll(Arrays.stream(userCreateDto.preferences())
-            .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
-            .toList());
+                .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
+                .toList());
 
         newUser.setPreferences(userTags);
 
@@ -178,46 +175,44 @@ public class UserServiceImpl implements UserService {
         LOGGER.debug("getUserProfile({})", username);
 
         ApplicationUser user = userRepository.findByUsernameIgnoreCase(username)
-            .orElseThrow(() -> new NotFoundException(
-                "User with username '" + username + "' not found"
-            ));
-
+                .orElseThrow(() -> new NotFoundException(
+                        "User with username '" + username + "' not found"));
 
         List<PostSummaryDto> recentPosts = user.getPosts().stream()
-            .filter(p -> p.getImage() != null)
-            .sorted(Comparator.comparing(Post::getCreatedAt).reversed())
-            .map(p -> new PostSummaryDto(
-                p.getId(),
-                p.getContent(),
-                p.getCreatedAt(),
-                p.getImage().getMediumUrl(),
-                p.getPostTags().stream()
-                    .map(pt -> pt.getTag().getName())
-                    .collect(Collectors.toList()),
-                p.getImage().getLatitude(),
-                p.getImage().getLongitude()
-            ))
-            .collect(Collectors.toList());
+                .filter(p -> p.getImage() != null)
+                .sorted(Comparator.comparing(Post::getCreatedAt).reversed())
+                .map(p -> new PostSummaryDto(
+                        p.getId(),
+                        p.getContent(),
+                        p.getCreatedAt(),
+                        p.getImage().getMediumUrl(),
+                        p.getPostTags().stream()
+                                .map(pt -> pt.getTag().getName())
+                                .collect(Collectors.toList()),
+                        p.getImage().getLatitude(),
+                        p.getImage().getLongitude()))
+                .collect(Collectors.toList());
 
         return new UserProfileDetailDto(
-            user.getUsername(),
-            user.getDisplayName(),
-            user.getAvatarUrl(),
-            user.getBiography(),
-            user.getPosts().size(),
-            user.getFollowers().size(),
-            user.getFollowing().size(),
-            recentPosts
-        );
+                user.getUsername(),
+                user.getDisplayName(),
+                user.getAvatarUrl(),
+                user.getBiography(),
+                user.getPosts().size(),
+                user.getFollowers().size(),
+                user.getFollowing().size(),
+                recentPosts);
     }
 
     // Created with AI-support
     @Override
     @Transactional
-    public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException, ConflictException {
+    public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto)
+            throws ValidationException, ConflictException {
         LOGGER.debug("changePassword({})", username);
         ApplicationUser user = findApplicationUserByUsername(username);
-        userValidator.validateForPasswordChange(user, userPasswordChangeDto.currentPassword(), userPasswordChangeDto.newPassword());
+        userValidator.validateForPasswordChange(user, userPasswordChangeDto.currentPassword(),
+                userPasswordChangeDto.newPassword());
 
         user.setPassword(passwordEncoder.encode(userPasswordChangeDto.newPassword()));
         userRepository.save(user);
