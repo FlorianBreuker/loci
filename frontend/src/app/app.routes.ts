@@ -12,6 +12,8 @@ import {ProfileComponent} from './components/profile/profile.component';
 import {AuthGuard} from './guards/auth.guard';
 import {rootRedirectGuard} from './guards/root-redirect.guard';
 import {MapComponent} from "./components/map/map.component";
+import { tuiGenerateDialogableRoute } from '@taiga-ui/kit';
+import { ViewPostComponent } from './components/view-post/view-post.component';
 
 export const routes: Routes = [
   {
@@ -41,6 +43,10 @@ export const routes: Routes = [
         path: 'profile/:username',
         canActivate: [AuthGuard],
         component: ProfileComponent,
+      },
+      tuiGenerateDialogableRoute(ViewPostComponent), {
+          path: 'view/:id',
+          outlet: 'dialog'
       },
     ]
   },
