@@ -1,18 +1,25 @@
-import { Component, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { PostService } from '../../services/post.service';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { PostDetailed } from '../../dtos/post';
 import { LoadingFullComponent } from '../loading-full/loading-full.component';
 import { map } from 'rxjs';
+import { TuiButton, TuiDialog, TuiTitle } from '@taiga-ui/core';
+import { TuiHeader } from '@taiga-ui/layout';
 
 @Component({
   selector: 'app-view-post',
   imports: [LoadingFullComponent],
   templateUrl: './view-post.component.html',
   styleUrl: './view-post.component.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ViewPostComponent implements OnDestroy {
+  protected augmented = false;
+  protected custom = false;
+
   constructor(
     private service: PostService,
     private router: Router,
