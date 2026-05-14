@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, signal} from '@angular/core';
 import {AuthService} from '../../services/auth.service';
 import {UserService} from "../../services/user.service";
 
@@ -10,8 +10,8 @@ import {UserService} from "../../services/user.service";
 })
 export class HomeComponent implements OnInit {
 
-  userName: string = "";
-  displayName: string = "";
+  userName = signal<string>('');
+  displayName = signal<string>('');
 
   constructor(
     private authService: AuthService,
@@ -20,16 +20,15 @@ export class HomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.userName = this.authService.getUserName();
-    this.displayName = this.userName;
+    this.userName.set(this.authService.getUserName());
     this.reloadProfile();
   }
 
   private reloadProfile(): void {
-    this.userService.getUserProfile(this.userName).subscribe({
+    this.userService.getUserProfile(this.userName()).subscribe({
       next: (profile) => {
         if (profile?.displayName?.trim()) {
-          this.displayName = profile.displayName;
+          this.displayName.set(profile.displayName);
         }
       },
       error: () => {
