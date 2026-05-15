@@ -1,16 +1,18 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, OnDestroy, ViewChild, ViewEncapsulation } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, OnDestroy, ViewChild, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { PostService } from '../../services/post.service';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { PostDetailed } from '../../dtos/post';
 import { LoadingFullComponent } from '../loading-full/loading-full.component';
-import { map } from 'rxjs';
+import { map, switchMap } from 'rxjs';
 import { UserOverviewComponent } from '../shared/user-overview/user-overview.component';
 import { MAP_CONFIG } from '../map.config';
 import * as L from 'leaflet';
-import { TuiAppearance, TuiButton, TuiDataList, TuiDropdown, TuiDropdownOpen, TuiIcon } from '@taiga-ui/core';
+import { TuiAppearance, TuiButton, TuiDataList, TuiDialogService, TuiDropdown, TuiDropdownOpen, TuiIcon } from '@taiga-ui/core';
 import { DatePipe } from '@angular/common';
-import { TuiTooltip } from '@taiga-ui/kit';
+import { TUI_CONFIRM, TuiConfirmData, TuiTooltip } from '@taiga-ui/kit';
+import { AuthService } from '../../services/auth.service';
+import { LocationAccuracy } from '../../dtos/LocationAccuracy.enum';
 
 @Component({
   selector: 'app-view-post',
@@ -24,6 +26,8 @@ import { TuiTooltip } from '@taiga-ui/kit';
 export class ViewPostComponent implements OnDestroy {
   @ViewChild('mapContainer') mapContainer!: ElementRef;
 
+  currentUsername = this.authService.getUserName();
+
   showMetadata = false;
   protected openOptions = false;
   protected openInfo = false;
@@ -35,8 +39,15 @@ export class ViewPostComponent implements OnDestroy {
     private service: PostService,
     private router: Router,
     private route: ActivatedRoute,
+    private authService: AuthService,
+    private dialogs: TuiDialogService,
   ) {
-    afterNextRender(() => this.initMap());
+    effect(() => {
+      const post = this.post.value();
+      if (post?.latitude != null && post?.longitude != null) {
+        this.initMap();
+      }
+    });
   }
 
   readonly postId = toSignal(
@@ -57,6 +68,7 @@ export class ViewPostComponent implements OnDestroy {
   private initMap(): void {
     if (this.map) {
       this.map.remove();
+      this.marker = undefined;
     }
 
     L.Icon.Default.imagePath = MAP_CONFIG.defaultImagePath;
@@ -64,18 +76,35 @@ export class ViewPostComponent implements OnDestroy {
     const postValue = this.post.value();
     const lat = postValue?.latitude;
     const lng = postValue?.longitude;
+    const accuracy = postValue?.locationAccuracy;
     const hasCoords = lat != null && lng != null;
 
     this.map = L.map(this.mapContainer.nativeElement, {
       center: hasCoords ? [Number(lat), Number(lng)] : MAP_CONFIG.initialCenter,
-      zoom: MAP_CONFIG.initialZoom,
+      zoom: accuracy === LocationAccuracy.PRECISE ? MAP_CONFIG.initialZoom : MAP_CONFIG.initialZoom + 3,
     });
 
     L.tileLayer(MAP_CONFIG.tileLayerUrl, MAP_CONFIG.tileLayerOptions).addTo(this.map);
-  }
 
-  onSubmitComment(): void {
+    if (hasCoords) {
+      const coords: L.LatLngExpression = [Number(lat), Number(lng)];
 
+      if (accuracy === LocationAccuracy.HIDDEN) {
+        return;
+      } else if (accuracy === LocationAccuracy.PRECISE) {
+        this.marker = L.marker(coords)
+          .bindPopup(`${lat}, ${lng}`)
+          .addTo(this.map);
+      } else {
+        const circle = L.circle(coords, {
+          radius: 10000,
+          color: '#3b82f6',
+          fillColor: '#3b82f6',
+          fillOpacity: 0.2,
+          weight: 2,
+        }).addTo(this.map);
+      }
+    }
   }
 
   onEditPost(): void {
@@ -83,7 +112,23 @@ export class ViewPostComponent implements OnDestroy {
   }
  
   onDeletePost(): void {
+    const data: TuiConfirmData = {
+      content: 'This action cannot be undone.',
+      yes: 'Delete',
+      no: 'Cancel',
+    };
 
+    this.dialogs
+      .open<boolean>(TUI_CONFIRM, {
+        label: 'Delete post?',
+        size: 's',
+        data,
+      })
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          //TODO: Delte post
+        }
+      });
   }
 
   ngOnDestroy(): void {

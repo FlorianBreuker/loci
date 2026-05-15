@@ -26,30 +26,32 @@
                 size="l"
             />
  
-            <button
-                size="s"
-                class="align-self-center"
-                appearance="flat"
-                iconStart="@tui.ellipsis-vertical"
-                tuiIconButton
-                type="button"
-                [tuiAppearanceState]="openOptions ? 'hover' : null"
-                [(tuiDropdownOpen)]="openOptions"
-                [tuiDropdown]="options"
-            >
-            </button>
-            <ng-template #options>
-                <tui-data-list size="l">
-                    <button tuiOption type="button" (click)="onEditPost()">
-                        <tui-icon icon="@tui.pencil" />
-                        Edit
-                    </button>
-                    <button tuiOption type="button" (click)="onDeletePost()" class="deleteButton">
-                        <tui-icon icon="@tui.trash" />
-                        Delete
-                    </button>
-                </tui-data-list>
-            </ng-template>
+            @if (currentUsername === post.value()?.username) {
+                <button
+                    size="s"
+                    class="align-self-center"
+                    appearance="flat"
+                    iconStart="@tui.ellipsis-vertical"
+                    tuiIconButton
+                    type="button"
+                    [tuiAppearanceState]="openOptions ? 'hover' : null"
+                    [(tuiDropdownOpen)]="openOptions"
+                    [tuiDropdown]="options"
+                >
+                </button>
+                <ng-template #options>
+                    <tui-data-list size="l">
+                        <button tuiOption type="button" (click)="onEditPost()">
+                            <tui-icon icon="@tui.pencil" />
+                            Edit
+                        </button>
+                        <button tuiOption type="button" (click)="onDeletePost()" class="deleteButton">
+                            <tui-icon icon="@tui.trash" />
+                            Delete
+                        </button>
+                    </tui-data-list>
+                </ng-template>
+            }
         </div>
  
         <!-- Map -->

@@ -1,4 +1,4 @@
-[data-appearance~='taiga'] {
+[data-appearance~='taiga']:not([data-size='s']) {
     overflow: visible !important; // allow button to render outside the box
 
     @media (min-width: 768px) {
