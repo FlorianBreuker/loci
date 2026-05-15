@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map;
 
 /**
  * DTO representing a single map pin for the profile map view (US40).
@@ -12,7 +12,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
  * @param score     algorithm relevance score used to scale the marker size;
  *                  placeholder value 1.0 until the recommendation algorithm is implemented
  */
-public record PostMapPinDto(
+public record MapPostPin(
     Long postId,
     Double latitude,
     Double longitude,
