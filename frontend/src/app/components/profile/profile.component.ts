@@ -6,7 +6,7 @@ import { UserService } from '../../services/user.service';
 import { UserProfileDto } from '../../dtos/user-profile';
 import { TuiAvatar, TuiTabs } from '@taiga-ui/kit';
 import { BehaviorSubject, EMPTY, switchMap, tap } from 'rxjs';
-import { TuiDialogService } from '@taiga-ui/core';
+import {TuiDialogService, TuiIcon} from '@taiga-ui/core';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { SettingsComponent } from '../settings/settings.component';
 import { AuthService } from '../../services/auth.service';
@@ -14,7 +14,7 @@ import { AuthService } from '../../services/auth.service';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [AsyncPipe, TuiAvatar, TuiTabs],
+  imports: [AsyncPipe, TuiAvatar, TuiTabs, TuiIcon],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
