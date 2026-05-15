@@ -1,11 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Notification;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
@@ -19,9 +24,6 @@ import at.ac.tuwien.sepr.groupphase.backend.service.TagService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import at.ac.tuwien.sepr.groupphase.backend.service.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.validator.UserValidator;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Notification;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,20 +36,13 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Collectors;
-
-
-
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -58,7 +53,6 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
     private final UserMapper userMapper;
-
     private final UserValidator userValidator;
     private final TagService tagService;
 
@@ -69,7 +63,8 @@ public class UserServiceImpl implements UserService {
         PasswordEncoder passwordEncoder,
         JwtTokenizer jwtTokenizer,
         UserMapper userMapper,
-        UserValidator userValidator, TagService tagService) {
+        UserValidator userValidator,
+        TagService tagService) {
         this.userRepository = userRepository;
         this.imgBbRepository = imgBbRepository;
         this.passwordEncoder = passwordEncoder;
@@ -138,8 +133,7 @@ public class UserServiceImpl implements UserService {
         List<ApplicationUser> users = userRepository.findAllByOrderByIdDesc();
 
         List<UserProfileDto> userProfiles = new ArrayList<>();
-        for (ApplicationUser user : users
-        ) {
+        for (ApplicationUser user : users) {
             userProfiles.add(userMapper.userEntityToUserProfileDto(user));
         }
         return userProfiles;
@@ -174,16 +168,19 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserProfileDetailDto getUserProfile(String username) throws NotFoundException {
-        LOGGER.debug("getUserProfile({})", username);
+    public UserProfileDetailDto getUserProfile(String currentUsername, String targetUsername) throws NotFoundException {
+        LOGGER.debug("getUserProfile(currentUsername: {}, targetUsername: {})", currentUsername, targetUsername);
 
-        ApplicationUser user = userRepository.findByUsernameIgnoreCase(username)
-            .orElseThrow(() -> new NotFoundException(
-                "User with username '" + username + "' not found"
-            ));
+        ApplicationUser targetUser = userRepository.findByUsernameIgnoreCase(targetUsername)
+            .orElseThrow(() -> new NotFoundException("User with username '" + targetUsername + "' not found"));
 
+        Boolean isFollowing = false;
+        if (currentUsername != null) {
+            isFollowing = targetUser.getFollowers().stream()
+                .anyMatch(follower -> follower.getUsername().equalsIgnoreCase(currentUsername));
+        }
 
-        List<PostSummaryDto> recentPosts = user.getPosts().stream()
+        List<PostSummaryDto> recentPosts = targetUser.getPosts().stream()
             .filter(p -> p.getImage() != null)
             .sorted(Comparator.comparing(Post::getCreatedAt).reversed())
             .map(p -> new PostSummaryDto(
@@ -200,18 +197,18 @@ public class UserServiceImpl implements UserService {
             .collect(Collectors.toList());
 
         return new UserProfileDetailDto(
-            user.getUsername(),
-            user.getDisplayName(),
-            user.getAvatarUrl(),
-            user.getBiography(),
-            user.getPosts().size(),
-            user.getFollowers().size(),
-            user.getFollowing().size(),
+            targetUser.getUsername(),
+            targetUser.getDisplayName(),
+            targetUser.getAvatarUrl(),
+            targetUser.getBiography(),
+            targetUser.getPosts().size(),
+            targetUser.getFollowers().size(),
+            targetUser.getFollowing().size(),
+            isFollowing,
             recentPosts
         );
     }
 
-    // Created with AI-support
     @Override
     @Transactional
     public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException, ConflictException {
@@ -223,7 +220,6 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
-    // Created with AI-support
     @Override
     @Transactional
     public UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) {
@@ -282,5 +278,49 @@ public class UserServiceImpl implements UserService {
         user.getPreferences().clear();
 
         userRepository.delete(user);
+    }
+
+    // --- US37: Follow / Unfollow Implementations ---
+
+    @Override
+    @Transactional
+    public void followUser(String currentUsername, String targetUsername) throws NotFoundException, ConflictException {
+        LOGGER.debug("followUser(currentUsername: {}, targetUsername: {})", currentUsername, targetUsername);
+
+        if (currentUsername.equalsIgnoreCase(targetUsername)) {
+            throw new ConflictException("Conflict", List.of("Users cannot follow themselves."));
+        }
+
+        ApplicationUser currentUser = findApplicationUserByUsername(currentUsername);
+        ApplicationUser targetUser = findApplicationUserByUsername(targetUsername);
+
+        boolean alreadyFollowing = currentUser.getFollowing().stream()
+            .anyMatch(u -> u.getUsername().equalsIgnoreCase(targetUsername));
+
+        if (alreadyFollowing) {
+            throw new ConflictException("Conflict", List.of("User is already following this profile."));
+        }
+
+        currentUser.addFollowing(targetUser);
+        userRepository.save(currentUser);
+    }
+
+    @Override
+    @Transactional
+    public void unfollowUser(String currentUsername, String targetUsername) throws NotFoundException, ConflictException {
+        LOGGER.debug("unfollowUser(currentUsername: {}, targetUsername: {})", currentUsername, targetUsername);
+
+        ApplicationUser currentUser = findApplicationUserByUsername(currentUsername);
+        ApplicationUser targetUser = findApplicationUserByUsername(targetUsername);
+
+        boolean alreadyFollowing = currentUser.getFollowing().stream()
+            .anyMatch(u -> u.getUsername().equalsIgnoreCase(targetUsername));
+
+        if (!alreadyFollowing) {
+            throw new ConflictException("Conflict", List.of("User is not currently following this profile."));
+        }
+
+        currentUser.removeFollowing(targetUser);
+        userRepository.save(currentUser);
     }
 }

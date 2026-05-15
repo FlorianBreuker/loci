@@ -9,4 +9,5 @@ export interface UserProfileDto {
   followerCount: number;
   followingCount: number;
   recentPosts: PostPreviewDto[];
+  isFollowing?: boolean;
 }
