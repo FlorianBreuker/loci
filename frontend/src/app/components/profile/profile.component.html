@@ -36,10 +36,8 @@
         @switch (activeTab) {
           @case (0) {
             <div class="posts-grid">
-              @for (p of profile.recentPosts; track p.imageUrl) {
-                <a class="post" 
-                  [routerLink]="router.parseUrl(router.url + '(dialog:view/' + p.postId + ')')" 
-                  rel="noopener noreferrer">
+              @for (p of profile.recentPosts; track p.id) {
+                <a class="post" [routerLink]="dialogUrl.getPostDialogUrl(p.id)">
                   <img [src]="p.imageUrl" alt="post preview"/>
                 </a>
               }

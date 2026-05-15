@@ -5,12 +5,12 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { PostDetailed } from '../../dtos/post';
 import { LoadingFullComponent } from '../loading-full/loading-full.component';
 import { map } from 'rxjs';
-import { TuiButton, TuiDialog, TuiTitle } from '@taiga-ui/core';
-import { TuiHeader } from '@taiga-ui/layout';
+import { UserOverviewComponent } from '../shared/user-overview/user-overview.component';
+import { TuiCell } from '@taiga-ui/core';
 
 @Component({
   selector: 'app-view-post',
-  imports: [LoadingFullComponent],
+  imports: [LoadingFullComponent, UserOverviewComponent],
   templateUrl: './view-post.component.html',
   styleUrl: './view-post.component.scss',
   encapsulation: ViewEncapsulation.None,
