@@ -24,7 +24,7 @@ export class ProfileComponent {
   public readonly router = inject(Router);
   public readonly dialogUrl = inject(DialogUrlService);
   private readonly route = inject(ActivatedRoute);
-  private readonly userService = inject(UserService); // replaces UserApiService
+  private readonly userService = inject(UserService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialogs = inject(TuiDialogService);
   private readonly authService = inject(AuthService);

@@ -21,6 +21,10 @@ export interface PostDetailed {
   content?: string;
   imageCreatedAt?: Date;
   imageUrl: string;
+
+  username: string;
+  displayName: string;
+  avatarUrl: string;
 }
 
 export interface PostCreate {

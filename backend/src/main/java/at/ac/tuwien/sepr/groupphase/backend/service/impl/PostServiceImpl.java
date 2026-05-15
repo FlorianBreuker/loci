@@ -129,6 +129,10 @@ public class PostServiceImpl implements PostService {
                 post.getImage().getCamera(),
                 post.getImage().getLocationAccuracy(),
                 post.getImage().getCreatedAt(),
-                post.getImage().getImageUrl());
+                post.getImage().getImageUrl(),
+                post.getAuthor().getUsername(),
+                post.getAuthor().getDisplayName(),
+                post.getAuthor().getAvatarUrl()
+                );
     }
 }

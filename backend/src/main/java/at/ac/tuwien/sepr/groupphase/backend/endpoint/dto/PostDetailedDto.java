@@ -29,5 +29,11 @@ public record PostDetailedDto(
 
                 LocalDateTime imageCreatedAt,
 
-                String imageUrl) {
+                String imageUrl,
+            
+                String username, 
+                
+                String displayName, 
+                
+                String avatarUrl) {
 }
