@@ -1,4 +1,4 @@
 export interface PostPreviewDto {
-  postId: string; // UUID
+  id: string; // UUID
   imageUrl: string;
 }

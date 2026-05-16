@@ -56,9 +56,9 @@ public class PostServiceTest implements TestData {
         userRepository.flush();
 
         testUser = new ApplicationUser();
-        testUser.setEmail(DEFAULT_USER);
-        testUser.setUsername("testuser");
-        testUser.setDisplayName("Test User");
+        testUser.setEmail(DEFAULT_USER_EMAIL);
+        testUser.setUsername(DEFAULT_USER_USERNAME);
+        testUser.setDisplayName(DEFAULT_USER_USERNAME);
         testUser.setPassword("password123");
         testUser.setMemberSince(LocalDateTime.now());
         testUser = userRepository.save(testUser);
@@ -69,7 +69,9 @@ public class PostServiceTest implements TestData {
         );
 
         ImgBbImage mockThumb = new ImgBbImage("thumb.jpg", "thumb", "image/jpeg", "jpg", "http://imgbb.com/thumb.jpg");
-        ImgBbData mockData = new ImgBbData("id1", "title", "url_viewer", "http://imgbb.com/image.jpg", "display", "800", "600", "1234", "0", "0", null, mockThumb, null, "delete_url");
+        ImgBbImage mockImage = new ImgBbImage("image.jpg", "image", "image/jpeg", "jpg", "http://imgbb.com/image.jpg");
+        ImgBbImage mockMedium = new ImgBbImage("medium.jpg", "medium", "image/jpeg", "jpg", "http://imgbb.com/medium.jpg");
+        ImgBbData mockData = new ImgBbData("id1", "title", "url", "http://imgbb.com/image.jpg", "display", "800", "600", "123", "0", "0", mockImage, mockThumb, mockMedium, "delete_url");
         Mockito.when(imgBbRepository.save(any())).thenReturn(new ImgBbResponse(mockData, true, 200));
     }
 
@@ -80,7 +82,7 @@ public class PostServiceTest implements TestData {
         assertAll(
             () -> assertNotNull(result.id()),
             () -> assertEquals(TEST_POST_CONTENT, result.content()),
-            () -> assertEquals("http://imgbb.com/image.jpg", result.imageUrl())
+            () -> assertEquals("http://imgbb.com/medium.jpg", result.imageUrl())
         );
 
         Post savedPost = postRepository.findById(result.id()).orElseThrow();
@@ -117,7 +119,7 @@ public class PostServiceTest implements TestData {
 
         // Assuming your ValidationException holds a list of errors in a getErrors() method
         boolean containsSizeError = exception.errors().stream()
-            .anyMatch(error -> error.contains("Image size must not exceed 32 MB"));
+            .anyMatch(error -> error.contains("Image size exceeds limit of 32 MB."));
         assertTrue(containsSizeError, "Expected validation error about image size was not found");
     }
 
@@ -139,7 +141,7 @@ public class PostServiceTest implements TestData {
             mockFile
         );
 
-        PostSummaryDto result = postService.createPost(fullyLoadedDto, DEFAULT_USER);
+        PostSummaryDto result = postService.createPost(fullyLoadedDto, DEFAULT_USER_USERNAME);
 
         Post savedPost = postRepository.findById(result.id()).orElseThrow();
 

@@ -1,0 +1,51 @@
+package at.ac.tuwien.sepr.groupphase.backend.service.impl;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPin;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapQueryDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.MapService;
+import at.ac.tuwien.sepr.groupphase.backend.service.validator.MapValidator;
+import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class MapServiceImpl implements MapService {
+
+    private final PostRepository postRepository;
+    private final MapValidator mapValidator;
+
+    public MapServiceImpl(PostRepository postRepository, MapValidator mapValidator) {
+        this.postRepository = postRepository;
+        this.mapValidator = mapValidator;
+    }
+
+    @Override
+    @Transactional
+    public List<MapPostPin> getFriendsPosts(String username, MapQueryDto query) throws ValidationException {
+        mapValidator.validateMapQuery(query);
+        return postRepository.findFriendsPostsAsPins(
+            username,
+            query.from(),
+            query.to()
+        );
+    }
+
+    @Override
+    public List<MapPostPin> getForYouPosts(String username, MapQueryDto query) throws ValidationException {
+        mapValidator.validateMapQuery(query);
+        Pageable limit = PageRequest.of(0, 100);
+        return postRepository.findAllPostsAsPins(query.from(), query.to(), limit);
+    }
+
+    @Override
+    public List<MapPostPin> getDiscoverPosts(String username, MapQueryDto query) throws ValidationException {
+        mapValidator.validateMapQuery(query);
+        Pageable limit = PageRequest.of(0, 100);
+        return postRepository.findAllPostsAsPins(query.from(), query.to(), limit);
+    }
+}

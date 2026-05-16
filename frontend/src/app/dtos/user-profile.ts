@@ -10,3 +10,9 @@ export interface UserProfileDto {
   followingCount: number;
   recentPosts: PostPreviewDto[];
 }
+
+export interface UserOverviewDto {
+  username: string;
+  displayName: string;
+  avatarUrl: string;
+}

@@ -8,6 +8,21 @@ export interface PostSummary {
   tags: string[];
 }
 
+export interface PostDetailed {
+  id: number;
+  camera?: string;
+  aperture?: string;
+  shutterSpeed?: string;
+  focalLength?: string;
+  iso?: string;
+  latitude?: string;
+  longitude?: string;
+  accuracy?: LocationAccuracy;
+  content?: string;
+  imageCreatedAt?: Date;
+  imageUrl: string;
+}
+
 export interface PostCreate {
   camera?: string;
   aperture?: string;

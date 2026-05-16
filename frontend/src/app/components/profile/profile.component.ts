@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, UrlTree } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserService } from '../../services/user.service';
 import { UserProfileDto } from '../../dtos/user-profile';
@@ -10,16 +10,19 @@ import { TuiDialogService } from '@taiga-ui/core';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { SettingsComponent } from '../settings/settings.component';
 import { AuthService } from '../../services/auth.service';
+import { DialogUrlService } from '../../services/dialog-url.service';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [AsyncPipe, TuiAvatar, TuiTabs],
+  imports: [AsyncPipe, TuiAvatar, TuiTabs, RouterLink],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileComponent {
+  public readonly router = inject(Router);
+  public readonly dialogUrl = inject(DialogUrlService);
   private readonly route = inject(ActivatedRoute);
   private readonly userService = inject(UserService); // replaces UserApiService
   private readonly destroyRef = inject(DestroyRef);
