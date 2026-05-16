@@ -71,13 +71,14 @@ public interface UserService extends UserDetailsService {
     UserProfileDto create(UserCreateDto userCreateDto) throws ValidationException, ConflictException;
 
     /**
-     * Get the public profile of a user by their username (US4).
+     * Get the public profile of a user by their username (US4 & US37).
      *
-     * @param username the username to look up
-     * @return the public UserProfileDetailDto containing counts and recent posts
+     * @param currentUsername the username of the currently authenticated user
+     * @param targetUsername the username to look up
+     * @return the public UserProfileDetailDto containing counts, recent posts, and follow status
      * @throws NotFoundException if no user with that username exists
      */
-    UserProfileDetailDto getUserProfile(String username) throws NotFoundException;
+    UserProfileDetailDto getUserProfile(String currentUsername, String targetUsername) throws NotFoundException;
 
     /**
      * Change the password of an authenticated user.
@@ -104,4 +105,24 @@ public interface UserService extends UserDetailsService {
      * @param username the authenticated username
      */
     void deleteProfile(String username);
+
+    /**
+     * Follow another user (US37).
+     *
+     * @param currentUsername the authenticated user who is following
+     * @param targetUsername the user to be followed
+     * @throws NotFoundException if target user doesn't exist
+     * @throws ConflictException if already following or trying to follow oneself
+     */
+    void followUser(String currentUsername, String targetUsername) throws NotFoundException, ConflictException;
+
+    /**
+     * Unfollow another user (US37).
+     *
+     * @param currentUsername the authenticated user who is unfollowing
+     * @param targetUsername the user to be unfollowed
+     * @throws NotFoundException if target user doesn't exist
+     * @throws ConflictException if not following
+     */
+    void unfollowUser(String currentUsername, String targetUsername) throws NotFoundException, ConflictException;
 }

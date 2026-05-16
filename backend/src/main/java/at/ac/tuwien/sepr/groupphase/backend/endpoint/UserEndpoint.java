@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostMapPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
@@ -19,17 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.DeleteMapping;
-
+import org.springframework.web.bind.annotation.*;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -42,8 +33,8 @@ public class UserEndpoint {
     private final UserService userService;
 
     @Autowired
-    public UserEndpoint(UserService messageService) {
-        this.userService = messageService;
+    public UserEndpoint(UserService userService) {
+        this.userService = userService;
     }
 
     @Secured("ROLE_ADMIN")
@@ -80,21 +71,19 @@ public class UserEndpoint {
     }
 
     /**
-     * US4 — Get the public profile of a user by username.
+     * US4 & US37 — Get the public profile of a user by username.
      */
     @Secured("ROLE_USER")
     @GetMapping("/{username}")
     @Operation(summary = "Get public profile of a user by username", security = @SecurityRequirement(name = "apiKey"))
-    public UserProfileDetailDto getByUsername(@PathVariable("username") String username) throws NotFoundException {
-        LOGGER.info("GET /api/v1/users/{}", username);
-        return userService.getUserProfile(username);
+    public UserProfileDetailDto getByUsername(@AuthenticationPrincipal String currentUsername, @PathVariable("username") String targetUsername) throws NotFoundException {
+        LOGGER.info("GET /api/v1/users/{} requested by {}", targetUsername, currentUsername);
+        return userService.getUserProfile(currentUsername, targetUsername);
     }
 
-    /**
-     * Deletes a user by their username.
-     *
-     * @param username to delete the user
-     */
+
+
+
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/profile")
@@ -103,5 +92,27 @@ public class UserEndpoint {
         userService.deleteProfile(username);
     }
 
+    /**
+     * US37 — Follow a user
+     */
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PostMapping("/{username}/follow")
+    @Operation(summary = "Follow a user", security = @SecurityRequirement(name = "apiKey"))
+    public void followUser(@AuthenticationPrincipal String currentUsername, @PathVariable("username") String targetUsername) throws ConflictException, NotFoundException {
+        LOGGER.info("POST /api/v1/users/{}/follow requested by {}", targetUsername, currentUsername);
+        userService.followUser(currentUsername, targetUsername);
+    }
 
+    /**
+     * US37 — Unfollow a user
+     */
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/{username}/follow")
+    @Operation(summary = "Unfollow a user", security = @SecurityRequirement(name = "apiKey"))
+    public void unfollowUser(@AuthenticationPrincipal String currentUsername, @PathVariable("username") String targetUsername) throws ConflictException, NotFoundException {
+        LOGGER.info("DELETE /api/v1/users/{}/follow requested by {}", targetUsername, currentUsername);
+        userService.unfollowUser(currentUsername, targetUsername);
+    }
 }

@@ -84,3 +84,10 @@
 .settings-gear:hover {
   opacity: 0.75;
 }
+
+.profile .actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 100px;
+}
