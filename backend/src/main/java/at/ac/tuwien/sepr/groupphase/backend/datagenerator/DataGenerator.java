@@ -124,11 +124,79 @@ public class DataGenerator {
         List<String> format = List.of(
             "BlackAndWhite", "Sepia", "Analog", "Film", "Digital", "Drone",
             "GoPro", "35mm", "MediumFormat", "Vintage", "Cinematic", "Panoramic", "Bokeh", "Candid", "Action");
+        //TODO fragen wie das mit den locations gehandhabt werden soll
+        List<String> EUROPE_LOCATIONS = List.of(
+            "Paris", "Rome", "Berlin",
+            "Amsterdam", "Prague", "Vienna",
+            "Barcelona", "Lisbon", "Budapest",
+            "Florence", "Copenhagen", "Stockholm",
+            "Venice", "Edinburgh", "Dublin",
+            "Reykjavik", "Munich", "Seville",
+            "Oslo", "Zurich", "London",
+            "Madrid", "Milan", "Athens",
+            "Brussels", "Warsaw", "Krakow",
+            "Hamburg", "Cologne", "Frankfurt",
+            "Salzburg", "Nice", "Marseille",
+            "Lyon", "Porto", "Valencia",
+            "Granada", "Dubrovnik", "Split",
+            "Ljubljana", "Santorini", "Mykonos",
+            "Mallorca", "Ibiza", "Madeira",
+            "CanaryIslands", "FaroeIslands", "ScottishHighlands",
+            "SwissAlps", "Dolomites", "AmalfiCoast",
+            "CinqueTerre", "LakeComo", "Tuscany",
+            "Provence", "Normandy", "Iceland",
+            "NorwegianFjords"
+        );
 
-        persistedTags.addAll(persistListOfTags(genres));
-        persistedTags.addAll(persistListOfTags(light));
-        persistedTags.addAll(persistListOfTags(subject));
-        persistedTags.addAll(persistListOfTags(format));
+        List<String> NORTH_AMERICA_LOCATIONS = List.of(
+            "NewYork", "LosAngeles", "SanFrancisco",
+            "Chicago", "Seattle", "Miami",
+            "Boston", "WashingtonDC", "Toronto",
+            "Vancouver", "Montreal", "MexicoCity",
+            "Havana", "GrandCanyon", "Yellowstone",
+            "Yosemite", "Banff", "RockyMountains"
+        );
+
+        List<String> SOUTH_AMERICA_LOCATIONS = List.of(
+            "RioDeJaneiro", "BuenosAires", "Santiago",
+            "Lima", "Bogota", "Cusco",
+            "Cartagena", "Patagonia", "MachuPicchu"
+        );
+
+        List<String> ASIA_LOCATIONS = List.of(
+            "Tokyo", "Kyoto", "Osaka",
+            "Seoul", "Busan", "Beijing",
+            "Shanghai", "HongKong", "Taipei",
+            "Singapore", "Bangkok", "ChiangMai",
+            "Hanoi", "HoChiMinhCity", "Bali",
+            "Jakarta", "KualaLumpur", "Manila",
+            "Mumbai", "Delhi", "Dubai",
+            "Istanbul", "Doha", "Jerusalem",
+            "Petra"
+        );
+
+        List<String> AFRICA_LOCATIONS = List.of(
+            "Marrakesh", "Casablanca", "Cairo",
+            "CapeTown", "Johannesburg", "Nairobi",
+            "Zanzibar", "SaharaDesert", "Serengeti"
+        );
+
+        List<String> OCEANIA_LOCATIONS = List.of(
+            "Sydney", "Melbourne", "Auckland",
+            "Queenstown", "Wellington"
+        );
+        // Adding genres to the DataBase
+        persistedTags.addAll(persistListOfTags(genres, TagType.CONTENT));
+        persistedTags.addAll(persistListOfTags(light, TagType.CONTENT));
+        persistedTags.addAll(persistListOfTags(subject, TagType.CONTENT));
+        persistedTags.addAll(persistListOfTags(format, TagType.CONTENT));
+        // Adding locations to the DataBase
+        persistedTags.addAll(persistListOfTags(EUROPE_LOCATIONS, TagType.LOCATION));
+        persistedTags.addAll(persistListOfTags(NORTH_AMERICA_LOCATIONS, TagType.LOCATION));
+        persistedTags.addAll(persistListOfTags(SOUTH_AMERICA_LOCATIONS, TagType.LOCATION));
+        persistedTags.addAll(persistListOfTags(ASIA_LOCATIONS, TagType.LOCATION));
+        persistedTags.addAll(persistListOfTags(AFRICA_LOCATIONS, TagType.LOCATION));
+        persistedTags.addAll(persistListOfTags(OCEANIA_LOCATIONS, TagType.LOCATION));
 
         return persistedTags;
     }
@@ -253,16 +321,17 @@ public class DataGenerator {
         return img;
     }
 
-    private List<Tag> persistListOfTags(List<String> tags) {
+    private List<Tag> persistListOfTags(List<String> tags, TagType type) {
         List<Tag> persistedTags = new ArrayList<>();
         for (String name : tags) {
             Tag tag = new Tag();
             tag.setName(name);
-            tag.setType(TagType.CONTENT);
+            tag.setType(type);
             tagRepository.save(tag);
             persistedTags.add(tag);
         }
 
         return persistedTags;
     }
+
 }
