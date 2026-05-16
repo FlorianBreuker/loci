@@ -112,9 +112,9 @@ public class UserEndpointTest implements TestData {
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -132,9 +132,9 @@ public class UserEndpointTest implements TestData {
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -153,8 +153,8 @@ public class UserEndpointTest implements TestData {
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -269,9 +269,9 @@ public class UserEndpointTest implements TestData {
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), "Bearer invalid.jwt.token"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), "Bearer invalid.jwt.token"))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -285,9 +285,9 @@ public class UserEndpointTest implements TestData {
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -307,9 +307,9 @@ public class UserEndpointTest implements TestData {
             """;
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -327,9 +327,9 @@ public class UserEndpointTest implements TestData {
             """;
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -347,9 +347,9 @@ public class UserEndpointTest implements TestData {
             """;
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -367,9 +367,9 @@ public class UserEndpointTest implements TestData {
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -432,5 +432,195 @@ public class UserEndpointTest implements TestData {
 
         assertEquals(secondUserHashBefore, secondUser.getPassword());
         assertNotEquals(changedUser.getPassword(), secondUser.getPassword());
+    }
+
+    // POST /api/v1/users (user creation)
+
+    @Test
+    public void givenValidUserCreateDto_whenCreateUser_then201AndUserSaved() throws Exception {
+        String newUsername = "new_test_user";
+        String newEmail = "new_test@loci.com";
+
+        MvcResult mvcResult = this.mockMvc.perform(multipart(USERS_BASE_URI)
+                .param("email", newEmail)
+                .param("password", "securePassword123")
+                .param("confirmPassword", "securePassword123")
+                .param("username", newUsername)
+                .param("biography", "Just a test user.")
+                .param("preferences", "Sports", "Music")
+                .param("locations", "Vienna", "Berlin"))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.CREATED.value(), response.getStatus());
+
+        ApplicationUser savedUser = applicationUserRepository.findByUsernameIgnoreCase(newUsername).orElseThrow();
+        assertEquals(newEmail, savedUser.getEmail());
+        assertTrue(passwordEncoder.matches("securePassword123", savedUser.getPassword()));
+    }
+
+    @Test
+    public void givenValidUserCreateDtoWithAvatar_whenCreateUser_then201AndAvatarUploaded() throws Exception {
+        String newUsername = "avatar_user";
+        MockMultipartFile avatarFile = new MockMultipartFile(
+            "avatar",
+            "avatar.jpg",
+            MediaType.IMAGE_JPEG_VALUE,
+            "image-content".getBytes()
+        );
+
+        ImgBbResponse imgBbResponse = new ImgBbResponse(
+            new ImgBbData("1", "title", "viewer", "url", "display", "100", "100", "1", "now", "never",
+                new ImgBbImage("image.jpg", "image", "image/jpeg", "jpg", "https://imgbb.com/image.jpg"),
+                new ImgBbImage("thumb.jpg", "thumb", "image/jpeg", "jpg", "https://imgbb.com/new_user_thumb.jpg"),
+                null, "delete"),
+            true, 200
+        );
+        when(imgBbRepository.save(any())).thenReturn(imgBbResponse);
+
+        MvcResult mvcResult = this.mockMvc.perform(multipart(USERS_BASE_URI)
+                .file(avatarFile)
+                .param("email", "avatar@loci.com")
+                .param("password", "securePassword123")
+                .param("confirmPassword", "securePassword123")
+                .param("username", newUsername)
+                .param("preferences", "Art")
+                .param("locations", "Paris"))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.CREATED.value(), response.getStatus());
+
+        ApplicationUser savedUser = applicationUserRepository.findByUsernameIgnoreCase(newUsername).orElseThrow();
+        assertEquals("https://imgbb.com/new_user_thumb.jpg", savedUser.getAvatarUrl());
+    }
+
+    @Test
+    public void givenExistingUsername_whenCreateUser_then409Conflict() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(USERS_BASE_URI)
+                .param("email", "unique.email@loci.com")
+                .param("password", "securePassword123")
+                .param("confirmPassword", "securePassword123")
+                .param("username", USERNAME)
+                .param("preferences", "Tech")
+                .param("locations", "London"))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.CONFLICT.value(), response.getStatus());
+        assertTrue(response.getContentAsString().contains("Username is already taken"));
+    }
+
+    @Test
+    public void givenExistingEmail_whenCreateUser_then409Conflict() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(USERS_BASE_URI)
+                .param("email", EMAIL)
+                .param("password", "securePassword123")
+                .param("confirmPassword", "securePassword123")
+                .param("username", "unique_username")
+                .param("preferences", "Tech")
+                .param("locations", "London"))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.CONFLICT.value(), response.getStatus());
+        assertTrue(response.getContentAsString().contains("Email is already taken"));
+    }
+
+    @Test
+    public void givenMismatchedPasswords_whenCreateUser_thenValidationFails() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(USERS_BASE_URI)
+                .param("email", "mismatch@loci.com")
+                .param("password", "password123")
+                .param("confirmPassword", "differentPassword123")
+                .param("username", "mismatch_user")
+                .param("preferences", "Gaming")
+                .param("locations", "Tokyo"))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(response.getStatus(), HttpStatus.BAD_REQUEST.value());
+        assertTrue(response.getContentAsString().contains("Password and confirm password do not match"));
+    }
+
+    @Test
+    public void givenInvalidEmailFormat_whenCreateUser_thenValidationFails() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(USERS_BASE_URI)
+                .param("email", "invalidemail.com")
+                .param("password", "password123")
+                .param("confirmPassword", "password123")
+                .param("username", "invalid_email_user")
+                .param("preferences", "Reading")
+                .param("locations", "New York"))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(response.getStatus(), HttpStatus.BAD_REQUEST.value());
+        assertTrue(response.getContentAsString().contains("Email address is not valid"));
+    }
+
+    @Test
+    public void givenMissingRequiredFields_whenCreateUser_then400BadRequest() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(USERS_BASE_URI)
+                .param("password", "password123")
+                .param("confirmPassword", "password123")
+                .param("preferences", "Music")
+                .param("locations", "Vienna"))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
+        assertTrue(response.getContentAsString().contains("Username must not be null"));
+        assertTrue(response.getContentAsString().contains("Email must not be null"));
+    }
+
+    @Test
+    public void givenWhiteSpaceInUsername_whenCreateUser_then400BadRequest() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(USERS_BASE_URI)
+                .param("email", "valid@email.com")
+                .param("username", "invalid email_user")
+                .param("password", "password123")
+                .param("confirmPassword", "password123")
+                .param("preferences", "Music")
+                .param("locations", "Vienna"))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
+        assertTrue(response.getContentAsString().contains("Username must not contain any whitespace"));
+    }
+
+    @Test
+    public void givenTooLongUsername_whenCreateUser_then400BadRequest() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(USERS_BASE_URI)
+                .param("email", "valid@email.com")
+                .param("username", "i".repeat(256))
+                .param("password", "password123")
+                .param("confirmPassword", "password123")
+                .param("preferences", "Music")
+                .param("locations", "Vienna"))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
+        assertTrue(response.getContentAsString().contains("Username must be under 255 characters"));
     }
 }
