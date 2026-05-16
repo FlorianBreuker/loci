@@ -93,8 +93,7 @@ public class UserServiceImpl implements UserService {
                 true,
                 true,
                 !applicationUser.getIsBanned(),
-                grantedAuthorities
-            );
+                grantedAuthorities);
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
         }
@@ -103,20 +102,23 @@ public class UserServiceImpl implements UserService {
     @Override
     public ApplicationUser findApplicationUserByEmail(String email) {
         LOGGER.debug("Find application user by email");
-        return userRepository.findByEmailIgnoreCase(email).orElseThrow(() -> new NotFoundException("No user found with email: " + email));
+        return userRepository.findByEmailIgnoreCase(email)
+            .orElseThrow(() -> new NotFoundException("No user found with email: " + email));
     }
 
     @Override
     public ApplicationUser findApplicationUserByUsername(String username) {
         LOGGER.debug("Find application user by username");
-        return userRepository.findByUsernameIgnoreCase(username).orElseThrow(() -> new NotFoundException("No user found with username: " + username));
+        return userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
     }
 
     @Override
     public String login(UserLoginDto userLoginDto) {
         UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
-        if (userDetails.isAccountNonExpired() && userDetails.isAccountNonLocked() && userDetails.isCredentialsNonExpired() && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())
-        ) {
+        if (userDetails.isAccountNonExpired() && userDetails.isAccountNonLocked()
+            && userDetails.isCredentialsNonExpired()
+            && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
             List<String> roles = userDetails.getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
@@ -211,10 +213,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException, ConflictException {
+    public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto)
+        throws ValidationException, ConflictException {
         LOGGER.debug("changePassword({})", username);
         ApplicationUser user = findApplicationUserByUsername(username);
-        userValidator.validateForPasswordChange(user, userPasswordChangeDto.currentPassword(), userPasswordChangeDto.newPassword());
+        userValidator.validateForPasswordChange(user, userPasswordChangeDto.currentPassword(),
+            userPasswordChangeDto.newPassword());
 
         user.setPassword(passwordEncoder.encode(userPasswordChangeDto.newPassword()));
         userRepository.save(user);

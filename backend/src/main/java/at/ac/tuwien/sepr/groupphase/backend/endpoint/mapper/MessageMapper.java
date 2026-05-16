@@ -17,7 +17,8 @@ public interface MessageMapper {
     SimpleMessageDto messageToSimpleMessageDto(Message message);
 
     /**
-     * This is necessary since the SimpleMessageDto misses the text property and the collection mapper can't handle
+     * This is necessary since the SimpleMessageDto misses the text property and the
+     * collection mapper can't handle
      * missing fields.
      **/
     @IterableMapping(qualifiedByName = "simpleMessage")
@@ -31,4 +32,3 @@ public interface MessageMapper {
 
     MessageInquiryDto messageToMessageInquiryDto(Message message);
 }
-

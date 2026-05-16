@@ -30,8 +30,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           break;
 
         case 404:
-          console.warn('[ErrorInterceptor] Not found:', error.error);
-          notification.open(error.error ?? "The requested resource was not found.", {
+          console.warn('[ErrorInterceptor] Not found:', error?.error);
+          notification.open(error?.error?.detail ?? "The requested resource was not found.", {
             label: 'Not found:',
             appearance: 'negative',
             autoClose: 5000

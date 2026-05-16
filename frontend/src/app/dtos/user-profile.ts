@@ -11,3 +11,9 @@ export interface UserProfileDto {
   recentPosts: PostPreviewDto[];
   isFollowing?: boolean;
 }
+
+export interface UserOverviewDto {
+  username: string;
+  displayName: string;
+  avatarUrl: string;
+}
