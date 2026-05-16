@@ -106,7 +106,7 @@ public interface UserService extends UserDetailsService {
      * @param userProfileUpdateDto profile update data
      * @return updated user profile
      */
-    UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto);
+    UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) throws ValidationException;
 
     /**
      * Deletes a user by their username.
