@@ -1,10 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, shareReplay } from 'rxjs/operators';
 import { Globals } from '../global/globals';
 import { UserProfileDto } from '../dtos/user-profile';
 import {Password, UserPreferencesLocations} from "../dtos/user";
+
 
 @Injectable({
   providedIn: 'root',
@@ -12,8 +13,10 @@ import {Password, UserPreferencesLocations} from "../dtos/user";
 export class UserService {
   private readonly http = inject(HttpClient);
   private readonly globals = inject(Globals);
+  private tags$?: Observable<UserPreferencesLocations>;
 
   private readonly userBaseUri: string = this.globals.backendUri + '/users';
+  private readonly tagBaseUri: string = this.globals.backendUri + '/tags';
 
   /**
    * Sign up a new user.
@@ -60,5 +63,18 @@ export class UserService {
    */
   deleteUser(): Observable<any> {
     return this.http.delete(`${this.userBaseUri}/profile`);
+  }
+
+  /**
+   * retrieves all tags from backend
+   */
+  getTags(): Observable<UserPreferencesLocations> {
+    if (!this.tags$) {
+      this.tags$ = this.http
+        .get<UserPreferencesLocations>(`${this.tagBaseUri}/options`)
+        .pipe(shareReplay(1));
+    }
+
+    return this.tags$;
   }
 }
