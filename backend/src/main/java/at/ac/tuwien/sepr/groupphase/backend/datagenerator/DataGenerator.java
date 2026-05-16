@@ -126,45 +126,44 @@ public class DataGenerator {
             "GoPro", "35mm", "MediumFormat", "Vintage", "Cinematic", "Panoramic", "Bokeh", "Candid", "Action");
         //TODO fragen wie das mit den locations gehandhabt werden soll
         List<String> europeLocations = List.of(
-            "Paris", "Rome", "Berlin", "Amsterdam", "Prague", "Vienna",
-            "Barcelona", "Lisbon", "Budapest", "Florence", "Copenhagen", "Stockholm",
-            "Venice", "Edinburgh", "Dublin", "Reykjavik", "Munich", "Seville",
-            "Oslo", "Zurich", "London", "Madrid", "Milan", "Athens",
-            "Brussels", "Warsaw", "Krakow", "Hamburg", "Cologne", "Frankfurt",
-            "Salzburg", "Nice", "Marseille", "Lyon", "Porto", "Valencia",
-            "Granada", "Dubrovnik", "Split", "Ljubljana", "Santorini", "Mykonos",
-            "Mallorca", "Ibiza", "Madeira", "CanaryIslands", "FaroeIslands",
-            "ScottishHighlands", "SwissAlps", "Dolomites", "AmalfiCoast",
-            "CinqueTerre", "LakeComo", "Tuscany", "Provence", "Normandy", "Iceland",
-            "NorwegianFjords"
+            "AmalfiCoast", "Amsterdam", "Athens", "Barcelona", "Berlin", "Brussels",
+            "Budapest", "CanaryIslands", "CinqueTerre", "Cologne", "Copenhagen", "Dolomites",
+            "Dubrovnik", "Dublin", "Edinburgh", "FaroeIslands", "Florence", "Frankfurt",
+            "Granada", "Hamburg", "Ibiza", "Iceland", "Krakow", "LakeComo",
+            "Lisbon", "Ljubljana", "London", "Lyon", "Madeira", "Madrid",
+            "Mallorca", "Marseille", "Milan", "Munich", "Mykonos", "Nice",
+            "Normandy", "NorwegianFjords", "Oslo", "Paris", "Porto", "Prague",
+            "Provence", "Reykjavik", "Rome", "Salzburg", "Santorini", "ScottishHighlands",
+            "Seville", "Split", "Stockholm", "SwissAlps", "Tuscany", "Valencia",
+            "Venice", "Vienna", "Warsaw", "Zurich"
         );
 
         List<String> northAmericaLocations = List.of(
-            "NewYork", "LosAngeles", "SanFrancisco", "Chicago", "Seattle",
-            "Miami", "Boston", "WashingtonDC", "Toronto", "Vancouver", "Montreal",
-            "MexicoCity", "Havana", "GrandCanyon", "Yellowstone", "Yosemite", "Banff",
-            "RockyMountains"
+            "Banff", "Boston", "Chicago", "GrandCanyon", "Havana", "LosAngeles",
+            "MexicoCity", "Miami", "Montreal", "NewYork", "RockyMountains", "SanFrancisco",
+            "Seattle", "Toronto", "Vancouver", "WashingtonDC", "Yellowstone", "Yosemite"
         );
 
         List<String> southAmericaLocations = List.of(
-            "RioDeJaneiro", "BuenosAires", "Santiago", "Lima", "Bogota", "Cusco",
-            "Cartagena", "Patagonia", "MachuPicchu"
+            "Bogota", "BuenosAires", "Cartagena", "Cusco", "Lima", "MachuPicchu",
+            "Patagonia", "RioDeJaneiro", "Santiago"
         );
 
         List<String> asiaLocations = List.of(
-            "Tokyo", "Kyoto", "Osaka", "Seoul", "Busan", "Beijing",
-            "Shanghai", "HongKong", "Taipei", "Singapore", "Bangkok", "ChiangMai",
-            "Hanoi", "HoChiMinhCity", "Bali", "Jakarta", "KualaLumpur", "Manila",
-            "Mumbai", "Delhi", "Dubai", "Istanbul", "Doha", "Jerusalem", "Petra"
+            "Bali", "Bangkok", "Beijing", "Busan", "ChiangMai", "Delhi",
+            "Doha", "Dubai", "Hanoi", "HoChiMinhCity", "HongKong", "Istanbul",
+            "Jakarta", "Jerusalem", "KualaLumpur", "Kyoto", "Manila", "Mumbai",
+            "Osaka", "Petra", "Seoul", "Shanghai", "Singapore", "Taipei",
+            "Tokyo"
         );
 
         List<String> africaLocations = List.of(
-            "Marrakesh", "Casablanca", "Cairo", "CapeTown", "Johannesburg", "Nairobi",
-            "Zanzibar", "SaharaDesert", "Serengeti"
+            "Cairo", "CapeTown", "Casablanca", "Johannesburg", "Marrakesh", "Nairobi",
+            "SaharaDesert", "Serengeti", "Zanzibar"
         );
 
         List<String> oceaniaLocations = List.of(
-            "Sydney", "Melbourne", "Auckland", "Queenstown", "Wellington"
+            "Auckland", "Melbourne", "Queenstown", "Sydney", "Wellington"
         );
         // Adding genres to the DataBase
         persistedTags.addAll(persistListOfTags(genres, TagType.CONTENT));

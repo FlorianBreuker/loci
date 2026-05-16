@@ -73,51 +73,9 @@ export class SignUpComponent implements OnInit {
 
   avatarPreviewUrl: string | ArrayBuffer | null = null;
 
-  readonly availablePreferences = [
-    'StreetPhotography',
-    'GoldenHour',
-    'Macro',
-    'Candid',
-    'Texture',
-    'Aviation',
-    'MediumFormat',
-    'Minimalist',
-    'Reflection',
-    'Astro',
-    'Animals',
-    'HighKey',
-    'BlackAndWhite',
-    'Documentary',
-    'Cinematic',
-    'BlueHour',
-    'Architecture',
-    'Insects',
-    'StudioLight',
-    'StillLife'
-  ];
+  availablePreferences: string[] = [];
 
-  readonly availableLocations = [
-    'Paris',
-    'Rome',
-    'Berlin',
-    'Amsterdam',
-    'Prague',
-    'Vienna',
-    'Barcelona',
-    'Lisbon',
-    'Budapest',
-    'Florence',
-    'Copenhagen',
-    'Stockholm',
-    'Venice',
-    'Edinburgh',
-    'Dublin',
-    'Santorini',
-    'Reykjavik',
-    'Munich',
-    'Seville',
-    'Oslo'
-  ];
+  availableLocations: string[] = [];
 
   protected readonly signUpForm = new FormGroup({
     email: new FormControl<string>('', [
@@ -157,6 +115,13 @@ export class SignUpComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.userService.getTags()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((options) => {
+        this.availablePreferences = options.preferences ?? [];
+        this.availableLocations = options.locations ?? [];
+      });
+
     this.signUpForm.controls.avatar.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((file) => {
