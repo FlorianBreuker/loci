@@ -244,10 +244,12 @@ public class DataGenerator {
         img.setFocalLength(new double[]{24.0, 35.0, 50.0, 85.0, 200.0}[random.nextInt(5)]);
         img.setShutterSpeed(new double[]{1 / 60.0, 1 / 125.0, 1 / 250.0, 1 / 500.0, 1 / 1000.0}[random.nextInt(5)]);
 
-        img.setLatitude(46.37 + (random.nextDouble() * 2.65));
-        img.setLongitude(9.53 + (random.nextDouble() * 7.63));
-
         img.setLocationAccuracy(LocationAccuracy.values()[random.nextInt(LocationAccuracy.values().length)]);
+
+        if (!img.getLocationAccuracy().equals(LocationAccuracy.HIDDEN)) {
+            img.setLatitude(46.37 + (random.nextDouble() * 2.65));
+            img.setLongitude(9.53 + (random.nextDouble() * 7.63));
+        }
 
         img.setCreatedAt(post.getCreatedAt());
 
