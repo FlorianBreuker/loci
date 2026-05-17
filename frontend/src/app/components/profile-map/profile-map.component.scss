@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+.map-wrapper {
+  position: relative;
+  height: 520px;
+  width: 100%;
+}
+
+.profile-map {
+  height: 100%;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.map-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 12px;
+  pointer-events: none;
+
+  p {
+    color: #fff;
+    font-size: 0.95rem;
+    opacity: 0.7;
+    margin: 0;
+  }
+}
+
+// Leaflet marker overrides — ::ng-deep required because Leaflet injects icons outside component scope
+::ng-deep .custom-marker-img,
+::ng-deep .custom-cluster-img {
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  object-fit: cover;
+  background-color: white;
+}

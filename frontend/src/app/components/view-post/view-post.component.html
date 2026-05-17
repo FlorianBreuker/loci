@@ -1,0 +1,35 @@
+@if (post.isLoading()) {
+    <app-loading-full/>
+}
+
+<div class="row g-3">
+
+    <div class="col-12 col-lg-9">
+        <div
+            class="bg-black rounded-4 overflow-hidden d-flex align-items-center justify-content-center"
+            style="height: fit-content;"
+        >
+            <img
+                [src]="post.value()?.imageUrl"
+                class="mw-100 mh-100"
+                style="object-fit: contain;"
+                alt="Preview"
+            />
+        </div>
+    </div>
+    <div class="col-12 col-lg-3">
+        <app-user-overview
+            username="johndoe"
+            displayName="John Doe"
+            avatarUrl="https://picsum.photos/id/10/1200/800"
+            size="l"
+        />
+        <div
+            class="bg-black rounded-4 overflow-hidden d-flex align-items-center justify-content-center"
+            style="height: 200px; min-width: 200px;"
+        >
+            <div #mapContainer style="height: 200px; width: 100%;"></div>
+        </div>
+    </div>
+
+</div>

@@ -17,22 +17,26 @@ public interface TestData {
 
     String BASE_URI = "/api/v1";
     String MESSAGE_BASE_URI = BASE_URI + "/messages";
+    String POST_BASE_URI = BASE_URI + "/posts";
+    String MAP_BASE_URI = BASE_URI + "/maps";
 
-    String ADMIN_USER = "admin@email.com";
+    String ADMIN_USER_EMAIL = "admin@email.com";
+    String ADMIN_USER_USERNAME = "admin";
     List<String> ADMIN_ROLES = new ArrayList<>() {
         {
             add("ROLE_ADMIN");
             add("ROLE_USER");
         }
     };
-    String DEFAULT_USER = "admin@email.com";
+
+    String DEFAULT_USER_EMAIL = "default@email.com";
+    String DEFAULT_USER_USERNAME = "default";
     List<String> USER_ROLES = new ArrayList<>() {
         {
             add("ROLE_USER");
         }
     };
 
-    String POST_BASE_URI = BASE_URI + "/posts";
     String TEST_POST_CONTENT = "This is a beautiful test post!";
     String TEST_POST_ADVERTISER = "Test Advertiser Inc.";
 

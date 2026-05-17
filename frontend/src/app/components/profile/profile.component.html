@@ -1,56 +1,71 @@
-@if (profile$ | async; as profile) {
-  <div class="profile">
-    <div class="header">
-      <div tuiAvatar size="xl">
-        <picture>
-          <source [srcset]="profile.avatarUrl"/>
-          <img alt="Avatar" [src]="profile.avatarUrl"/>
-        </picture>
-      </div>
-      <div class="info">
-        <div class="names">
-          <div class="username">{{ profile.displayName }}</div>
+<div class="container">
+  @if (profile$ | async; as profile) {
+    <div class="profile">
+      <div class="header">
+        <div tuiAvatar size="xl">
+          <picture>
+            <source [srcset]="profile.avatarUrl"/>
+            <img alt="Avatar" [src]="profile.avatarUrl"/>
+          </picture>
         </div>
-        <div class="bio">{{ profile.biography }}</div>
-        <div class="stats">
-          <span><b>{{ profile.postCount }}</b> Posts</span>
-          <span><b>{{ profile.followerCount }}</b> Followers</span>
-          <span><b>{{ profile.followingCount }}</b> Following</span>
-        </div>
-      </div>
-      @if (isOwnProfile(profile)) {
-        <button class="settings-gear" type="button" (click)="openSettings()" aria-label="Open settings">
-          ⚙
-        </button>
-      }
-    </div>
-
-    <tui-tabs [(activeItemIndex)]="activeTab">
-      <button tuiTab>Posts</button>
-      <button tuiTab>Map</button>
-      <button tuiTab>Collections</button>
-    </tui-tabs>
-
-    <div class="tab-content">
-      @switch (activeTab) {
-        @case (0) {
-          <div class="posts-grid">
-            @for (p of profile.recentPosts; track p.imageUrl) {
-              <a class="post" [href]="p.imageUrl" target="_blank" rel="noopener noreferrer">
-                <img [src]="p.imageUrl" alt="post preview"/>
-              </a>
-            }
+        <div class="info">
+          <div class="names">
+            <div class="username">{{ profile.displayName }}</div>
           </div>
+          <div class="bio">{{ profile.biography }}</div>
+          <div class="stats">
+            <span><b>{{ profile.postCount }}</b> Posts</span>
+            <span><b>{{ profile.followerCount }}</b> Followers</span>
+            <span><b>{{ profile.followingCount }}</b> Following</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          @if (isOwnProfile(profile)) {
+            <button class="settings-gear" type="button" (click)="openSettings()" aria-label="Open settings">
+              ⚙
+            </button>
+          } @else {
+            <button
+              tuiButton
+              type="button"
+              size="m"
+              [appearance]="profile.isFollowing ? 'secondary' : 'primary'"
+              [loading]="(isFollowingLoading$ | async) || false"
+              (click)="toggleFollow()">
+              {{ profile.isFollowing ? 'Unfollow' : 'Follow' }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <tui-tabs [(activeItemIndex)]="activeTab">
+        <button tuiTab>Posts</button>
+        <button tuiTab>Map</button>
+        <button tuiTab>Collections</button>
+      </tui-tabs>
+
+      <div class="tab-content">
+        @switch (activeTab) {
+          @case (0) {
+            <div class="posts-grid">
+              @for (p of profile.recentPosts; track p.id) {
+                <a class="post" [routerLink]="dialogUrl.getPostDialogUrl(p.id)">
+                  <img [src]="p.imageUrl" alt="post preview"/>
+                </a>
+              }
+            </div>
+          }
+          @case (1) {
+            <app-profile-map [username]="profile.username"/>
+          }
+          @case (2) {
+            <div class="placeholder">Collections content coming soon.</div>
+          }
         }
-        @case (1) {
-          <div class="placeholder">Map content coming soon.</div>
-        }
-        @case (2) {
-          <div class="placeholder">Collections content coming soon.</div>
-        }
-      }
+      </div>
     </div>
-  </div>
-} @else {
-  <div class="empty">Profile not found.</div>
-}
+  } @else {
+    <div class="empty">Profile not found.</div>
+  }
+</div>

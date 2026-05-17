@@ -9,4 +9,11 @@ export interface UserProfileDto {
   followerCount: number;
   followingCount: number;
   recentPosts: PostPreviewDto[];
+  isFollowing?: boolean;
+}
+
+export interface UserOverviewDto {
+  username: string;
+  displayName: string;
+  avatarUrl: string;
 }

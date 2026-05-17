@@ -1,0 +1,16 @@
+[data-appearance~='taiga'] {
+    overflow: visible !important; // allow button to render outside the box
+
+    @media (min-width: 768px) {
+        max-width: 1200px !important;
+        width: 90vw !important;
+        height: auto !important;
+        max-height: 95vh !important;
+    }
+
+    [tuibuttonx] {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+    }
+}

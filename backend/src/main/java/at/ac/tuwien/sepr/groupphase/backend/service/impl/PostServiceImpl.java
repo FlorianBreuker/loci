@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationResult;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
@@ -66,13 +67,14 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
-    public PostSummaryDto createPost(PostCreateDto dto, String username) throws ValidationException, UsernameNotFoundException {
+    public PostSummaryDto createPost(PostCreateDto dto, String username)
+            throws ValidationException, UsernameNotFoundException {
         LOGGER.debug("Creating new post for user: {}", username);
 
         postValidator.validateForCreate(dto);
 
         ApplicationUser author = userRepository.findByUsernameIgnoreCase(username)
-            .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
+                .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
 
         Post post = postMapper.postCreateDtoToEntity(dto);
         post.setAuthor(author);
@@ -135,13 +137,37 @@ public class PostServiceImpl implements PostService {
         taskRepository.save(task);
 
         return new PostSummaryDto(
-            savedPost.getId(),
-            savedPost.getContent(),
-            savedPost.getCreatedAt(),
-            savedPost.getImage().getMediumUrl(),
-            startingTags,
-            imageMetadata.getLatitude(),
-            imageMetadata.getLongitude()
-        );
+                savedPost.getId(),
+                savedPost.getContent(),
+                savedPost.getCreatedAt(),
+                savedPost.getImage().getMediumUrl(),
+                startingTags,
+                imageMetadata.getLatitude(),
+                imageMetadata.getLongitude());
+    }
+
+    @Override
+    @Transactional
+    public PostDetailedDto getPost(Long id) throws NotFoundException {
+        LOGGER.debug("getPost({})", id);
+
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException(
+                        "Post was not found."));
+
+        return new PostDetailedDto(
+                post.getId(),
+                post.getContent(),
+                post.getCreatedAt(),
+                post.getImage().getLongitude(),
+                post.getImage().getLatitude(),
+                post.getImage().getIso(),
+                post.getImage().getShutterSpeed(),
+                post.getImage().getAperture(),
+                post.getImage().getFocalLength(),
+                post.getImage().getCamera(),
+                post.getImage().getLocationAccuracy(),
+                post.getImage().getCreatedAt(),
+                post.getImage().getImageUrl());
     }
 }
