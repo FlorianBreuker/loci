@@ -1,8 +1,8 @@
 <div [tuiCell]="size" class="p-0">
     <div tuiAvatar>
         <picture>
-        <source [srcset]="avatarUrl"/>
-        <img alt="Avatar" [src]="avatarUrl"/>
+            <source [srcset]="avatarUrl"/>
+            <img alt="Avatar" [src]="avatarUrl"/>
         </picture>
     </div>
     <div tuiTitle>
@@ -10,7 +10,6 @@
         <div tuiSubtitle>
             <a
                 tuiLink
-                [routerLink]="['/', { outlets: { primary: ['@' + username], dialog: null } }]"
                 [style.text-decoration]="'none'"
             >
                 @{{ username }}

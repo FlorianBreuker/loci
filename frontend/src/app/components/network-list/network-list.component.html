@@ -1,0 +1,36 @@
+<div class="network-list">
+  <div class="network-list__header">
+    <button
+      tuiButton
+      type="button"
+      appearance="ghost"
+      size="s"
+      (click)="navigateBack()">
+      ← {{ username }}
+    </button>
+    <h2 class="network-list__title">{{ title }}</h2>
+  </div>
+
+  @if (loading$ | async) {
+    <div class="network-list__state">Loading…</div>
+  } @else if ((users$ | async)?.length === 0) {
+    <div class="network-list__state network-list__state--empty">
+      No {{ title | lowercase }} yet.
+    </div>
+  } @else {
+    <ul class="network-list__items">
+      @for (user of users$ | async; track user.username) {
+        <li class="network-list__item">
+          <a [routerLink]="['/profile', user.username]" class="network-list__link">
+            <app-user-overview
+              [username]="user.username"
+              [displayName]="user.displayName"
+              [avatarUrl]="user.avatarUrl"
+              size="l">
+            </app-user-overview>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</div>

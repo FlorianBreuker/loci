@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NetworkUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
@@ -66,7 +67,10 @@ public class UserEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PatchMapping("/password")
-    public void changePassword(@AuthenticationPrincipal String username, @Valid @RequestBody UserPasswordChangeDto userPasswordChangeDto) throws ValidationException, ConflictException {
+    public void changePassword(
+        @AuthenticationPrincipal String username,
+        @Valid @RequestBody UserPasswordChangeDto userPasswordChangeDto)
+        throws ValidationException, ConflictException {
         LOGGER.info("PATCH /api/v1/users/password");
         userService.changePassword(username, userPasswordChangeDto);
     }
@@ -74,18 +78,22 @@ public class UserEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     @PatchMapping("/profile")
-    public UserProfileDto updateProfile(@AuthenticationPrincipal String username, @Valid @ModelAttribute UserProfileUpdateDto userProfileUpdateDto) {
+    public UserProfileDto updateProfile(
+        @AuthenticationPrincipal String username,
+        @Valid @ModelAttribute UserProfileUpdateDto userProfileUpdateDto) {
         LOGGER.info("PATCH /api/v1/users/profile");
         return userService.updateProfile(username, userProfileUpdateDto);
     }
 
     /**
-     * US4 & US37 — Get the public profile of a user by username.
+     * US4 and US37 — Get the public profile of a user by username.
      */
     @Secured("ROLE_USER")
     @GetMapping("/{username}")
     @Operation(summary = "Get public profile of a user by username", security = @SecurityRequirement(name = "apiKey"))
-    public UserProfileDetailDto getByUsername(@AuthenticationPrincipal String currentUsername, @PathVariable("username") String targetUsername) throws NotFoundException {
+    public UserProfileDetailDto getByUsername(
+        @AuthenticationPrincipal String currentUsername,
+        @PathVariable("username") String targetUsername) throws NotFoundException {
         LOGGER.info("GET /api/v1/users/{} requested by {}", targetUsername, currentUsername);
         return userService.getUserProfile(currentUsername, targetUsername);
     }
@@ -105,7 +113,9 @@ public class UserEndpoint {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PostMapping("/{username}/follow")
     @Operation(summary = "Follow a user", security = @SecurityRequirement(name = "apiKey"))
-    public void followUser(@AuthenticationPrincipal String currentUsername, @PathVariable("username") String targetUsername) throws ConflictException, NotFoundException {
+    public void followUser(
+        @AuthenticationPrincipal String currentUsername,
+        @PathVariable("username") String targetUsername) throws ConflictException, NotFoundException {
         LOGGER.info("POST /api/v1/users/{}/follow requested by {}", targetUsername, currentUsername);
         userService.followUser(currentUsername, targetUsername);
     }
@@ -117,14 +127,42 @@ public class UserEndpoint {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/{username}/follow")
     @Operation(summary = "Unfollow a user", security = @SecurityRequirement(name = "apiKey"))
-    public void unfollowUser(@AuthenticationPrincipal String currentUsername, @PathVariable("username") String targetUsername) throws ConflictException, NotFoundException {
+    public void unfollowUser(
+        @AuthenticationPrincipal String currentUsername,
+        @PathVariable("username") String targetUsername) throws ConflictException, NotFoundException {
         LOGGER.info("DELETE /api/v1/users/{}/follow requested by {}", targetUsername, currentUsername);
         userService.unfollowUser(currentUsername, targetUsername);
     }
 
+    /**
+     * US38 — Get the follower list of a user.
+     */
+    @Secured("ROLE_USER")
+    @GetMapping("/{username}/followers")
+    @Operation(summary = "Get the follower list of a user", security = @SecurityRequirement(name = "apiKey"))
+    public List<NetworkUserDto> getFollowers(@PathVariable("username") String username) throws NotFoundException {
+        LOGGER.info("GET /api/v1/users/{}/followers", username);
+        return userService.getFollowers(username);
+    }
+
+    /**
+     * US38 — Get the following list of a user.
+     */
+    @Secured("ROLE_USER")
+    @GetMapping("/{username}/following")
+    @Operation(summary = "Get the following list of a user", security = @SecurityRequirement(name = "apiKey"))
+    public List<NetworkUserDto> getFollowing(@PathVariable("username") String username) throws NotFoundException {
+        LOGGER.info("GET /api/v1/users/{}/following", username);
+        return userService.getFollowing(username);
+    }
+
+    /**
+     * US40 — Get all geotagged post pins for a user's profile map.
+     */
     @Secured("ROLE_USER")
     @GetMapping("/{username}/map-pins")
-    @Operation(summary = "Get all geotagged post pins for a user's profile map", security = @SecurityRequirement(name = "apiKey"))
+    @Operation(summary = "Get all geotagged post pins for a user's profile map",
+        security = @SecurityRequirement(name = "apiKey"))
     public List<MapPostPinDto> getProfileMapPins(@PathVariable("username") String username) {
         LOGGER.info("GET /api/v1/users/{}/map-pins", username);
         return userService.getProfileMapPins(username);

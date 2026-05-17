@@ -15,8 +15,16 @@
           <div class="bio">{{ profile.biography }}</div>
           <div class="stats">
             <span><b>{{ profile.postCount }}</b> Posts</span>
-            <span><b>{{ profile.followerCount }}</b> Followers</span>
-            <span><b>{{ profile.followingCount }}</b> Following</span>
+            <span
+              style="cursor: pointer;"
+              [routerLink]="['/profile', profile.username, 'followers']">
+              <b>{{ profile.followerCount }}</b> Followers
+            </span>
+            <span
+              style="cursor: pointer;"
+              [routerLink]="['/profile', profile.username, 'following']">
+              <b>{{ profile.followingCount }}</b> Following
+            </span>
           </div>
         </div>
 
