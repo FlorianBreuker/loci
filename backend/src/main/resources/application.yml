@@ -7,8 +7,6 @@ logging:
     level: r=%X{r} ip=%X{ip} u=%X{u} %5p
 
 spring:
-  config:
-    import: optional:file:stack.properties
   datasource:
     url: jdbc:h2:file:./database/db;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
@@ -23,15 +21,6 @@ spring:
     # is disabled since it breaks the principle of least astonishment and leads to bad performance. To learn more,
     # follow this link: https://bit.ly/2LaX9ku
     open-in-view: false
-  servlet:
-    multipart:
-      max-file-size: 32MB
-      max-request-size: 32MB
-  task:
-    scheduling:
-      shutdown:
-        await-termination: true
-        await-termination-period: 10s
 
 security:
   auth:
@@ -73,16 +62,6 @@ management:
       export:
         enabled: true
 
-imgbb:
-  api:
-    url: https://api.imgbb.com/1/upload
-    key: ${IMGBB_API_KEY}
-
-gemini:
-  api:
-    url: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
-    key: ${GEMINI_API_KEY}
-
 ---
 spring:
   config:
@@ -90,6 +69,5 @@ spring:
       on-cloud-platform: kubernetes
   lifecycle:
     timeout-per-shutdown-phase: 30s
-
 server:
   shutdown: graceful

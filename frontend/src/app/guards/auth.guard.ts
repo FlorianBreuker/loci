@@ -14,7 +14,7 @@ export class AuthGuard  {
     if (this.authService.isLoggedIn()) {
       return true;
     } else {
-      this.router.navigate(['/signin']);
+      this.router.navigate(['/login']);
       return false;
     }
   }
