@@ -2,8 +2,3 @@
 body {
   background-color: whitesmoke;
 }
-
-tui-dialog:has(.settings-wrapper) {
-  inline-size: min(92vw, 1200px) !important;
-  max-inline-size: min(92vw, 1200px) !important;
-}

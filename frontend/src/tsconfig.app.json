@@ -2,16 +2,13 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "outDir": "../out-tsc/app",
-    "types": ["leaflet"],
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true
+    "types": []
   },
   "files": [
     "main.ts",
     "polyfills.ts"
   ],
   "include": [
-    "src/**/*.ts",
     "src/**/*.d.ts"
   ]
 }
