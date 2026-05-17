@@ -24,6 +24,7 @@ import org.springframework.stereotype.Component;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -200,7 +201,7 @@ public class DataGenerator {
             Post post = new Post();
 
             post.setContent(contents[random.nextInt(contents.length)]);
-            post.setCreatedAt(LocalDateTime.now().minusDays(random.nextInt(14)));
+            post.setCreatedAt(OffsetDateTime.now().now().minusDays(random.nextInt(14)));
 
             ApplicationUser author = existingUsers.get(random.nextInt(existingUsers.size()));
             post.setAuthor(author);
