@@ -13,6 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.TagGenerationTask;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
@@ -68,13 +69,13 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional
     public PostSummaryDto createPost(PostCreateDto dto, String username)
-            throws ValidationException, UsernameNotFoundException {
+        throws ValidationException, UsernameNotFoundException {
         LOGGER.debug("Creating new post for user: {}", username);
 
         postValidator.validateForCreate(dto);
 
         ApplicationUser author = userRepository.findByUsernameIgnoreCase(username)
-                .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
+            .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
 
         Post post = postMapper.postCreateDtoToEntity(dto);
         post.setAuthor(author);
@@ -137,13 +138,13 @@ public class PostServiceImpl implements PostService {
         taskRepository.save(task);
 
         return new PostSummaryDto(
-                savedPost.getId(),
-                savedPost.getContent(),
-                savedPost.getCreatedAt(),
-                savedPost.getImage().getMediumUrl(),
-                startingTags,
-                imageMetadata.getLatitude(),
-                imageMetadata.getLongitude());
+            savedPost.getId(),
+            savedPost.getContent(),
+            savedPost.getCreatedAt(),
+            savedPost.getImage().getMediumUrl(),
+            startingTags,
+            imageMetadata.getLatitude(),
+            imageMetadata.getLongitude());
     }
 
     @Override
@@ -152,22 +153,22 @@ public class PostServiceImpl implements PostService {
         LOGGER.debug("getPost({})", id);
 
         Post post = postRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException(
-                        "Post was not found."));
+            .orElseThrow(() -> new NotFoundException(
+                "Post was not found."));
 
         return new PostDetailedDto(
-                post.getId(),
-                post.getContent(),
-                post.getCreatedAt(),
-                post.getImage().getLongitude(),
-                post.getImage().getLatitude(),
-                post.getImage().getIso(),
-                post.getImage().getShutterSpeed(),
-                post.getImage().getAperture(),
-                post.getImage().getFocalLength(),
-                post.getImage().getCamera(),
-                post.getImage().getLocationAccuracy(),
-                post.getImage().getCreatedAt(),
-                post.getImage().getImageUrl());
+            post.getId(),
+            post.getContent(),
+            post.getCreatedAt(),
+            post.getImage().getLongitude(),
+            post.getImage().getLatitude(),
+            post.getImage().getIso(),
+            post.getImage().getShutterSpeed(),
+            post.getImage().getAperture(),
+            post.getImage().getFocalLength(),
+            post.getImage().getCamera(),
+            post.getImage().getLocationAccuracy(),
+            post.getImage().getCreatedAt(),
+            post.getImage().getImageUrl());
     }
 }

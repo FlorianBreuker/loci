@@ -5,7 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Component
 public class PostMapper {
@@ -14,7 +14,7 @@ public class PostMapper {
         Post post = new Post();
         post.setContent(dto.content());
         post.setAdvertiser(dto.advertiser());
-        post.setCreatedAt(LocalDateTime.now());
+        post.setCreatedAt(OffsetDateTime.now());
         return post;
     }
 
@@ -28,7 +28,7 @@ public class PostMapper {
         image.setFocalLength(dto.focalLength());
         image.setCamera(dto.camera());
         image.setLocationAccuracy(dto.locationAccuracy());
-        image.setCreatedAt(dto.imageCreatedAt());
+        image.setCreatedAt(OffsetDateTime.now());
         return image;
     }
 }

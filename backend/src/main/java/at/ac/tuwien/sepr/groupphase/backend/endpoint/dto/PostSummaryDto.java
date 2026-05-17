@@ -1,14 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 public record PostSummaryDto(
     Long id,
     String content,
-    LocalDateTime createdAt,
+    OffsetDateTime createdAt,
     String imageUrl,
     List<String> tags,
     Double latitude,
     Double longitude
-) {}
+) {
+}
