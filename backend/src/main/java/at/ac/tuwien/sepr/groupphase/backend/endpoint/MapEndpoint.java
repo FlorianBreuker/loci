@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostMapPinDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapQueryDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.MapService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,8 +31,24 @@ public class MapEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/friends")
-    public List<PostMapPinDto> getFriendsPosts(@AuthenticationPrincipal String username) {
-        LOGGER.info("POST /api/v1/maps/friends for user: {}", username);
-        return mapService.getFriendsPosts(username);
+    public List<MapPostPinDto> getFriendsPosts(@AuthenticationPrincipal String username, MapQueryDto requestDto) throws ValidationException {
+        LOGGER.info("GET /api/v1/maps/friends for user: {} with query: {}", username, requestDto.query());
+        return mapService.getFriendsPosts(username, requestDto);
+    }
+
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/foryou")
+    public List<MapPostPinDto> getForYouPosts(@AuthenticationPrincipal String username, MapQueryDto requestDto) throws ValidationException {
+        LOGGER.info("GET /api/v1/maps/foryou for user: {} with query: {}", username, requestDto.query());
+        return mapService.getForYouPosts(username, requestDto);
+    }
+
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/discover")
+    public List<MapPostPinDto> getDiscoverPosts(@AuthenticationPrincipal String username, MapQueryDto requestDto) throws ValidationException {
+        LOGGER.info("GET /api/v1/maps/discover for user: {} with query: {}", username, requestDto.query());
+        return mapService.getDiscoverPosts(username, requestDto);
     }
 }

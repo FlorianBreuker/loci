@@ -19,11 +19,24 @@
             <span><b>{{ profile.followingCount }}</b> Following</span>
           </div>
         </div>
-        @if (isOwnProfile(profile)) {
-          <button class="settings-gear" type="button" (click)="openSettings()" aria-label="Open settings">
-            ⚙
-          </button>
-        }
+
+        <div class="actions">
+          @if (isOwnProfile(profile)) {
+            <button class="settings-gear" type="button" (click)="openSettings()" aria-label="Open settings">
+              ⚙
+            </button>
+          } @else {
+            <button
+              tuiButton
+              type="button"
+              size="m"
+              [appearance]="profile.isFollowing ? 'secondary' : 'primary'"
+              [loading]="(isFollowingLoading$ | async) || false"
+              (click)="toggleFollow()">
+              {{ profile.isFollowing ? 'Unfollow' : 'Follow' }}
+            </button>
+          }
+        </div>
       </div>
 
       <tui-tabs [(activeItemIndex)]="activeTab">
@@ -44,7 +57,7 @@
             </div>
           }
           @case (1) {
-            <div class="placeholder">Map content coming soon.</div>
+            <app-profile-map [username]="profile.username"/>
           }
           @case (2) {
             <div class="placeholder">Collections content coming soon.</div>

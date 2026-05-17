@@ -1,10 +1,11 @@
-import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { Globals } from '../global/globals';
-import { UserProfileDto } from '../dtos/user-profile';
-import {Password} from "../dtos/user";
+import {inject, Injectable} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {Observable, of} from 'rxjs';
+import {catchError} from 'rxjs/operators';
+import {Globals} from '../global/globals';
+import {UserProfileDto} from '../dtos/user-profile';
+import {Password} from '../dtos/user';
+import {PostMapPinDto} from '../dtos/post-map-pin';
 
 @Injectable({
   providedIn: 'root',
@@ -53,5 +54,32 @@ export class UserService {
    */
   deleteUser(): Observable<any> {
     return this.http.delete(`${this.userBaseUri}/profile`);
+  }
+
+  /**
+   * Follow a user (US37)
+   */
+  followUser(username: string): Observable<any> {
+    // We pass an empty object {} because POST requests typically expect a body,
+    // even if our backend doesn't require one for this specific endpoint.
+    return this.http.post(`${this.userBaseUri}/${encodeURIComponent(username)}/follow`,{});
+  }
+
+  /**
+   * Unfollow a user (US37)
+   */
+  unfollowUser(username: string): Observable<any> {
+    return this.http.delete(`${this.userBaseUri}/${encodeURIComponent(username)}/follow`);
+  }
+
+  /**
+   * Fetch map pins for a user's profile.
+   */
+  getProfileMapPins(username: string): Observable<PostMapPinDto[]> {
+    return this.http.get<PostMapPinDto[]>(
+      `${this.userBaseUri}/${encodeURIComponent(username)}/map-pins`
+    ).pipe(
+      catchError(() => of([]))
+    );
   }
 }

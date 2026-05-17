@@ -2,38 +2,32 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 public record PostDetailedDto(
-                Long id,
+    Long id,
 
-                String content,
+    String content,
 
-                LocalDateTime createdAt,
+    OffsetDateTime createdAt,
 
-                Double longitude,
+    Double longitude,
 
-                Double latitude,
+    Double latitude,
 
-                Integer iso,
+    Integer iso,
 
-                Double shutterSpeed,
+    Double shutterSpeed,
 
-                Double aperture,
+    Double aperture,
 
-                Double focalLength,
+    Double focalLength,
 
-                String camera,
+    String camera,
 
-                LocationAccuracy locationAccuracy,
+    LocationAccuracy locationAccuracy,
 
-                LocalDateTime imageCreatedAt,
+    OffsetDateTime imageCreatedAt,
 
-                String imageUrl,
-            
-                String username, 
-                
-                String displayName, 
-                
-                String avatarUrl) {
+    String imageUrl) {
 }

@@ -24,6 +24,7 @@ import org.springframework.stereotype.Component;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -59,15 +60,15 @@ public class DataGenerator {
     private final PasswordEncoder passwordEncoder;
 
     public DataGenerator(
-            ApplicationUserRepository userRepository,
-            CollectionRepository collectionRepository,
-            CommentRepository commentRepository,
-            ImageRepository imageRepository,
-            NotificationRepository notificationRepository,
-            PostRepository postRepository,
-            PostTagRepository postTagRepository,
-            TagRepository tagRepository,
-            PasswordEncoder passwordEncoder) {
+        ApplicationUserRepository userRepository,
+        CollectionRepository collectionRepository,
+        CommentRepository commentRepository,
+        ImageRepository imageRepository,
+        NotificationRepository notificationRepository,
+        PostRepository postRepository,
+        PostTagRepository postTagRepository,
+        TagRepository tagRepository,
+        PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.collectionRepository = collectionRepository;
         this.commentRepository = commentRepository;
@@ -108,21 +109,21 @@ public class DataGenerator {
         LOGGER.debug("Generating tag entries...");
 
         List<String> genres = List.of(
-                "Landscape", "Portrait", "StreetPhotography", "Wildlife",
-                "Macro", "Astro", "Architecture", "Fashion", "Sports", "Documentary",
-                "StillLife", "Wedding", "Event", "Food", "Underwater", "FineArt",
-                "Minimalist", "Surrealism", "Abstract", "LongExposure");
+            "Landscape", "Portrait", "StreetPhotography", "Wildlife",
+            "Macro", "Astro", "Architecture", "Fashion", "Sports", "Documentary",
+            "StillLife", "Wedding", "Event", "Food", "Underwater", "FineArt",
+            "Minimalist", "Surrealism", "Abstract", "LongExposure");
         List<String> light = List.of(
-                "GoldenHour", "BlueHour", "Sunset", "Sunrise", "Night", "HighKey",
-                "LowKey", "Silhouette", "Backlit", "NaturalLight", "StudioLight", "Flash",
-                "Neon", "Overcast", "Moody");
+            "GoldenHour", "BlueHour", "Sunset", "Sunrise", "Night", "HighKey",
+            "LowKey", "Silhouette", "Backlit", "NaturalLight", "StudioLight", "Flash",
+            "Neon", "Overcast", "Moody");
         List<String> subject = List.of(
-                "Animals", "Birds", "Insects", "Flowers", "Trees", "People",
-                "Children", "Travel", "Transport", "Cars", "Aviation", "Trains", "Music",
-                "Concert", "Festival", "Texture", "Patterns", "Geometry", "Symmetry", "Reflection");
+            "Animals", "Birds", "Insects", "Flowers", "Trees", "People",
+            "Children", "Travel", "Transport", "Cars", "Aviation", "Trains", "Music",
+            "Concert", "Festival", "Texture", "Patterns", "Geometry", "Symmetry", "Reflection");
         List<String> format = List.of(
-                "BlackAndWhite", "Sepia", "Analog", "Film", "Digital", "Drone",
-                "GoPro", "35mm", "MediumFormat", "Vintage", "Cinematic", "Panoramic", "Bokeh", "Candid", "Action");
+            "BlackAndWhite", "Sepia", "Analog", "Film", "Digital", "Drone",
+            "GoPro", "35mm", "MediumFormat", "Vintage", "Cinematic", "Panoramic", "Bokeh", "Candid", "Action");
 
         persistedTags.addAll(persistListOfTags(genres));
         persistedTags.addAll(persistListOfTags(light));
@@ -176,8 +177,8 @@ public class DataGenerator {
 
             Collections.shuffle(existingTags, random);
             List<Tag> randomTags = existingTags.stream()
-                    .limit(10)
-                    .toList();
+                .limit(10)
+                .toList();
             user.setPreferences(randomTags);
 
             LOGGER.debug("Saving non-admin user: {}", user.getUsername());
@@ -200,7 +201,7 @@ public class DataGenerator {
             Post post = new Post();
 
             post.setContent(contents[random.nextInt(contents.length)]);
-            post.setCreatedAt(LocalDateTime.now().minusDays(random.nextInt(14)));
+            post.setCreatedAt(OffsetDateTime.now().now().minusDays(random.nextInt(14)));
 
             ApplicationUser author = existingUsers.get(random.nextInt(existingUsers.size()));
             post.setAuthor(author);
@@ -236,18 +237,20 @@ public class DataGenerator {
         img.setThumbUrl("https://picsum.photos/id/" + (10 + index) + "/1200/800");
 
         img.setCamera(cameras[random.nextInt(cameras.length)]);
-        img.setIso(new int[] { 100, 200, 400, 800, 1600, 3200 }[random.nextInt(6)]);
+        img.setIso(new int[]{100, 200, 400, 800, 1600, 3200}[random.nextInt(6)]);
 
         double rawAperture = 1.8 + (random.nextDouble() * 9.2);
         img.setAperture(Math.round(rawAperture * 10.0) / 10.0);
 
-        img.setFocalLength(new double[] { 24.0, 35.0, 50.0, 85.0, 200.0 }[random.nextInt(5)]);
-        img.setShutterSpeed(new double[] { 1 / 60.0, 1 / 125.0, 1 / 250.0, 1 / 500.0, 1 / 1000.0 }[random.nextInt(5)]);
-
-        img.setLatitude(46.37 + (random.nextDouble() * 2.65));
-        img.setLongitude(9.53 + (random.nextDouble() * 7.63));
+        img.setFocalLength(new double[]{24.0, 35.0, 50.0, 85.0, 200.0}[random.nextInt(5)]);
+        img.setShutterSpeed(new double[]{1 / 60.0, 1 / 125.0, 1 / 250.0, 1 / 500.0, 1 / 1000.0}[random.nextInt(5)]);
 
         img.setLocationAccuracy(LocationAccuracy.values()[random.nextInt(LocationAccuracy.values().length)]);
+
+        if (!img.getLocationAccuracy().equals(LocationAccuracy.HIDDEN)) {
+            img.setLatitude(46.37 + (random.nextDouble() * 2.65));
+            img.setLongitude(9.53 + (random.nextDouble() * 7.63));
+        }
 
         img.setCreatedAt(post.getCreatedAt());
 

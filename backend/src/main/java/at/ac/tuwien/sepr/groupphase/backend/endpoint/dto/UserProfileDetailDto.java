@@ -14,6 +14,7 @@ import java.util.List;
  * @param postCount      total number of posts by this user
  * @param followerCount  number of users following this user
  * @param followingCount number of users this user follows
+ * @param isFollowing    true if the requesting user is following this profile
  * @param recentPosts    up to 9 most recent posts for the profile grid
  */
 public record UserProfileDetailDto(
@@ -24,6 +25,7 @@ public record UserProfileDetailDto(
     int postCount,
     int followerCount,
     int followingCount,
+    Boolean isFollowing,
     List<PostSummaryDto> recentPosts
 ) {
 }
