@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
@@ -46,6 +47,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 // Created with AI-support
 @ExtendWith(SpringExtension.class)
@@ -669,5 +671,54 @@ public class UserEndpointTest implements TestData {
 
         assertEquals(HttpStatus.FORBIDDEN.value(), response.getStatus());
         assertTrue(applicationUserRepository.findByUsernameIgnoreCase(USERNAME).isPresent());
+    }
+
+    @Test
+    public void givenAuthenticatedUser_whenUpdatePreferencesAndLocations_then200AndTagsUpdated() throws Exception {
+        MvcResult updateResult = this.mockMvc.perform(multipart(PROFILE_BASE_URI)
+                .param("preferences", TEST_PREFERENCES)
+                .param("locations", TEST_LOCATIONS)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER")))
+                .with(request -> {
+                    request.setMethod("PATCH");
+                    return request;
+                }))
+            .andDo(print())
+            .andReturn();
+
+        assertEquals(HttpStatus.OK.value(), updateResult.getResponse().getStatus());
+
+        MvcResult getResult = this.mockMvc.perform(get(PROFILE_BASE_URI + "/preferences")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = getResult.getResponse();
+        PreferencesLocationDto preferencesLocationDto =
+            jsonMapper.readValue(response.getContentAsString(), PreferencesLocationDto.class);
+
+        assertEquals(HttpStatus.OK.value(), response.getStatus());
+        assertEquals(List.of(TEST_PREFERENCES), List.of(preferencesLocationDto.preferences()));
+        assertEquals(List.of(TEST_LOCATIONS), List.of(preferencesLocationDto.locations()));
+    }
+
+    @Test
+    public void givenUnknownPreference_whenUpdatePreferencesAndLocations_then400AndTagsUnchanged() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(PROFILE_BASE_URI)
+                .param("preferences", "unknown-test-preference")
+                .param("locations", TEST_LOCATIONS)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER")))
+                .with(request -> {
+                    request.setMethod("PATCH");
+                    return request;
+                }))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
+        assertTrue(response.getContentAsString().contains("Preferences contains unknown tag"));
+        assertTrue(response.getContentAsString().contains("unknown-test-preference"));
     }
 }
