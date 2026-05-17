@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -47,4 +48,11 @@ public interface ApplicationUserRepository extends JpaRepository<ApplicationUser
      * @return ordered list of all user entries
      */
     List<ApplicationUser> findAllByOrderByIdDesc();
+
+    @Query("""
+            SELECT DISTINCT u
+            FROM ApplicationUser u
+            LEFT JOIN FETCH u.following
+            """)
+    List<ApplicationUser> findAllWithFollowing();
 }
