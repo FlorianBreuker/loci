@@ -1,6 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.exceptionhandler;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ValidationErrorDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -10,6 +13,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -28,6 +33,34 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
+    /**
+     * Handles {@link ValidationException} by returning a 400 Unprocessable Entity response.
+     *
+     * @param e the validation exception
+     * @return a {@link ValidationErrorDto} containing validation error details
+     */
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseBody
+    public ValidationErrorDto handleValidationException(ValidationException e) {
+        LOGGER.warn("Terminating request processing with status 400 due to {}: {}", e.getClass().getSimpleName(), e.getMessage());
+        return new ValidationErrorDto(e.summary(), e.errors());
+    }
+
+    /**
+     * Handles {@link ConflictException} by returning a 409 Unprocessable Entity response.
+     *
+     * @param e the conflict exception
+     * @return a {@link ConflictException} containing validation error details
+     */
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ResponseBody
+    public ValidationErrorDto handleConflictException(ConflictException e) {
+        LOGGER.warn("Terminating request processing with status 409 due to {}: {}", e.getClass().getSimpleName(), e.getMessage());
+        return new ValidationErrorDto(e.summary(), e.errors());
+    }
 
     /**
      * Use the @ExceptionHandler annotation to write handler for custom exceptions.

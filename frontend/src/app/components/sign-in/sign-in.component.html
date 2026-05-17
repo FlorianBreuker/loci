@@ -1,0 +1,59 @@
+<div class="content-container w-100 px-3" [style.max-width.rem]="32">
+
+  <div class="d-flex justify-content-center w-100">
+    <header tuiHeader="h1">
+      <hgroup tuiTitle>
+        <h1 class="text-center">Loci</h1>
+        <p class="text-center" tuiSubtitle>Explore the world!</p>
+      </hgroup>
+    </header>
+  </div>
+
+  <form
+    class="w-100 custom-dark-card"
+    appearance="floating"
+    tuiCardLarge
+    tuiForm="m"
+    [formGroup]="signInForm"
+    (ngSubmit)="signInUser()"
+  >
+    <header tuiHeader>
+      <h2 tuiTitle>
+        Login
+        <span tuiSubtitle>Please enter your credentials</span>
+      </h2>
+
+    </header>
+    <tui-textfield class="tui-space_bottom-4">
+      <label tuiLabel>E-Mail</label>
+      <input
+        formControlName="email"
+        tuiInput
+        type="email"
+      />
+    </tui-textfield>
+    <tui-error formControlName="email"></tui-error>
+
+    <tui-textfield class="tui-space_bottom-4">
+      <label tuiLabel>Password</label>
+      <input
+        formControlName="password"
+        tuiInput
+        type="password"
+      />
+      <tui-icon tuiPassword/>
+    </tui-textfield>
+    <tui-error formControlName="password"></tui-error>
+
+    <footer>
+      <button tuiButton
+              type="submit"
+              size="m"
+              [disabled]="signInForm.controls.email.invalid ||
+              signInForm.controls.password.invalid"
+      >
+        Sign In
+      </button>
+    </footer>
+  </form>
+</div>

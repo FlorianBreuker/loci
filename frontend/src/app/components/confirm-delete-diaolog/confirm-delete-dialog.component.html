@@ -1,0 +1,27 @@
+<div class="confirm-delete-dialog">
+  <p class="confirm-delete-dialog__text">
+    Are you sure you want to delete your profile?
+    This action cannot be undone.
+  </p>
+
+  <div class="confirm-delete-dialog__actions">
+    <button
+      tuiButton
+      type="button"
+      class="primary-action password-action"
+      (click)="cancel()"
+    >
+      Cancel
+    </button>
+
+    <button
+      tuiButton
+      type="button"
+      appearance="accent"
+      class="delete-button"
+      (click)="confirm()"
+    >
+      Delete
+    </button>
+  </div>
+</div>

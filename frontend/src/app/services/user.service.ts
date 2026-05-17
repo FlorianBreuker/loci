@@ -1,0 +1,57 @@
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { Globals } from '../global/globals';
+import { UserProfileDto } from '../dtos/user-profile';
+import {Password} from "../dtos/user";
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UserService {
+  private readonly http = inject(HttpClient);
+  private readonly globals = inject(Globals);
+
+  private readonly userBaseUri: string = this.globals.backendUri + '/users';
+
+  /**
+   * Sign up a new user.
+   */
+  signUp(formData: FormData): Observable<any> {
+    return this.http.post(`${this.userBaseUri}`, formData);
+  }
+
+  /**
+   * Fetch the public profile for a given username.
+   * Replaces the deleted UserApiService.getUserProfile().
+   */
+  getUserProfile(username: string): Observable<UserProfileDto | null> {
+    return this.http.get<UserProfileDto>(
+      `${this.userBaseUri}/${encodeURIComponent(username)}`
+    ).pipe(
+      catchError(() => of(null))
+    );
+  }
+
+  /**
+   * Updates user information
+   */
+  updateInfo(formData: FormData): Observable<any> {
+    return this.http.patch(`${this.userBaseUri}/profile`, formData);
+  }
+
+  /**
+   * Updates user password
+   */
+  changePassword(password: Password): Observable<any> {
+    return this.http.patch(`${this.userBaseUri}/password`, password);
+  }
+
+  /**
+   * Deletes the user
+   */
+  deleteUser(): Observable<any> {
+    return this.http.delete(`${this.userBaseUri}/profile`);
+  }
+}

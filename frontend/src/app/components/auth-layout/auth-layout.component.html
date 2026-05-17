@@ -1,0 +1,27 @@
+<div class="auth-wrapper min-vh-100 min-vw-100 position-relative d-flex flex-column justify-content-center align-items-center">
+
+  <div class="bg-layer"></div>
+  <div class="bg-layer"></div>
+  <div class="bg-layer"></div>
+  <div class="bg-layer"></div>
+  <div class="bg-layer"></div>
+  <div class="bg-layer"></div>
+  <div class="bg-layer"></div>
+  <div class="bg-layer"></div>
+  <div class="bg-layer"></div>
+  <div class="bg-layer"></div>
+
+  <nav class="position-absolute top-0 w-100 p-4 d-flex justify-content-end gap-3 nav-layer z-3">
+    <a tuiButton appearance="primary" size="m" routerLink="/signup">
+      Sign up
+    </a>
+    <a tuiButton appearance="secondary" size="m" routerLink="/signin">
+      Sign in
+    </a>
+  </nav>
+
+  <div class="z-2 w-100 d-flex justify-content-center align-items-center flex-grow-1">
+    <router-outlet></router-outlet>
+  </div>
+
+</div>

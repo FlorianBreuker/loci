@@ -1,0 +1,400 @@
+@if (isLoading()) {
+  <app-loading-full/>
+}
+
+<div class="container py-5 vstack gap-3">
+    <header tuiHeader="h1">
+        <hgroup tuiTitle>
+            <h2>Upload</h2>
+            <p tuiSubtitle>Upload your newest discoveries!</p>
+        </hgroup>
+    </header>
+
+    <tui-stepper [activeItemIndex]="index()">
+        <button tuiStep [disabled]="index() !== 0">Image</button>
+        <button tuiStep [disabled]="index() !== 1">Location</button>
+        <button tuiStep [disabled]="index() !== 2">Caption</button>
+    </tui-stepper>
+
+    <form [formGroup]="form" class="vstack gap-3">
+        @switch (index()) {
+            @case (0) {
+                <div
+                    appearance="floating"
+                    tuiCardLarge
+                    tuiForm="m"
+                >
+                    <header tuiHeader>
+                        <h2 tuiTitle>
+                            Image upload
+                            <span tuiSubtitle>Choose what you want to share!</span>
+                        </h2>
+                    </header>
+
+                    @if (!fileControl.value) {
+                        <div class="d-flex flex-column flex-grow-1">
+                            <label tuiInputFiles class="flex-grow-1">
+                                <input
+                                    tuiInputFiles
+                                    accept=".png,.jpg,.jpeg"
+                                    [formControl]="fileControl"
+                                    [maxFileSize]="32 * 1024 * 1024"
+                                />
+                                <ng-template>
+                                    <div
+                                        appearance="secondary"
+                                        size="l"
+                                        tuiAvatar="@tui.cloud-upload"
+                                    ></div>
+                                    <div>Drag and drop file here or click to upload</div>
+                                    <div class="types">PNG, JPG, JPEG</div>
+                                </ng-template>
+                            </label>
+                        </div>
+                    }
+
+                    @if (fileControl.value) {
+                        <div class="row mt-4">
+                            <div class="col-12 col-md-3 vstack gap-2 align-self-start">
+                                <label>Selected image</label>
+                                @if (fileControl.value | tuiFileRejected: {accept: '.png,.jpg,.jpeg', maxFileSize: 32 * 1024 * 1024} | async; as file) {
+                                    <tui-files>
+                                        <tui-file
+                                            state="error"
+                                            [file]="file"
+                                            (remove)="removeFile()"
+                                        ></tui-file>
+                                    </tui-files>
+                                } @else if (fileControl.value; as file) {
+                                    <tui-files>
+                                        <tui-file
+                                            [file]="file"
+                                            (remove)="removeFile()"
+                                        ></tui-file>
+                                    </tui-files>
+                                }
+
+                                <label>Image meta data</label>
+                                <div class="vstack gap-2">
+                                    <div class="vstack gap-3">
+                                        <tui-textfield iconStart="@tui.camera">
+                                            <label tuiLabel>Camera</label>
+                                            <input
+                                                tuiInput
+                                                formControlName="camera"
+                                            />
+                                            <tui-icon tuiTooltip="Camera model used" />
+                                            
+                                        </tui-textfield>
+                                        <tui-error 
+                                            formControlName="camera"
+                                        />
+                                    </div>
+
+                                    <tui-textfield iconStart="@tui.aperture">
+                                        <label tuiLabel>Aperture</label>
+                                        <input
+                                            tuiInputNumber
+                                            formControlName="aperture"
+                                            [tuiNumberFormat]="{precision: 1, decimalSeparator: '.'}"
+                                        />
+                                        <tui-icon tuiTooltip="e.g. f/1.8" />
+                                    </tui-textfield>
+
+                                    <tui-textfield iconStart="@tui.timer">
+                                        <label tuiLabel>Shutter speed</label>
+                                        <input
+                                            tuiInputNumber
+                                            formControlName="shutterSpeed"
+                                            [tuiNumberFormat]="{precision: 0}"
+                                        />
+                                        <tui-icon tuiTooltip="e.g. 1/200s" />
+                                    </tui-textfield>
+
+                                    <tui-textfield iconStart="@tui.blend">
+                                        <label tuiLabel>Focal length</label>
+                                        <input
+                                            tuiInputNumber
+                                            formControlName="focalLength"
+                                            [tuiNumberFormat]="{precision: 1, decimalSeparator: '.'}"
+                                        />
+                                        <tui-icon tuiTooltip="e.g. 50mm" />
+                                    </tui-textfield>
+
+                                    <tui-textfield iconStart="@tui.sun">
+                                        <label tuiLabel>ISO</label>
+                                        <input
+                                            tuiInputNumber
+                                            formControlName="iso"
+                                        />
+                                        <tui-icon tuiTooltip="e.g. 400" />
+                                    </tui-textfield>
+                                </div>
+
+                                <label>Picture taken at</label>
+                                <tui-textfield >
+                                    <input
+                                        placeholder="Choose a date"
+                                        tuiInputDateTime
+                                        formControlName="time"
+                                    />
+                                    <tui-calendar *tuiDropdown />
+                                </tui-textfield>
+                            </div>
+
+                            <div class="col-12 col-md-9">
+                                <div
+                                    class="bg-black rounded-4 overflow-hidden d-flex align-items-center justify-content-center"
+                                    style="height: 600px;"
+                                >
+                                    <img
+                                        [src]="previewUrl()"
+                                        class="mw-100 mh-100"
+                                        style="object-fit: contain;"
+                                        alt="Preview"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <footer>
+                    <div class="d-flex w-100">
+                        <button
+                            iconStart="@tui.x"
+                            class="me-auto"
+                            appearance="negative"
+                            size="m"
+                            tuiButton
+                            type="button"
+                            (click)="cancel()"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            iconEnd="@tui.arrow-big-right-dash"
+                            appearance="info"
+                            size="m"
+                            tuiButton
+                            type="button"
+                            (click)="next()"
+                        >
+                            Next
+                        </button>
+                    </div>
+                </footer>
+            }
+
+            @case (1) {
+                <div
+                    appearance="floating"
+                    tuiCardLarge
+                    tuiForm="m"
+                >
+                    <header tuiHeader>
+                        <h2 tuiTitle>
+                            Location
+                            <span tuiSubtitle>Where was your masterpiece taken?</span>
+                        </h2>
+                    </header>
+
+                    <div class="row mt-4">
+                        <div class="col-12 col-md-3 vstack gap-2 align-self-start">
+                            <label>Location data</label>
+                            <div class="vstack gap-2">
+                                <tui-textfield iconStart="@tui.move-horizontal">
+                                    <label tuiLabel>Latitude</label>
+                                    <input
+                                        tuiInputNumber
+                                        formControlName="latitude"
+                                        placeholder="e.g. 48.2093"
+                                        [tuiNumberFormat]="{precision: 8, decimalSeparator: '.'}"
+                                        [max]="90"
+                                        [min]="-90"
+                                    />
+                                </tui-textfield>
+
+                                <tui-textfield iconStart="@tui.move-vertical">
+                                    <label tuiLabel>Longitude</label>
+                                    <input
+                                        tuiInputNumber
+                                        formControlName="longitude"
+                                        placeholder="e.g. 16.3564"
+                                        [tuiNumberFormat]="{precision: 8, decimalSeparator: '.'}"
+                                        [max]="180"
+                                        [min]="-180"
+                                    />
+                                </tui-textfield>
+                            </div>
+
+                            <label>Location accuracy</label>
+                            <div tuiPlatform="ios" >
+                                <div
+                                    tuiItemGroup
+                                    [autoscroll]="true"
+                                    [horizontal]="true"
+                                    [style.pointer-events]="(form.controls.latitude.value !== null && form.controls.longitude.value !== null) ? 'auto' : 'none'"
+                                    [style.opacity]="(form.controls.latitude.value !== null && form.controls.longitude.value !== null) ? '1' : '0.5'"
+                                >
+                                    @for (option of accuracyOptions; track option) {
+                                        <label
+                                            tuiChip
+                                            [appearance]="option === form.controls.accuracy.value ? 'primary' : 'neutral'"
+                                        >
+                                            {{ option }}
+                                            <input
+                                                appearance=""
+                                                tuiChip
+                                                type="radio"
+                                                formControlName="accuracy"
+                                                [value]="option"
+                                            />
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+
+                            <div
+                                appearance="info"
+                                size="s"
+                                tuiNotification
+                            >
+                                <div
+                                    tuiTitle
+                                >
+                                    <div tuiSubtitle>{{ getAccuracyInfo() }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-9">
+                            <div
+                                class="bg-black rounded-4 overflow-hidden d-flex align-items-center justify-content-center"
+                            >
+                                <div 
+                                    #mapContainer 
+                                    style="height: 600px;" class="w-100">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer>
+                    <div class="d-flex w-100">
+                        <button
+                            iconStart="@tui.x"
+                            class="me-auto"
+                            appearance="negative"
+                            size="m"
+                            tuiButton
+                            type="button"
+                            (click)="cancel()"
+                        >
+                            Cancel
+                        </button>
+                        <div class="d-flex gap-2">
+                            <button
+                                iconStart="@tui.arrow-big-left-dash"
+                                appearance="neutral"
+                                size="m"
+                                tuiButton
+                                type="button"
+                                (click)="previous()"
+                            >
+                                Back
+                            </button>
+                            <button
+                                iconEnd="@tui.arrow-big-right-dash"
+                                appearance="info"
+                                size="m"
+                                tuiButton
+                                type="button"
+                                (click)="next()"
+                            >
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                </footer>
+            }
+
+            @case (2) {
+                <div
+                    appearance="floating"
+                    tuiCardLarge
+                    tuiForm="m"
+                >
+                    <header tuiHeader>
+                        <h2 tuiTitle>
+                            Caption
+                            <span tuiSubtitle>Describe your captured moment.</span>
+                        </h2>
+                    </header>
+
+                    <div
+                        appearance="info"
+                        size="s"
+                        tuiNotification
+                    >
+                        <div
+                            tuiTitle
+                        >
+                            <div tuiSubtitle>You can use #, @ and ~ to mark tags, people and locations respectivly.</div>
+                        </div>
+                    </div>
+
+                    <tui-textfield [style.margin-block-end.rem]="1" iconStart="@tui.captions" tuiTextfieldSize="l">
+                        <label tuiLabel>Caption</label>
+                        <textarea
+                            tuiTextarea
+                            formControlName="caption"
+                            [limit]="500"
+                            [max]="25"
+                            [min]="25"
+                        ></textarea>
+                    </tui-textfield>
+                </div>
+
+                <footer>
+                    <div class="d-flex w-100">
+                        <button
+                            iconStart="@tui.x"
+                            class="me-auto"
+                            appearance="negative"
+                            size="m"
+                            tuiButton
+                            type="button"
+                            (click)="cancel()"
+                        >
+                            Cancel
+                        </button>
+                        <div class="d-flex gap-2">
+                            <button
+                                iconStart="@tui.arrow-big-left-dash"
+                                appearance="neutral"
+                                size="m"
+                                tuiButton
+                                type="button"
+                                (click)="previous()"
+                            >
+                                Back
+                            </button>
+                            <button
+                                iconEnd="@tui.rocket"
+                                appearance="positive"
+                                size="m"
+                                tuiButton
+                                type="button"
+                                (click)="post()"
+                            >
+                                Post
+                            </button>
+                        </div>
+                    </div>
+                </footer>
+            }
+        }
+    </form>
+</div>
