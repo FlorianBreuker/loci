@@ -10,7 +10,10 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbImage;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TagRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -68,6 +71,9 @@ public class UserEndpointTest implements TestData {
     private ApplicationUserRepository applicationUserRepository;
 
     @Autowired
+    private TagRepository tagRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
@@ -82,9 +88,16 @@ public class UserEndpointTest implements TestData {
     @MockitoBean
     private ImgBbRepository imgBbRepository;
 
+
     @BeforeEach
     public void beforeEach() {
         applicationUserRepository.deleteAll();
+        tagRepository.deleteAll();
+
+        saveTag(TEST_PREFERENCES[0], TagType.CONTENT);
+        saveTag(TEST_PREFERENCES[1], TagType.CONTENT);
+        saveTag(TEST_LOCATIONS[0], TagType.LOCATION);
+        saveTag(TEST_LOCATIONS[1], TagType.LOCATION);
 
         ApplicationUser user = new ApplicationUser();
         user.setUsername(USERNAME);
@@ -107,15 +120,22 @@ public class UserEndpointTest implements TestData {
         applicationUserRepository.save(secondUser);
     }
 
+    private void saveTag(String name, TagType type) {
+        Tag tag = new Tag();
+        tag.setName(name);
+        tag.setType(type);
+        tagRepository.save(tag);
+    }
+
     @Test
     public void givenValidCurrentPassword_whenChangePassword_then204AndPasswordUpdated() throws Exception {
         UserPasswordChangeDto passwordChangeDto = new UserPasswordChangeDto(CURRENT_PASSWORD, NEW_PASSWORD);
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -133,9 +153,9 @@ public class UserEndpointTest implements TestData {
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -154,8 +174,8 @@ public class UserEndpointTest implements TestData {
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -270,9 +290,9 @@ public class UserEndpointTest implements TestData {
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), "Bearer invalid.jwt.token"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), "Bearer invalid.jwt.token"))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -286,9 +306,9 @@ public class UserEndpointTest implements TestData {
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -308,9 +328,9 @@ public class UserEndpointTest implements TestData {
             """;
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -328,9 +348,9 @@ public class UserEndpointTest implements TestData {
             """;
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -348,9 +368,9 @@ public class UserEndpointTest implements TestData {
             """;
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -368,9 +388,9 @@ public class UserEndpointTest implements TestData {
         String body = jsonMapper.writeValueAsString(passwordChangeDto);
 
         MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/password")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(body)
-            .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
             .andDo(print())
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -448,8 +468,8 @@ public class UserEndpointTest implements TestData {
                 .param("confirmPassword", "securePassword123")
                 .param("username", newUsername)
                 .param("biography", "Just a test user.")
-                .param("preferences", "Sports", "Music")
-                .param("locations", "Vienna", "Berlin"))
+                .param("preferences", TEST_PREFERENCES)
+                .param("locations", TEST_LOCATIONS))
             .andDo(print())
             .andReturn();
 
@@ -487,8 +507,8 @@ public class UserEndpointTest implements TestData {
                 .param("password", "securePassword123")
                 .param("confirmPassword", "securePassword123")
                 .param("username", newUsername)
-                .param("preferences", "Art")
-                .param("locations", "Paris"))
+                .param("preferences", TEST_PREFERENCES[1])
+                .param("locations", TEST_LOCATIONS[0]))
             .andDo(print())
             .andReturn();
 
