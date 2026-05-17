@@ -1,9 +1,9 @@
 import {Component, DestroyRef, OnInit, signal} from '@angular/core';
 import {
   TuiAvatar, TuiChevron, TuiDataListWrapperComponent,
-  TuiFilter, TuiInputChipComponent, TuiInputChipDirective,
+  TuiInputChipComponent, TuiInputChipDirective,
   TuiInputFiles,
-  TuiInputFilesDirective,
+  TuiInputFilesDirective, TuiMultiSelect,
   TuiPassword,
   TuiStep,
   TuiStepperComponent, TuiTextarea, TuiTextareaComponent, TuiTextareaDirective
@@ -14,7 +14,7 @@ import {
   TuiErrorComponent, TuiFilterByInputPipe,
   TuiIcon,
   TuiInputDirective,
-  TuiLabel, TuiLoader, TuiNotificationService,
+  TuiLabel, TuiNotificationService,
   TuiTextfieldComponent, TuiTextfieldMultiComponent,
   TuiTitle
 } from "@taiga-ui/core";
@@ -64,7 +64,8 @@ import { LoadingFullComponent } from '../loading-full/loading-full.component';
     TuiInputChipComponent,
     TuiInputChipDirective,
     TuiTextfieldMultiComponent,
-    TuiTextarea
+    TuiTextarea,
+    TuiMultiSelect
   ],
   templateUrl: './sign-up.component.html',
   styleUrl: './sign-up.component.scss',
