@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
@@ -28,7 +29,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class PostServiceImpl implements PostService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final double MODERATE_PRIVACY_OFFSET = 0.02; //+/- 1.1km
+    private static final double MODERATE_PRIVACY_OFFSET = 0.02; // +/- 1.1km
     private final PostRepository postRepository;
     private final ApplicationUserRepository userRepository;
     private final ImgBbRepository imgBbRepository;
@@ -36,10 +37,10 @@ public class PostServiceImpl implements PostService {
     private final PostValidator postValidator;
 
     public PostServiceImpl(PostRepository postRepository,
-                           ApplicationUserRepository userRepository,
-                           ImgBbRepository imgBbRepository,
-                           PostMapper postMapper,
-                           PostValidator postValidator) {
+            ApplicationUserRepository userRepository,
+            ImgBbRepository imgBbRepository,
+            PostMapper postMapper,
+            PostValidator postValidator) {
         this.postRepository = postRepository;
         this.userRepository = userRepository;
         this.imgBbRepository = imgBbRepository;
@@ -49,13 +50,14 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
-    public PostSummaryDto createPost(PostCreateDto dto, String username) throws ValidationException, UsernameNotFoundException {
+    public PostSummaryDto createPost(PostCreateDto dto, String username)
+            throws ValidationException, UsernameNotFoundException {
         LOGGER.debug("Creating new post for user: {}", username);
 
         postValidator.validateForCreate(dto);
 
         ApplicationUser author = userRepository.findByUsernameIgnoreCase(username)
-            .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
+                .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
 
         Post post = postMapper.postCreateDtoToEntity(dto);
         post.setAuthor(author);
@@ -79,7 +81,8 @@ public class PostServiceImpl implements PostService {
                     break;
                 case PRECISE:
                 default:
-                    LOGGER.trace("No coordinate modification needed for accuracy: {}", imageMetadata.getLocationAccuracy());
+                    LOGGER.trace("No coordinate modification needed for accuracy: {}",
+                            imageMetadata.getLocationAccuracy());
                     break;
             }
         }
@@ -95,13 +98,37 @@ public class PostServiceImpl implements PostService {
         Post savedPost = postRepository.save(post);
 
         return new PostSummaryDto(
-            savedPost.getId(),
-            savedPost.getContent(),
-            savedPost.getCreatedAt(),
-            savedPost.getImage().getMediumUrl(),
-            new ArrayList<>(), // TODO Empty tags for now, implement tag logic later
-            imageMetadata.getLatitude(),
-            imageMetadata.getLongitude()
-        );
+                savedPost.getId(),
+                savedPost.getContent(),
+                savedPost.getCreatedAt(),
+                savedPost.getImage().getMediumUrl(),
+                new ArrayList<>(), // TODO Empty tags for now, implement tag logic later
+                imageMetadata.getLatitude(),
+                imageMetadata.getLongitude());
+    }
+
+    @Override
+    @Transactional
+    public PostDetailedDto getPost(Long id) throws NotFoundException {
+        LOGGER.debug("getPost({})", id);
+
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException(
+                        "Post was not found."));
+
+        return new PostDetailedDto(
+                post.getId(),
+                post.getContent(),
+                post.getCreatedAt(),
+                post.getImage().getLongitude(),
+                post.getImage().getLatitude(),
+                post.getImage().getIso(),
+                post.getImage().getShutterSpeed(),
+                post.getImage().getAperture(),
+                post.getImage().getFocalLength(),
+                post.getImage().getCamera(),
+                post.getImage().getLocationAccuracy(),
+                post.getImage().getCreatedAt(),
+                post.getImage().getImageUrl());
     }
 }

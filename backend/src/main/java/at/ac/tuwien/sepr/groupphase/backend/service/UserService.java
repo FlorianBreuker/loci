@@ -3,13 +3,14 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -24,9 +25,8 @@ public interface UserService extends UserDetailsService {
      *
      * @param email the email address
      * @return a Spring Security user
-     * @throws UsernameNotFoundException is thrown if the specified user does not exists
+     * @throws UsernameNotFoundException is thrown if the specified user does not exist
      */
-    @Override
     UserDetails loadUserByUsername(String email) throws UsernameNotFoundException;
 
     /**
@@ -72,13 +72,14 @@ public interface UserService extends UserDetailsService {
     UserProfileDto create(UserCreateDto userCreateDto) throws ValidationException, ConflictException;
 
     /**
-     * Get the public profile of a user by their username (US4).
+     * Get the public profile of a user by their username (US4 & US37).
      *
-     * @param username the username to look up
-     * @return the public UserProfileDetailDto containing counts and recent posts
+     * @param currentUsername the username of the currently authenticated user
+     * @param targetUsername the username to look up
+     * @return the public UserProfileDetailDto containing counts, recent posts, and follow status
      * @throws NotFoundException if no user with that username exists
      */
-    UserProfileDetailDto getUserProfile(String username) throws NotFoundException;
+    UserProfileDetailDto getUserProfile(String currentUsername, String targetUsername) throws NotFoundException;
 
     /**
      * Get the public preferences and locations of an authenticated user.
@@ -114,4 +115,35 @@ public interface UserService extends UserDetailsService {
      * @param username the authenticated username
      */
     void deleteProfile(String username);
+
+    /**
+     * Follow another user (US37).
+     *
+     * @param currentUsername the authenticated user who is following
+     * @param targetUsername the user to be followed
+     * @throws NotFoundException if target user doesn't exist
+     * @throws ConflictException if already following or trying to follow oneself
+     */
+    void followUser(String currentUsername, String targetUsername) throws NotFoundException, ConflictException;
+
+    /**
+     * Unfollow another user (US37).
+     *
+     * @param currentUsername the authenticated user who is unfollowing
+     * @param targetUsername the user to be unfollowed
+     * @throws NotFoundException if target user doesn't exist
+     * @throws ConflictException if not following
+     */
+    void unfollowUser(String currentUsername, String targetUsername) throws NotFoundException, ConflictException;
+
+    /**
+     * Retrieves all geotagged posts for a user's profile map (US40).
+     * Posts with locationAccuracy NONE are excluded. MODERATE accuracy posts
+     * are included with coordinates already fuzzed at upload time.
+     *
+     * @param username the username of the profile being viewed (case-insensitive)
+     * @return list of map pin DTOs; empty list if the user has no qualifying posts
+     * @throws NotFoundException if no user with the given username exists
+     */
+    List<MapPostPinDto> getProfileMapPins(String username);
 }

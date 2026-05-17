@@ -12,13 +12,13 @@ export class AuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const authUri = this.globals.backendUri + '/authentication';
-
-    // Do not intercept authentication requests
+    const signUpUri = this.globals.backendUri + '/users';
+    
     if (req.url === authUri) {
       return next.handle(req);
     }
 
-    if (req.url.includes('/users') && req.method === 'POST') {
+    if (req.url === signUpUri && req.method === 'POST') {
       return next.handle(req);
     }
 

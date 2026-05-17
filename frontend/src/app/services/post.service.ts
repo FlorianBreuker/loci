@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {HttpClient} from '@angular/common/http';
 import {Globals} from '../global/globals';
-import { PostSummary } from '../dtos/post';
+import { PostDetailed, PostSummary } from '../dtos/post';
 
 @Injectable({
   providedIn: 'root'
@@ -11,8 +11,10 @@ export class PostService {
 
   private postBaseUri: string = this.globals.backendUri + '/posts';
 
-  constructor(private httpClient: HttpClient, private globals: Globals) {
-  }
+  constructor(
+    private httpClient: HttpClient, 
+    private globals: Globals
+  ) {}
 
   /**
    * Create a new post in the system.
@@ -24,4 +26,14 @@ export class PostService {
   ): Observable<PostSummary>{
     return this.httpClient.post<PostSummary>(`${this.postBaseUri}`, post);
   }
+
+    /**
+     * Loads specific post from the backend
+     *
+     * @param id of post to load
+     */
+    getById(id: number): Observable<PostDetailed> {
+      console.log('Load post details for ' + id);
+      return this.httpClient.get<PostDetailed>(this.postBaseUri + '/' + id);
+    }
 }

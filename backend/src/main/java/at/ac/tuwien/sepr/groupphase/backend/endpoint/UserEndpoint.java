@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -20,17 +21,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.DeleteMapping;
-
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -43,8 +43,8 @@ public class UserEndpoint {
     private final UserService userService;
 
     @Autowired
-    public UserEndpoint(UserService messageService) {
-        this.userService = messageService;
+    public UserEndpoint(UserService userService) {
+        this.userService = userService;
     }
 
     @Secured("ROLE_ADMIN")
@@ -81,15 +81,14 @@ public class UserEndpoint {
     }
 
     /**
-     * US4 — Get the public profile of a user by username.
+     * US4 & US37 — Get the public profile of a user by username.
      */
     @Secured("ROLE_USER")
-    @ResponseStatus(HttpStatus.OK)
     @GetMapping("/{username}")
     @Operation(summary = "Get public profile of a user by username", security = @SecurityRequirement(name = "apiKey"))
-    public UserProfileDetailDto getByUsername(@PathVariable("username") String username) throws NotFoundException {
-        LOGGER.info("GET /api/v1/users/{}", username);
-        return userService.getUserProfile(username);
+    public UserProfileDetailDto getByUsername(@AuthenticationPrincipal String currentUsername, @PathVariable("username") String targetUsername) throws NotFoundException {
+        LOGGER.info("GET /api/v1/users/{} requested by {}", targetUsername, currentUsername);
+        return userService.getUserProfile(currentUsername, targetUsername);
     }
 
     /**
@@ -117,5 +116,37 @@ public class UserEndpoint {
     public void deleteProfile(@AuthenticationPrincipal String username) {
         LOGGER.info("DELETE /api/v1/users/profile");
         userService.deleteProfile(username);
+    }
+
+    /**
+     * US37 — Follow a user.
+     */
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PostMapping("/{username}/follow")
+    @Operation(summary = "Follow a user", security = @SecurityRequirement(name = "apiKey"))
+    public void followUser(@AuthenticationPrincipal String currentUsername, @PathVariable("username") String targetUsername) throws ConflictException, NotFoundException {
+        LOGGER.info("POST /api/v1/users/{}/follow requested by {}", targetUsername, currentUsername);
+        userService.followUser(currentUsername, targetUsername);
+    }
+
+    /**
+     * US37 — Unfollow a user.
+     */
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/{username}/follow")
+    @Operation(summary = "Unfollow a user", security = @SecurityRequirement(name = "apiKey"))
+    public void unfollowUser(@AuthenticationPrincipal String currentUsername, @PathVariable("username") String targetUsername) throws ConflictException, NotFoundException {
+        LOGGER.info("DELETE /api/v1/users/{}/follow requested by {}", targetUsername, currentUsername);
+        userService.unfollowUser(currentUsername, targetUsername);
+    }
+
+    @Secured("ROLE_USER")
+    @GetMapping("/{username}/map-pins")
+    @Operation(summary = "Get all geotagged post pins for a user's profile map", security = @SecurityRequirement(name = "apiKey"))
+    public List<MapPostPinDto> getProfileMapPins(@PathVariable("username") String username) {
+        LOGGER.info("GET /api/v1/users/{}/map-pins", username);
+        return userService.getProfileMapPins(username);
     }
 }

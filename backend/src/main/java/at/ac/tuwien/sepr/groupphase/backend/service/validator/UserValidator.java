@@ -48,6 +48,10 @@ public class UserValidator {
             validationErrors.add("Email address is not valid");
         }
 
+        if (user.username().contains(" ")) {
+            validationErrors.add("Username must not contain any whitespace");
+        }
+
         if (applicationUserRepository.existsApplicationUsersByEmail(user.email())) {
             conflictErrors.add("Email is already taken");
         }
@@ -98,7 +102,7 @@ public class UserValidator {
      * @param currentPassword current password
      * @param newPassword     new password
      * @throws ValidationException if validation fails
-     * @throws ConflictException if update conflicts with current user state
+     * @throws ConflictException   if update conflicts with current user state
      */
 
     public void validateForPasswordChange(ApplicationUser user, String currentPassword, String newPassword) throws ValidationException, ConflictException {

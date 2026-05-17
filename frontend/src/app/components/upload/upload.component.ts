@@ -52,7 +52,7 @@ import { PostService } from '../../services/post.service';
 import { Router } from '@angular/router';
 import { PostSummary } from '../../dtos/post';
 import { AsyncPipe } from '@angular/common';
-import { LoadingFullComponent } from '../../loading-full/loading-full.component';
+import { LoadingFullComponent } from '../loading-full/loading-full.component';
 
 const iconDefault = L.icon({
   iconRetinaUrl: 'assets/marker-icon-2x.png',
@@ -277,7 +277,7 @@ export class UploadComponent implements OnDestroy {
       } else {
         this.marker?.remove();
         this.marker = undefined;
-        
+
         if (this.form.get('accuracy')?.value !== LocationAccuracy.HIDDEN) {
           this.form.get('accuracy')?.setValue(LocationAccuracy.HIDDEN, { emitEvent: false });
         }
@@ -292,10 +292,10 @@ export class UploadComponent implements OnDestroy {
 }
 
   private updateLocation(lat: number, lng: number): void {
-    this.form.patchValue({ 
-      latitude: lat, 
-      longitude: lng, 
-      accuracy: lat !== null && lng !== null ? this.form.value.accuracy : LocationAccuracy.HIDDEN 
+    this.form.patchValue({
+      latitude: lat,
+      longitude: lng,
+      accuracy: lat !== null && lng !== null ? this.form.value.accuracy : LocationAccuracy.HIDDEN
     },
     { emitEvent: false }
     );
@@ -304,7 +304,7 @@ export class UploadComponent implements OnDestroy {
 
   private createOrUpdateMarker(lat: number, lng: number): void {
     if (!this.map) return;
-    
+
     if (this.marker) {
       this.marker.setLatLng([lat, lng]);
     } else if (this.map) {

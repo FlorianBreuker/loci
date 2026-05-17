@@ -1,25 +1,32 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, UrlTree } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserService } from '../../services/user.service';
 import { UserProfileDto } from '../../dtos/user-profile';
-import { TuiAvatar, TuiTabs } from '@taiga-ui/kit';
+import { TuiAvatar, TuiTabs, TuiButtonLoading } from '@taiga-ui/kit';
 import { BehaviorSubject, EMPTY, switchMap, tap } from 'rxjs';
-import {TuiDialogService, TuiIcon} from '@taiga-ui/core';
+import { TuiButton, TuiDialogService, TuiIcon } from '@taiga-ui/core';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { SettingsComponent } from '../settings/settings.component';
 import { AuthService } from '../../services/auth.service';
+import { DialogUrlService } from '../../services/dialog-url.service';
+import { ProfileMapComponent } from "../profile-map/profile-map.component";
+
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [AsyncPipe, TuiAvatar, TuiTabs, TuiIcon],
+  imports: [AsyncPipe, TuiAvatar, TuiTabs,
+    TuiButton, TuiButtonLoading, RouterLink,
+    ProfileMapComponent, TuiIcon],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileComponent {
+  public readonly router = inject(Router);
+  public readonly dialogUrl = inject(DialogUrlService);
   private readonly route = inject(ActivatedRoute);
   private readonly userService = inject(UserService); // replaces UserApiService
   private readonly destroyRef = inject(DestroyRef);
@@ -27,6 +34,8 @@ export class ProfileComponent {
   private readonly authService = inject(AuthService);
 
   readonly profile$ = new BehaviorSubject<UserProfileDto | null>(null);
+  readonly isFollowingLoading$ = new BehaviorSubject<boolean>(false);
+
   activeTab = 0;
   currentUsername = this.authService.getUserName();
 
@@ -71,6 +80,32 @@ export class ProfileComponent {
           return;
         }
         this.userService.getUserProfile(username).subscribe((profile) => this.profile$.next(profile));
+      }
+    });
+  }
+
+  toggleFollow(): void {
+    const profile = this.profile$.value;
+    if (!profile || this.isFollowingLoading$.value) {
+      return;
+    }
+
+    this.isFollowingLoading$.next(true);
+
+    const action$ = profile.isFollowing
+      ? this.userService.unfollowUser(profile.username)
+      : this.userService.followUser(profile.username);
+
+    action$.subscribe({
+      next: () => {
+        // Re-fetch the profile to ensure counts and isFollowing state are perfectly synced with the backend
+        this.userService.getUserProfile(profile.username).subscribe((updatedProfile) => {
+          this.profile$.next(updatedProfile);
+          this.isFollowingLoading$.next(false);
+        });
+      },
+      error: () => {
+        this.isFollowingLoading$.next(false);
       }
     });
   }

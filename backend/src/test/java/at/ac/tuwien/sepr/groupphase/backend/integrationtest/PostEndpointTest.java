@@ -70,15 +70,17 @@ public class PostEndpointTest implements TestData {
         userRepository.flush();
 
         ApplicationUser testUser = new ApplicationUser();
-        testUser.setEmail(DEFAULT_USER);
-        testUser.setUsername("endpoint_user");
-        testUser.setDisplayName("Endpoint User");
+        testUser.setEmail(DEFAULT_USER_EMAIL);
+        testUser.setUsername(DEFAULT_USER_USERNAME);
+        testUser.setDisplayName(DEFAULT_USER_USERNAME);
         testUser.setPassword("password123");
         testUser.setMemberSince(LocalDateTime.now());
         userRepository.save(testUser);
 
         ImgBbImage mockThumb = new ImgBbImage("thumb.jpg", "thumb", "image/jpeg", "jpg", "http://imgbb.com/thumb.jpg");
-        ImgBbData mockData = new ImgBbData("id1", "title", "url", "http://imgbb.com/image.jpg", "display", "800", "600", "123", "0", "0", null, mockThumb, null, "delete_url");
+        ImgBbImage mockImage = new ImgBbImage("image.jpg", "image", "image/jpeg", "jpg", "http://imgbb.com/image.jpg");
+        ImgBbImage mockMedium = new ImgBbImage("medium.jpg", "medium", "image/jpeg", "jpg", "http://imgbb.com/medium.jpg");
+        ImgBbData mockData = new ImgBbData("id1", "title", "url", "http://imgbb.com/image.jpg", "display", "800", "600", "123", "0", "0", mockImage, mockThumb, mockMedium, "delete_url");
         Mockito.when(imgBbRepository.save(any())).thenReturn(new ImgBbResponse(mockData, true, 200));
     }
 
@@ -89,7 +91,7 @@ public class PostEndpointTest implements TestData {
         MvcResult mvcResult = this.mockMvc.perform(multipart(POST_BASE_URI)
                 .file(imageFile)
                 .param("content", TEST_POST_CONTENT)
-                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER, USER_ROLES))
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES))
                 .contentType(MediaType.MULTIPART_FORM_DATA))
             .andDo(print())
             .andReturn();
@@ -102,7 +104,7 @@ public class PostEndpointTest implements TestData {
         assertAll(
             () -> assertNotNull(responseDto.id()),
             () -> assertEquals(TEST_POST_CONTENT, responseDto.content()),
-            () -> assertEquals("http://imgbb.com/image.jpg", responseDto.imageUrl())
+            () -> assertEquals("http://imgbb.com/medium.jpg", responseDto.imageUrl())
         );
     }
 
@@ -110,7 +112,7 @@ public class PostEndpointTest implements TestData {
     public void givenRequestMissingImage_whenPost_then400() throws Exception {
         MvcResult mvcResult = this.mockMvc.perform(multipart(POST_BASE_URI)
                 .param("content", TEST_POST_CONTENT)
-                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER, USER_ROLES))
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES))
                 .contentType(MediaType.MULTIPART_FORM_DATA))
             .andDo(print())
             .andReturn();
