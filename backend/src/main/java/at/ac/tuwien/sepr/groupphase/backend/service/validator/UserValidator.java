@@ -132,24 +132,31 @@ public class UserValidator {
     }
 
     private void validateTags(String[] tags, TagType expectedType, String fieldName, List<String> errors) {
-        String ret = "";
-        boolean containsNull = false;
-        boolean containsUnknown = false;
+        if (tags == null) {
+            return;
+        }
+
+        List<String> unknownTags = new ArrayList<>();
+        boolean containsEmptyValue = false;
+
         for (String tag : tags) {
-            if (tag == null || tag.trim().isBlank()) {
-                containsNull = true;
+            if (tag == null || tag.isBlank()) {
+                containsEmptyValue = true;
                 continue;
             }
+
             String normalized = tag.trim();
+
             if (!tagRepository.existsByNameAndType(normalized, expectedType)) {
-                ret += " " + tag;
-                containsUnknown = true;
+                unknownTags.add(normalized);
             }
         }
-        if (containsUnknown) {
-            errors.add(fieldName + " contains unknown tag:" + ret);
+
+        if (!unknownTags.isEmpty()) {
+            errors.add(fieldName + " contains unknown tags: " + String.join(", ", unknownTags));
         }
-        if (containsNull) {
+
+        if (containsEmptyValue) {
             errors.add(fieldName + " must not contain empty values");
         }
     }
