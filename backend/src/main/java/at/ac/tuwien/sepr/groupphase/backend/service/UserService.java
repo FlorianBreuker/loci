@@ -1,12 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostMapPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -26,7 +26,6 @@ public interface UserService extends UserDetailsService {
      * @return a Spring Security user
      * @throws UsernameNotFoundException is thrown if the specified user does not exist
      */
-    @Override
     UserDetails loadUserByUsername(String email) throws UsernameNotFoundException;
 
     /**
@@ -136,5 +135,5 @@ public interface UserService extends UserDetailsService {
      * @return list of map pin DTOs; empty list if the user has no qualifying posts
      * @throws NotFoundException if no user with the given username exists
      */
-    List<PostMapPinDto> getProfileMapPins(String username);
+    List<MapPostPinDto> getProfileMapPins(String username);
 }

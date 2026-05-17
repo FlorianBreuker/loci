@@ -11,12 +11,13 @@ import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { SettingsComponent } from '../settings/settings.component';
 import { AuthService } from '../../services/auth.service';
 import { DialogUrlService } from '../../services/dialog-url.service';
+import {ProfileMapComponent} from "../profile-map/profile-map.component";
 
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [AsyncPipe, TuiAvatar, TuiTabs, TuiButton, TuiButtonLoading, RouterLink],
+  imports: [AsyncPipe, TuiAvatar, TuiTabs, TuiButton, TuiButtonLoading, RouterLink, ProfileMapComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
