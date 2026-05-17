@@ -6,13 +6,16 @@ import {
   DestroyRef,
   Input,
   OnDestroy,
-  inject,
+  inject, NgZone,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import * as L from 'leaflet';
 import 'leaflet.markercluster';
-import { UserService } from '../../services/user.service';
-import { PostMapPinDto } from '../../dtos/post-map-pin';
+import {UserService} from '../../services/user.service';
+import {PostMapPinDto} from '../../dtos/post-map-pin';
+import {MAP_CONFIG} from "../map.config";
+import {DialogUrlService} from "../../services/dialog-url.service";
+import {Router} from "@angular/router";
 
 @Component({
   selector: 'app-profile-map',
@@ -22,11 +25,14 @@ import { PostMapPinDto } from '../../dtos/post-map-pin';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileMapComponent implements AfterViewInit, OnDestroy {
-  @Input({ required: true }) username!: string;
+  @Input({required: true}) username!: string;
 
   private readonly userService = inject(UserService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly dialogUrlService = inject(DialogUrlService);
+  private readonly router = inject(Router);
+  private readonly ngZone = inject(NgZone);
 
   protected isEmpty = false;
   private map!: L.Map;
@@ -44,14 +50,11 @@ export class ProfileMapComponent implements AfterViewInit, OnDestroy {
 
   private initMap(): void {
     this.map = L.map('profile-map', {
-      center: [47.5162, 14.5501],
-      zoom: 7,
+      center: MAP_CONFIG.initialCenter,
+      zoom: MAP_CONFIG.initialZoom,
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
-    }).addTo(this.map);
+    L.tileLayer(MAP_CONFIG.tileLayerUrl, MAP_CONFIG.tileLayerOptions).addTo(this.map);
   }
 
   private loadPins(): void {
@@ -97,8 +100,9 @@ export class ProfileMapComponent implements AfterViewInit, OnDestroy {
         className: 'custom-marker-img',
       });
 
-      const marker = L.marker([pin.latitude, pin.longitude], { icon });
-      // Attach metadata to the marker instance for cluster access and future US41 navigation
+      const marker = L.marker([pin.latitude, pin.longitude], {icon});
+      this.attachClickEventToMarker(marker, pin);
+
       (marker as any).customImageUrl = pin.thumbUrl;
       (marker as any).pinScore = pin.score;
       (marker as any).postId = pin.postId;
@@ -126,5 +130,14 @@ export class ProfileMapComponent implements AfterViewInit, OnDestroy {
   private calculateSize(score: number): number {
     const size = Math.sqrt(score) * 50;
     return Math.min(90, Math.max(30, size));
+  }
+
+  private attachClickEventToMarker(marker: L.Marker, pin: PostMapPinDto): void {
+    marker.on('click', () => {
+      this.ngZone.run(() => {
+        const url = this.dialogUrlService.getPostDialogUrl(pin.postId.toString());
+        this.router.navigateByUrl(url);
+      });
+    });
   }
 }

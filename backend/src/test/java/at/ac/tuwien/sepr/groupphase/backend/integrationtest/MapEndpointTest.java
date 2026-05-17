@@ -2,7 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPin;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
@@ -119,7 +119,7 @@ public class MapEndpointTest implements TestData {
 
         assertEquals(HttpStatus.OK.value(), response.getStatus());
 
-        List<MapPostPin> responsePins = jsonMapper.readValue(
+        List<MapPostPinDto> responsePins = jsonMapper.readValue(
             response.getContentAsString(),
             new TypeReference<>() {
             }
@@ -128,7 +128,7 @@ public class MapEndpointTest implements TestData {
         assertNotNull(responsePins);
         assertEquals(1, responsePins.size(), "Should find 1 post pin from followed friend");
 
-        MapPostPin pin = responsePins.getFirst();
+        MapPostPinDto pin = responsePins.getFirst();
         assertEquals(11.11, pin.longitude());
     }
 
@@ -151,7 +151,7 @@ public class MapEndpointTest implements TestData {
 
         assertEquals(HttpStatus.OK.value(), response.getStatus());
 
-        List<MapPostPin> responsePins = jsonMapper.readValue(
+        List<MapPostPinDto> responsePins = jsonMapper.readValue(
             response.getContentAsString(),
             new TypeReference<>() {
             }

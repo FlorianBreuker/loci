@@ -1,6 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostMapPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
@@ -8,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Notification;
@@ -338,10 +338,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PostMapPinDto> getProfileMapPins(String username) {
+    public List<MapPostPinDto> getProfileMapPins(String username) {
         LOGGER.debug("getProfileMapPins({})", username);
         userRepository.findByUsernameIgnoreCase(username)
             .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
-        return postRepository.findMapPinsByUsername(username, LocationAccuracy.NONE);
+        return postRepository.findMapPinsByUsername(username, LocationAccuracy.HIDDEN);
     }
 }

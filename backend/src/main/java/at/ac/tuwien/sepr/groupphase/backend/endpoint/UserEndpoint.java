@@ -1,11 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostMapPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -99,7 +99,7 @@ public class UserEndpoint {
     }
 
     /**
-     * US37 — Follow a user
+     * US37 — Follow a user.
      */
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -111,7 +111,7 @@ public class UserEndpoint {
     }
 
     /**
-     * US37 — Unfollow a user
+     * US37 — Unfollow a user.
      */
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -125,7 +125,7 @@ public class UserEndpoint {
     @Secured("ROLE_USER")
     @GetMapping("/{username}/map-pins")
     @Operation(summary = "Get all geotagged post pins for a user's profile map", security = @SecurityRequirement(name = "apiKey"))
-    public List<PostMapPinDto> getProfileMapPins(@PathVariable("username") String username) {
+    public List<MapPostPinDto> getProfileMapPins(@PathVariable("username") String username) {
         LOGGER.info("GET /api/v1/users/{}/map-pins", username);
         return userService.getProfileMapPins(username);
     }

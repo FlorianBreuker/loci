@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostMapPinDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPin;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +17,7 @@ import java.util.Optional;
 public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query("""
-            SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPin(
+            SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
                 p.id,
                 i.latitude,
                 i.longitude,
@@ -34,14 +33,14 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                 AND i.longitude IS NOT NULL
                 AND p.createdAt BETWEEN :fromDate AND :toDate
         """)
-    List<MapPostPin> findFriendsPostsAsPins(
+    List<MapPostPinDto> findFriendsPostsAsPins(
         @Param("username") String username,
         @Param("fromDate") LocalDateTime fromDate,
         @Param("toDate") LocalDateTime toDate
     );
 
     @Query("""
-            SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPin(
+            SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
                 p.id,
                 i.latitude,
                 i.longitude,
@@ -54,7 +53,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                 AND i.longitude IS NOT NULL
                 AND p.createdAt BETWEEN :fromDate AND :toDate
         """)
-    List<MapPostPin> findAllPostsAsPins(
+    List<MapPostPinDto> findAllPostsAsPins(
         @Param("fromDate") LocalDateTime fromDate,
         @Param("toDate") LocalDateTime toDate,
         Pageable pageable
@@ -86,7 +85,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
      * @return list of map pin DTOs; empty if the user has no qualifying posts
      */
     @Query("""
-        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostMapPinDto(
+        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
             p.id, i.latitude, i.longitude, i.thumbUrl, 1.0)
         FROM Post p
         JOIN p.image i
@@ -96,7 +95,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         AND i.longitude IS NOT NULL
         AND i.locationAccuracy <> :noneAccuracy
         """)
-    List<PostMapPinDto> findMapPinsByUsername(
+    List<MapPostPinDto> findMapPinsByUsername(
         @Param("username") String username,
         @Param("noneAccuracy") LocationAccuracy noneAccuracy
     );

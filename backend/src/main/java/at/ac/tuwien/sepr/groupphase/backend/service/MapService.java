@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPin;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapQueryDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
@@ -17,7 +17,7 @@ public interface MapService {
      * @param query    the query which filters the requested posts
      * @return posts of the friends
      */
-    List<MapPostPin> getFriendsPosts(String username, MapQueryDto query) throws ValidationException;
+    List<MapPostPinDto> getFriendsPosts(String username, MapQueryDto query) throws ValidationException;
 
     /**
      * Returns posts the algorithm chose for the user based on the query.
@@ -26,7 +26,7 @@ public interface MapService {
      * @param query    the query which filters the requested posts
      * @return posts selected by the algorithm
      */
-    List<MapPostPin> getForYouPosts(String username, MapQueryDto query) throws ValidationException;
+    List<MapPostPinDto> getForYouPosts(String username, MapQueryDto query) throws ValidationException;
 
     /**
      * Returns current trending posts for the user based on the query.
@@ -35,5 +35,5 @@ public interface MapService {
      * @param query    the query which filters the requested posts
      * @return trending posts
      */
-    List<MapPostPin> getDiscoverPosts(String username, MapQueryDto query) throws ValidationException;
+    List<MapPostPinDto> getDiscoverPosts(String username, MapQueryDto query) throws ValidationException;
 }

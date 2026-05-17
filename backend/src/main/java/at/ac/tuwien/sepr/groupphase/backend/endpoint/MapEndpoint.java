@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPin;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapQueryDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.MapService;
@@ -31,7 +31,7 @@ public class MapEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/friends")
-    public List<MapPostPin> getFriendsPosts(@AuthenticationPrincipal String username, MapQueryDto requestDto) throws ValidationException {
+    public List<MapPostPinDto> getFriendsPosts(@AuthenticationPrincipal String username, MapQueryDto requestDto) throws ValidationException {
         LOGGER.info("GET /api/v1/maps/friends for user: {} with query: {}", username, requestDto.query());
         return mapService.getFriendsPosts(username, requestDto);
     }
@@ -39,7 +39,7 @@ public class MapEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/foryou")
-    public List<MapPostPin> getForYouPosts(@AuthenticationPrincipal String username, MapQueryDto requestDto) throws ValidationException {
+    public List<MapPostPinDto> getForYouPosts(@AuthenticationPrincipal String username, MapQueryDto requestDto) throws ValidationException {
         LOGGER.info("GET /api/v1/maps/foryou for user: {} with query: {}", username, requestDto.query());
         return mapService.getForYouPosts(username, requestDto);
     }
@@ -47,7 +47,7 @@ public class MapEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/discover")
-    public List<MapPostPin> getDiscoverPosts(@AuthenticationPrincipal String username, MapQueryDto requestDto) throws ValidationException {
+    public List<MapPostPinDto> getDiscoverPosts(@AuthenticationPrincipal String username, MapQueryDto requestDto) throws ValidationException {
         LOGGER.info("GET /api/v1/maps/discover for user: {} with query: {}", username, requestDto.query());
         return mapService.getDiscoverPosts(username, requestDto);
     }

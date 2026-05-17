@@ -12,7 +12,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map;
  * @param score     algorithm relevance score used to scale the marker size;
  *                  placeholder value 1.0 until the recommendation algorithm is implemented
  */
-public record MapPostPin(
+public record MapPostPinDto(
     Long postId,
     Double latitude,
     Double longitude,
