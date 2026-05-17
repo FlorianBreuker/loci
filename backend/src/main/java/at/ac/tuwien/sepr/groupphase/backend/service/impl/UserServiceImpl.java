@@ -268,16 +268,22 @@ public class UserServiceImpl implements UserService {
             user.setBiography(biography);
         }
 
-        List<Tag> userTags = new ArrayList<>();
-        userTags.addAll(Arrays.stream(userProfileUpdateDto.locations())
-            .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
-            .toList());
 
-        userTags.addAll(Arrays.stream(userProfileUpdateDto.preferences())
-            .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
-            .toList());
+        List<Tag> userTags = new ArrayList<>();
+        if (userProfileUpdateDto.locations() != null) {
+            userTags.addAll(Arrays.stream(userProfileUpdateDto.locations())
+                .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
+                .toList());
+        }
+        if (userProfileUpdateDto.preferences() != null) {
+            userTags.addAll(Arrays.stream(userProfileUpdateDto.preferences())
+                .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
+                .toList());
+        }
         LOGGER.debug("updateProfile usertags({})", userTags);
-        user.setPreferences(userTags);
+        if (userProfileUpdateDto.locations() != null && userProfileUpdateDto.preferences() != null) {
+            user.setPreferences(userTags);
+        }
 
         userRepository.save(user);
         return userMapper.userEntityToUserProfileDto(user);

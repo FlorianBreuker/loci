@@ -67,12 +67,12 @@ public class UserValidator {
             validationErrors.add("Password and confirm password do not match");
         }
 
-        if (!validationErrors.isEmpty()) {
-            throw new ValidationException("Validation of user for create failed", validationErrors);
-        }
-
         if (!conflictErrors.isEmpty()) {
             throw new ConflictException("Validation of user for create failed", conflictErrors);
+        }
+
+        if (!validationErrors.isEmpty()) {
+            throw new ValidationException("Validation of user for create failed", validationErrors);
         }
     }
 
@@ -87,8 +87,12 @@ public class UserValidator {
 
         List<String> validationErrors = new ArrayList<>();
 
-        validateTags(user.preferences(), TagType.CONTENT, "Preferences", validationErrors);
-        validateTags(user.locations(), TagType.LOCATION, "Locations", validationErrors);
+        if (user.preferences() != null) {
+            validateTags(user.preferences(), TagType.CONTENT, "Preferences", validationErrors);
+        }
+        if (user.locations() != null) {
+            validateTags(user.locations(), TagType.LOCATION, "Locations", validationErrors);
+        }
 
         if (!validationErrors.isEmpty()) {
             throw new ValidationException("Validation of user update failed", validationErrors);
