@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, Injector } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink, UrlTree } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserService } from '../../services/user.service';
 import { UserProfileDto } from '../../dtos/user-profile';
@@ -11,8 +11,8 @@ import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { SettingsComponent } from '../settings/settings.component';
 import { AuthService } from '../../services/auth.service';
 import { DialogUrlService } from '../../services/dialog-url.service';
-import {ProfileMapComponent} from "../profile-map/profile-map.component";
-
+import { ProfileMapComponent } from '../profile-map/profile-map.component';
+import { NetworkListComponent } from '../network-list/network-list.component';
 
 @Component({
   selector: 'app-profile',
@@ -30,6 +30,7 @@ export class ProfileComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialogs = inject(TuiDialogService);
   private readonly authService = inject(AuthService);
+  private readonly injector = inject(Injector);
 
   readonly profile$ = new BehaviorSubject<UserProfileDto | null>(null);
   readonly isFollowingLoading$ = new BehaviorSubject<boolean>(false);
@@ -82,6 +83,16 @@ export class ProfileComponent {
     });
   }
 
+  openNetworkList(username: string, type: 'followers' | 'following'): void {
+    this.dialogs.open(
+      new PolymorpheusComponent(NetworkListComponent, this.injector),
+      {
+        data: { username, type },
+        size: 'm',
+      }
+    ).subscribe();
+  }
+
   toggleFollow(): void {
     const profile = this.profile$.value;
     if (!profile || this.isFollowingLoading$.value) {
@@ -96,7 +107,6 @@ export class ProfileComponent {
 
     action$.subscribe({
       next: () => {
-        // Re-fetch the profile to ensure counts and isFollowing state are perfectly synced with the backend
         this.userService.getUserProfile(profile.username).subscribe((updatedProfile) => {
           this.profile$.next(updatedProfile);
           this.isFollowingLoading$.next(false);

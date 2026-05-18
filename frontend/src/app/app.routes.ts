@@ -14,7 +14,6 @@ import {rootRedirectGuard} from './guards/root-redirect.guard';
 import {MapComponent} from "./components/map/map.component";
 import { tuiGenerateDialogableRoute } from '@taiga-ui/kit';
 import { ViewPostComponent } from './components/view-post/view-post.component';
-import {NetworkListComponent} from './components/network-list/network-list.component'; // (Verify this path matches your file structure!)
 
 export const routes: Routes = [
   {
@@ -45,28 +44,11 @@ export const routes: Routes = [
         canActivate: [AuthGuard],
         component: ProfileComponent,
       },
-      {
-        path: 'profile/:username/followers',
-        canActivate: [AuthGuard],
-        component: NetworkListComponent,
-        data: { type: 'followers' }
-      },
-      {
-        path: 'profile/:username/following',
-        canActivate: [AuthGuard],
-        component: NetworkListComponent,
-        data: { type: 'following' }
-      },
       tuiGenerateDialogableRoute(ViewPostComponent,{
         path: 'view/:postId',
         outlet: 'dialog'
       })
     ]
-  },
-  {
-    path: 'profile/:username',
-    canActivate: [AuthGuard],
-    component: ProfileComponent,
   },
   {path: '**', redirectTo: ''}
 ];

@@ -1,36 +1,30 @@
-<div class="network-list">
-  <div class="network-list__header">
-    <button
-      tuiButton
-      type="button"
-      appearance="ghost"
-      size="s"
-      (click)="navigateBack()">
-      ← {{ username }}
-    </button>
-    <h2 class="network-list__title">{{ title }}</h2>
+<div class="p-4">
+  <div class="mb-4">
+    <h2 class="m-0 fs-4">{{ title }}</h2>
   </div>
 
   @if (loading$ | async) {
-    <div class="network-list__state">Loading…</div>
+    <div class="text-center p-4 text-muted">Loading…</div>
   } @else if ((users$ | async)?.length === 0) {
-    <div class="network-list__state network-list__state--empty">
+    <div class="text-center p-4 text-muted">
       No {{ title | lowercase }} yet.
     </div>
   } @else {
-    <ul class="network-list__items">
+    <div class="d-flex flex-column gap-3">
       @for (user of users$ | async; track user.username) {
-        <li class="network-list__item">
-          <a [routerLink]="['/profile', user.username]" class="network-list__link">
-            <app-user-overview
-              [username]="user.username"
-              [displayName]="user.displayName"
-              [avatarUrl]="user.avatarUrl"
-              size="l">
-            </app-user-overview>
-          </a>
-        </li>
+        <div (click)="goToProfile(user.username)"
+             class="text-body d-block p-2 rounded tui-space_bottom-2"
+             style="cursor: pointer; transition: background-color 0.2s;"
+             onmouseover="this.style.backgroundColor='rgba(255,255,255,0.05)'"
+             onmouseout="this.style.backgroundColor='transparent'">
+          <app-user-overview
+            [username]="user.username"
+            [displayName]="user.displayName"
+            [avatarUrl]="user.avatarUrl"
+            size="l">
+          </app-user-overview>
+        </div>
       }
-    </ul>
+    </div>
   }
 </div>
