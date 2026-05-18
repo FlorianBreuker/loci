@@ -1,0 +1,76 @@
+package at.ac.tuwien.sepr.groupphase.backend.service.impl;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Comment;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.CommentRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.CommentService;
+import at.ac.tuwien.sepr.groupphase.backend.service.mapper.CommentMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.lang.invoke.MethodHandles;
+import java.util.List;
+
+@Service
+public class CommentServiceImpl implements CommentService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private final ApplicationUserRepository userRepository;
+    private final CommentMapper commentMapper;
+    private final PostRepository postRepository;
+    private final CommentRepository commentRepository;
+
+    public CommentServiceImpl(ApplicationUserRepository userRepository, CommentMapper commentMapper, PostRepository postRepository, CommentRepository commentRepository) {
+        this.userRepository = userRepository;
+        this.commentMapper = commentMapper;
+        this.postRepository = postRepository;
+        this.commentRepository = commentRepository;
+    }
+
+    @Override
+    @Transactional
+    public CommentDetailDto create(String username, CommentCreateDto commentCreateDto) throws ValidationException, ConflictException {
+        LOGGER.trace("create({})", commentCreateDto);
+
+        ApplicationUser author = userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
+
+        Post post = postRepository.findById(commentCreateDto.postId()).orElseThrow(() -> new NotFoundException(
+            "No post found with id: " + commentCreateDto.postId()));
+
+        Comment comment = commentMapper.commentCreateDtoToEntity(commentCreateDto);
+
+        comment.setAuthor(author);
+        comment.setPost(post);
+
+        if (commentCreateDto.parentId() != null) {
+            Comment parent = commentRepository.findById(commentCreateDto.parentId())
+                .orElseThrow(() -> new NotFoundException(
+                    "No parent comment found with id: " + commentCreateDto.parentId()));
+
+            if (!parent.getPost().getId().equals(post.getId())) {
+                throw new ConflictException(
+                    "Comment reply conflict",
+                    List.of("Parent comment does not belong to the given post.")
+                );
+            }
+
+            comment.setParent(parent);
+        }
+
+        Comment savedComment = commentRepository.save(comment);
+
+        return commentMapper.commentEntityToCommentDto(savedComment);
+    }
+}
