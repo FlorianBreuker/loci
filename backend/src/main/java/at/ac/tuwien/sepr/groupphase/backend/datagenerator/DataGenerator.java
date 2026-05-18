@@ -92,7 +92,6 @@ public class DataGenerator {
         List<Tag> tags = generateTags();
         List<ApplicationUser> users = generateUsers(tags);
 
-        // 3. Generate Posts, Images, and PostTags
         List<Post> posts = generatePostsImagesAndTags(users, tags);
 
         LOGGER.debug("Test data generation completed successfully.");
@@ -177,7 +176,7 @@ public class DataGenerator {
 
             Collections.shuffle(existingTags, random);
             List<Tag> randomTags = existingTags.stream()
-                .limit(10)
+                .limit(15)
                 .toList();
             user.setPreferences(randomTags);
 
@@ -197,11 +196,16 @@ public class DataGenerator {
             return persistedPosts;
         }
 
+        ApplicationUser user1 = existingUsers.stream()
+            .filter(u -> "user1".equals(u.getUsername()))
+            .findFirst()
+            .orElse(null);
+
         for (int i = 0; i < POST_COUNT; i++) {
             Post post = new Post();
 
             post.setContent(contents[random.nextInt(contents.length)]);
-            post.setCreatedAt(OffsetDateTime.now().now().minusDays(random.nextInt(14)));
+            post.setCreatedAt(OffsetDateTime.now().minusDays(random.nextInt(14)));
 
             ApplicationUser author = existingUsers.get(random.nextInt(existingUsers.size()));
             post.setAuthor(author);
@@ -209,18 +213,39 @@ public class DataGenerator {
             Image image = generateImage(post, i);
             post.setImage(image);
 
-            List<PostTag> postTags = new ArrayList<>();
-            int numberOfTags = random.nextInt(10) + 1;
+            int numberOfTags = random.nextInt(8) + 4;
 
+            //gaurantee matching tags
+            List<Tag> tagsForThisPost = new ArrayList<>();
+            if (user1 != null && i < 15 && !user1.getPreferences().isEmpty()) {
+                List<Tag> user1Prefs = new ArrayList<>(user1.getPreferences());
+                Collections.shuffle(user1Prefs, random);
+
+                int guaranteedMatches = (i % 5) + 1;
+                tagsForThisPost.addAll(user1Prefs.stream().limit(guaranteedMatches).toList());
+            }
+
+            //random tags
             List<Tag> shuffledTags = new ArrayList<>(existingTags);
-            Collections.shuffle(shuffledTags);
+            Collections.shuffle(shuffledTags, random);
 
-            for (int j = 0; j < numberOfTags && j < shuffledTags.size(); j++) {
+            for (Tag tag : shuffledTags) {
+                if (tagsForThisPost.size() >= numberOfTags) {
+                    break;
+                }
+                if (!tagsForThisPost.contains(tag)) {
+                    tagsForThisPost.add(tag);
+                }
+            }
+            List<PostTag> postTags = new ArrayList<>();
+
+            for (Tag tag : tagsForThisPost) {
                 PostTag postTag = new PostTag();
                 postTag.setPost(post);
-                postTag.setTag(shuffledTags.get(j));
+                postTag.setTag(tag);
                 postTags.add(postTag);
             }
+
             post.setPostTags(postTags);
 
             postRepository.save(post);

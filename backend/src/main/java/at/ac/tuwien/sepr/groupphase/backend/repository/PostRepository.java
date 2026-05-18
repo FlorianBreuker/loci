@@ -60,6 +60,40 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     );
 
     /**
+     * Retrieves personalized posts for a user based on their preferred tags.
+     * Posts are ordered by the amount of matching tags (descending) and then by creation date (newest first).
+     * The score in the returned DTO reflects the amount of matching tags.
+     */
+    @Query("""
+        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
+            p.id,
+            i.latitude,
+            i.longitude,
+            i.thumbUrl,
+            CAST(COUNT(pt) AS double)
+        )
+        FROM ApplicationUser u
+        JOIN u.preferences pref
+        JOIN pref.postTags pt
+        JOIN pt.post p
+        JOIN p.image i
+        WHERE u.username = :username
+            AND i.latitude IS NOT NULL
+            AND i.longitude IS NOT NULL
+            AND i.locationAccuracy <> :noneAccuracy
+            AND p.createdAt BETWEEN :fromDate AND :toDate
+        GROUP BY p.id, i.latitude, i.longitude, i.thumbUrl, p.createdAt
+        ORDER BY COUNT(pt) DESC, p.createdAt DESC
+        """)
+    List<MapPostPinDto> findForYouPostsAsPins(
+        @Param("username") String username,
+        @Param("fromDate") OffsetDateTime fromDate,
+        @Param("toDate") OffsetDateTime toDate,
+        @Param("noneAccuracy") LocationAccuracy noneAccuracy,
+        Pageable pageable
+    );
+
+    /**
      * Finds a post by their id.
      * * @param id the id to search for
      *
