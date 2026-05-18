@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+// Created with AI-Support
 @Profile("generateData")
 @Component
 public class DataGenerator {
@@ -89,11 +90,12 @@ public class DataGenerator {
 
         LOGGER.debug("Starting comprehensive test data generation...");
 
-        List<Tag> tags = generateTags();
-        List<ApplicationUser> users = generateUsers(tags);
+        List<Tag> tags = tagRepository.count() == 0 ? generateTags() : tagRepository.findAll();
+        List<ApplicationUser> users = userRepository.count() == 0 ? generateUsers(tags) : userRepository.findAllWithFollowing();
 
-        // 3. Generate Posts, Images, and PostTags
-        List<Post> posts = generatePostsImagesAndTags(users, tags);
+        ensureFeedUserPresentation(users);
+        ensureFeedRelations(users);
+        generatePostsImagesAndTags(users, tags);
 
         LOGGER.debug("Test data generation completed successfully.");
     }
@@ -161,7 +163,18 @@ public class DataGenerator {
             persistedUsers.add(user);
         }
 
-        List<String> nonAdminNames = List.of("user1", "user2", "user3");
+        List<String> nonAdminNames = List.of(
+            "user1",
+            "user2",
+            "user3",
+            "user4",
+            "user5",
+            "user6",
+            "user7",
+            "user8",
+            "user9",
+            "user10"
+        );
         for (String name : nonAdminNames) {
             ApplicationUser user = new ApplicationUser();
             user.setUsername(name);
@@ -189,24 +202,102 @@ public class DataGenerator {
         return persistedUsers;
     }
 
+    private void ensureFeedRelations(List<ApplicationUser> users) {
+        if (users.size() < 2) {
+            return;
+        }
+
+        boolean changed = false;
+        for (int i = 0; i < users.size(); i++) {
+            ApplicationUser current = users.get(i);
+            ApplicationUser target = users.get((i + 1) % users.size());
+            boolean alreadyFollowing = current.getFollowing().stream()
+                .anyMatch(f -> f.getUsername().equalsIgnoreCase(target.getUsername()));
+
+            if (!alreadyFollowing && !current.getUsername().equalsIgnoreCase(target.getUsername())) {
+                current.getFollowing().add(target);
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            userRepository.saveAll(users);
+        }
+    }
+
+    private void ensureFeedUserPresentation(List<ApplicationUser> users) {
+        boolean changed = false;
+        for (ApplicationUser user : users) {
+            String username = user.getUsername() == null ? "" : user.getUsername().trim().toLowerCase();
+
+            if ("user1".equals(username)) {
+                changed |= applyPresentation(user, "Lena Berg", "https://i.pravatar.cc/256?img=47");
+            } else if ("user2".equals(username)) {
+                changed |= applyPresentation(user, "Noah Falk", "https://i.pravatar.cc/256?img=12");
+            } else if ("user3".equals(username)) {
+                changed |= applyPresentation(user, "Mia Winter", "https://i.pravatar.cc/256?img=32");
+            } else if ("user4".equals(username)) {
+                changed |= applyPresentation(user, "Jonas Stein", "https://i.pravatar.cc/256?img=21");
+            } else if ("user5".equals(username)) {
+                changed |= applyPresentation(user, "Paula Kern", "https://i.pravatar.cc/256?img=29");
+            } else if ("user6".equals(username)) {
+                changed |= applyPresentation(user, "Lea Gruber", "https://i.pravatar.cc/256?img=53");
+            } else if ("user7".equals(username)) {
+                changed |= applyPresentation(user, "Tobias Reiter", "https://i.pravatar.cc/256?img=61");
+            } else if ("user8".equals(username)) {
+                changed |= applyPresentation(user, "Hannah Wolf", "https://i.pravatar.cc/256?img=38");
+            } else if ("user9".equals(username)) {
+                changed |= applyPresentation(user, "Emil Fuchs", "https://i.pravatar.cc/256?img=44");
+            } else if ("user10".equals(username)) {
+                changed |= applyPresentation(user, "Sophie Leitner", "https://i.pravatar.cc/256?img=57");
+            } else if ("admin".equals(username)) {
+                changed |= applyPresentation(user, "Admin Team", "https://i.pravatar.cc/256?img=5");
+            } else if ("mod".equals(username)) {
+                changed |= applyPresentation(user, "Moderator", "https://i.pravatar.cc/256?img=15");
+            } else if ("root".equals(username)) {
+                changed |= applyPresentation(user, "Root User", "https://i.pravatar.cc/256?img=8");
+            }
+        }
+
+        if (changed) {
+            userRepository.saveAll(users);
+        }
+    }
+
+    private boolean applyPresentation(ApplicationUser user, String displayName, String avatarUrl) {
+        boolean changed = false;
+        if (user.getDisplayName() == null || user.getDisplayName().isBlank()) {
+            user.setDisplayName(displayName);
+            changed = true;
+        }
+        if (user.getAvatarUrl() == null || user.getAvatarUrl().isBlank()) {
+            user.setAvatarUrl(avatarUrl);
+            changed = true;
+        }
+        return changed;
+    }
+
     public List<Post> generatePostsImagesAndTags(List<ApplicationUser> existingUsers, List<Tag> existingTags) {
         List<Post> persistedPosts = new ArrayList<>();
 
-        if (!postRepository.findAll().isEmpty()) {
+        long existingCount = postRepository.count();
+        if (existingCount >= POST_COUNT) {
             LOGGER.debug("Posts already generated");
             return persistedPosts;
         }
 
-        for (int i = 0; i < POST_COUNT; i++) {
+        int toGenerate = (int) (POST_COUNT - existingCount);
+        int recentSeedCount = Math.min(6, toGenerate);
+        for (int i = 0; i < toGenerate; i++) {
             Post post = new Post();
 
             post.setContent(contents[random.nextInt(contents.length)]);
-            post.setCreatedAt(OffsetDateTime.now().now().minusDays(random.nextInt(14)));
+            post.setCreatedAt(generateCreatedAt(i, recentSeedCount));
 
             ApplicationUser author = existingUsers.get(random.nextInt(existingUsers.size()));
             post.setAuthor(author);
 
-            Image image = generateImage(post, i);
+            Image image = generateImage(post, (int) existingCount + i);
             post.setImage(image);
 
             List<PostTag> postTags = new ArrayList<>();
@@ -227,6 +318,16 @@ public class DataGenerator {
             persistedPosts.add(post);
         }
         return persistedPosts;
+    }
+
+    private OffsetDateTime generateCreatedAt(int index, int recentSeedCount) {
+        if (index < recentSeedCount / 2) {
+            return OffsetDateTime.now().minusHours(random.nextInt(12));
+        }
+        if (index < recentSeedCount) {
+            return OffsetDateTime.now().minusDays(1).minusHours(random.nextInt(12));
+        }
+        return OffsetDateTime.now().minusHours(random.nextInt(14 * 24));
     }
 
     private Image generateImage(Post post, int index) {
