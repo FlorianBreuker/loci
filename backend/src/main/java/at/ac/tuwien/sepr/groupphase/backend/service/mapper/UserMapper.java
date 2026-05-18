@@ -1,21 +1,28 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.mapper;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TagDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Component
 public class UserMapper {
+
     private final PasswordEncoder passwordEncoder;
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     public UserMapper(PasswordEncoder passwordEncoder) {
         this.passwordEncoder = passwordEncoder;
@@ -31,6 +38,25 @@ public class UserMapper {
         user.setBiography(create.biography());
 
         return user;
+    }
+
+    public PreferencesLocationDto userEntityToPreferencesLocationsDto(ApplicationUser applicationUser) {
+        List<String> userPreferences = new ArrayList<>();
+        List<String> userLocations = new ArrayList<>();
+        for (Tag tag : applicationUser.getPreferences()
+        ) {
+            if (tag.getType() == TagType.CONTENT) {
+                userPreferences.add(tag.getName());
+            } else {
+                userLocations.add(tag.getName());
+            }
+        }
+        LOGGER.debug("userPreferences({})", userPreferences);
+        LOGGER.debug("userLocations({})", userLocations);
+        return new PreferencesLocationDto(
+            userPreferences.toArray(new String[0]),
+            userLocations.toArray(new String[0])
+        );
     }
 
     public UserProfileDto userEntityToUserProfileDto(ApplicationUser applicationUser) {

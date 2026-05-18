@@ -8,6 +8,11 @@ export interface UserCreate {
   avatar?: File;
 }
 
+export interface UserPreferencesLocations {
+  preferences: string[];
+  locations: string[];
+}
+
 export interface Password {
   currentPassword: string;
   newPassword: string;

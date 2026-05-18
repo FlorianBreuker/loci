@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
@@ -10,7 +11,10 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbImage;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TagRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,6 +46,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 // Created with AI-support
 @ExtendWith(SpringExtension.class)
@@ -67,6 +73,9 @@ public class UserEndpointTest implements TestData {
     private ApplicationUserRepository applicationUserRepository;
 
     @Autowired
+    private TagRepository tagRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
@@ -81,9 +90,16 @@ public class UserEndpointTest implements TestData {
     @MockitoBean
     private ImgBbRepository imgBbRepository;
 
+
     @BeforeEach
     public void beforeEach() {
         applicationUserRepository.deleteAll();
+        tagRepository.deleteAll();
+
+        saveTag(TEST_PREFERENCES[0], TagType.CONTENT);
+        saveTag(TEST_PREFERENCES[1], TagType.CONTENT);
+        saveTag(TEST_LOCATIONS[0], TagType.LOCATION);
+        saveTag(TEST_LOCATIONS[1], TagType.LOCATION);
 
         ApplicationUser user = new ApplicationUser();
         user.setUsername(USERNAME);
@@ -104,6 +120,13 @@ public class UserEndpointTest implements TestData {
         secondUser.setIsBanned(false);
         secondUser.setMemberSince(LocalDateTime.now());
         applicationUserRepository.save(secondUser);
+    }
+
+    private void saveTag(String name, TagType type) {
+        Tag tag = new Tag();
+        tag.setName(name);
+        tag.setType(type);
+        tagRepository.save(tag);
     }
 
     @Test
@@ -447,8 +470,8 @@ public class UserEndpointTest implements TestData {
                 .param("confirmPassword", "securePassword123")
                 .param("username", newUsername)
                 .param("biography", "Just a test user.")
-                .param("preferences", "Sports", "Music")
-                .param("locations", "Vienna", "Berlin"))
+                .param("preferences", TEST_PREFERENCES)
+                .param("locations", TEST_LOCATIONS))
             .andDo(print())
             .andReturn();
 
@@ -486,8 +509,8 @@ public class UserEndpointTest implements TestData {
                 .param("password", "securePassword123")
                 .param("confirmPassword", "securePassword123")
                 .param("username", newUsername)
-                .param("preferences", "Art")
-                .param("locations", "Paris"))
+                .param("preferences", TEST_PREFERENCES[1])
+                .param("locations", TEST_LOCATIONS[0]))
             .andDo(print())
             .andReturn();
 
@@ -622,5 +645,80 @@ public class UserEndpointTest implements TestData {
 
         assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
         assertTrue(response.getContentAsString().contains("Username must be under 255 characters"));
+    }
+
+    @Test
+    public void givenAuthenticatedUser_whenDeleteProfile_then204AndUserDeleted() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(delete(PROFILE_BASE_URI)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.NO_CONTENT.value(), response.getStatus());
+        assertTrue(applicationUserRepository.findByUsernameIgnoreCase(USERNAME).isEmpty());
+        assertTrue(applicationUserRepository.findByUsernameIgnoreCase(SECOND_USERNAME).isPresent());
+    }
+
+    @Test
+    public void givenNoAuthentication_whenDeleteProfile_then403AndUserNotDeleted() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(delete(PROFILE_BASE_URI))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.FORBIDDEN.value(), response.getStatus());
+        assertTrue(applicationUserRepository.findByUsernameIgnoreCase(USERNAME).isPresent());
+    }
+
+    @Test
+    public void givenAuthenticatedUser_whenUpdatePreferencesAndLocations_then200AndTagsUpdated() throws Exception {
+        MvcResult updateResult = this.mockMvc.perform(multipart(PROFILE_BASE_URI)
+                .param("preferences", TEST_PREFERENCES)
+                .param("locations", TEST_LOCATIONS)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER")))
+                .with(request -> {
+                    request.setMethod("PATCH");
+                    return request;
+                }))
+            .andDo(print())
+            .andReturn();
+
+        assertEquals(HttpStatus.OK.value(), updateResult.getResponse().getStatus());
+
+        MvcResult getResult = this.mockMvc.perform(get(PROFILE_BASE_URI + "/preferences")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER"))))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = getResult.getResponse();
+        PreferencesLocationDto preferencesLocationDto =
+            jsonMapper.readValue(response.getContentAsString(), PreferencesLocationDto.class);
+
+        assertEquals(HttpStatus.OK.value(), response.getStatus());
+        assertEquals(List.of(TEST_PREFERENCES), List.of(preferencesLocationDto.preferences()));
+        assertEquals(List.of(TEST_LOCATIONS), List.of(preferencesLocationDto.locations()));
+    }
+
+    @Test
+    public void givenUnknownPreference_whenUpdatePreferencesAndLocations_then400AndTagsUnchanged() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(multipart(PROFILE_BASE_URI)
+                .param("preferences", "unknown-test-preference")
+                .param("locations", TEST_LOCATIONS)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER")))
+                .with(request -> {
+                    request.setMethod("PATCH");
+                    return request;
+                }))
+            .andDo(print())
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
+        assertTrue(response.getContentAsString().contains("Preferences contains unknown tag"));
+        assertTrue(response.getContentAsString().contains("unknown-test-preference"));
     }
 }

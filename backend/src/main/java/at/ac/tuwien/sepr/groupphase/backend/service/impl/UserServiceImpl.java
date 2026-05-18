@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
@@ -223,6 +224,17 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    public PreferencesLocationDto getPreferencesLocations(String username) {
+        LOGGER.debug("getPreferencesLocations({})", username);
+
+        ApplicationUser user = findApplicationUserByUsername(username);
+
+        return userMapper.userEntityToPreferencesLocationsDto(user);
+    }
+
+    // Created with AI-support
+    @Override
+    @Transactional
     public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto)
         throws ValidationException, ConflictException {
         LOGGER.debug("changePassword({})", username);
@@ -236,8 +248,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) {
+    public UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) throws ValidationException {
         LOGGER.debug("updateProfile({})", username);
+        LOGGER.debug("Data({})", userProfileUpdateDto);
+        userValidator.validateForUpdate(userProfileUpdateDto);
         ApplicationUser user = findApplicationUserByUsername(username);
 
         if (userProfileUpdateDto.displayName() != null) {
@@ -253,6 +267,23 @@ public class UserServiceImpl implements UserService {
         if (userProfileUpdateDto.biography() != null) {
             String biography = userProfileUpdateDto.biography().trim();
             user.setBiography(biography);
+        }
+
+
+        List<Tag> userTags = new ArrayList<>();
+        if (userProfileUpdateDto.locations() != null) {
+            userTags.addAll(Arrays.stream(userProfileUpdateDto.locations())
+                .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
+                .toList());
+        }
+        if (userProfileUpdateDto.preferences() != null) {
+            userTags.addAll(Arrays.stream(userProfileUpdateDto.preferences())
+                .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
+                .toList());
+        }
+        LOGGER.debug("updateProfile usertags({})", userTags);
+        if (userProfileUpdateDto.locations() != null && userProfileUpdateDto.preferences() != null) {
+            user.setPreferences(userTags);
         }
 
         userRepository.save(user);

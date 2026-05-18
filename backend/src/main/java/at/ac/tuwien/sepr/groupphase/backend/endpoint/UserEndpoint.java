@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
@@ -74,7 +75,7 @@ public class UserEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     @PatchMapping("/profile")
-    public UserProfileDto updateProfile(@AuthenticationPrincipal String username, @Valid @ModelAttribute UserProfileUpdateDto userProfileUpdateDto) {
+    public UserProfileDto updateProfile(@AuthenticationPrincipal String username, @Valid @ModelAttribute UserProfileUpdateDto userProfileUpdateDto) throws ValidationException {
         LOGGER.info("PATCH /api/v1/users/profile");
         return userService.updateProfile(username, userProfileUpdateDto);
     }
@@ -90,6 +91,25 @@ public class UserEndpoint {
         return userService.getUserProfile(currentUsername, targetUsername);
     }
 
+    /**
+     * Gets the preferences and locations of the authenticated user.
+     *
+     * @param username the authenticated username
+     * @return preferences and locations of the user
+     */
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/profile/preferences")
+    public PreferencesLocationDto getPreferencesLocations(@AuthenticationPrincipal String username) {
+        LOGGER.info("GET /api/v1/users/profile/preferences");
+        return userService.getPreferencesLocations(username);
+    }
+
+    /**
+     * Deletes a user by their username.
+     *
+     * @param username to delete the user
+     */
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/profile")

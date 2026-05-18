@@ -6,8 +6,14 @@ import org.springframework.web.multipart.MultipartFile;
 public record UserProfileUpdateDto(
     @Size(max = 255, message = "Display name must be under 255 characters")
     String displayName,
+
     MultipartFile avatar,
+
     @Size(max = 1000, message = "Biography must be under 1000 characters")
-    String biography
+    String biography,
+
+    String[] preferences,
+
+    String[] locations
 ) {
 }
