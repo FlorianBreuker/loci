@@ -2,10 +2,13 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
+import java.util.List;
 
 public interface PostService {
     /**
@@ -25,4 +28,12 @@ public interface PostService {
      * @return the post entry
      */
     PostDetailedDto getPost(Long id) throws NotFoundException;
+
+    /**
+     * Get the feed for one user with posts from followed accounts only, sorted by recency.
+     *
+     * @param username authenticated username
+     * @return followed-account feed entries
+     */
+    List<FeedPostDto> getFollowedFeed(String username);
 }
