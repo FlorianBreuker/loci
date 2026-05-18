@@ -392,7 +392,7 @@ public class DataGenerator {
         img.setAperture(Math.round(rawAperture * 10.0) / 10.0);
 
         img.setFocalLength(new double[]{24.0, 35.0, 50.0, 85.0, 200.0}[random.nextInt(5)]);
-        img.setShutterSpeed(new double[]{1 / 60.0, 1 / 125.0, 1 / 250.0, 1 / 500.0, 1 / 1000.0}[random.nextInt(5)]);
+        img.setShutterSpeed(new double[]{60.0, 125.0, 250.0, 500.0, 1000.0}[random.nextInt(5)]);
 
         img.setLocationAccuracy(LocationAccuracy.values()[random.nextInt(LocationAccuracy.values().length)]);
 

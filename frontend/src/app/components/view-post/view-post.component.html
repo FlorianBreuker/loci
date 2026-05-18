@@ -116,7 +116,7 @@
           @if (post.value()?.shutterSpeed) {
             <div class="col d-flex align-items-center gap-2">
               <tui-icon icon="@tui.timer" class="text-secondary" tuiTooltip="Shutter speed"/>
-              <span>1/{{ 1 / post.value()?.shutterSpeed }}s</span>
+              <span>1/{{ post.value()?.shutterSpeed }}s</span>
             </div>
           }
           @if (post.value()?.imageCreatedAt) {

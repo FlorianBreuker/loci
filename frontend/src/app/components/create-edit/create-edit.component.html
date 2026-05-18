@@ -2,7 +2,10 @@
   <app-loading-full/>
 }
 
-<div class="container py-5 vstack gap-3">
+<div
+  class="vstack gap-3"
+  [ngClass]="{'container py-5': viewMode() === 'create'}"
+>
   <header tuiHeader="h1">
     <hgroup tuiTitle>
       <h2>{{ viewMode() === 'create' ? 'Upload' : 'Edit Post' }}</h2>

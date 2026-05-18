@@ -65,7 +65,7 @@ import L from 'leaflet';
 import {PostService} from '../../services/post.service';
 import {Router} from '@angular/router';
 import {PostDetailed, PostEdit} from '../../dtos/post';
-import {AsyncPipe} from '@angular/common';
+import {AsyncPipe, NgClass} from '@angular/common';
 import {LoadingFullComponent} from '../loading-full/loading-full.component';
 
 interface EditPostDialogData {
@@ -138,7 +138,8 @@ L.Marker.prototype.options.icon = iconDefault;
     TuiTextareaComponent,
     TuiTextareaDirective,
     TuiTextfieldComponent,
-    TuiTextfieldOptionsDirective
+    TuiTextfieldOptionsDirective,
+    NgClass
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
