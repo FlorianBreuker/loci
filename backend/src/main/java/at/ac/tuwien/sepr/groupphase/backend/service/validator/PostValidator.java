@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.validator;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.post.PostEditDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.lang.invoke.MethodHandles;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +36,34 @@ public class PostValidator {
             validationErrors.add("An image must be provided");
         } else if ((image.getSize() / (1024.0 * 1024.0)) > MAX_FILE_SIZE_MB) {
             validationErrors.add("Image size exceeds limit of 32 MB.");
+        }
+
+        if (!validationErrors.isEmpty()) {
+            throw new ValidationException("Validation of post for create failed", validationErrors);
+        }
+    }
+
+    /**
+     * Validates a post before editing.
+     *
+     * @param post the {@link PostEditDto} to validate
+     * @throws ValidationException if validation fails
+     */
+    public void validateForEdit(PostEditDto post) throws ValidationException {
+        LOGGER.trace("validateForEdit({})", post);
+        List<String> validationErrors = new ArrayList<>();
+
+        if (post.latitude() > 180 || post.latitude() < 0) {
+            validationErrors.add("Latitude must be between 0 and 180");
+        }
+
+        if (post.longitude() > 180 || post.longitude() < 0) {
+            validationErrors.add("Longitude must be between 0 and 180");
+        }
+
+        if (post.imageCreatedAt() != null && post.imageCreatedAt().isAfter(OffsetDateTime.now()))
+        {
+            validationErrors.add("Image could not be taken in the future");
         }
 
         if (!validationErrors.isEmpty()) {

@@ -1,22 +1,31 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, OnDestroy, ViewChild, ViewEncapsulation } from '@angular/core';
-import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { PostService } from '../../services/post.service';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { PostDetailed } from '../../dtos/post';
-import { LoadingFullComponent } from '../loading-full/loading-full.component';
-import { map, switchMap } from 'rxjs';
-import { UserOverviewComponent } from '../shared/user-overview/user-overview.component';
-import { MAP_CONFIG } from '../map.config';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  effect,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
+  ViewEncapsulation
+} from '@angular/core';
+import {ActivatedRoute, ParamMap, Router} from '@angular/router';
+import {PostService} from '../../services/post.service';
+import {rxResource, toSignal} from '@angular/core/rxjs-interop';
+import {PostDetailed} from '../../dtos/post';
+import {LoadingFullComponent} from '../loading-full/loading-full.component';
+import {map} from 'rxjs';
+import {UserOverviewComponent} from '../shared/user-overview/user-overview.component';
+import {MAP_CONFIG} from '../map.config';
 import * as L from 'leaflet';
-import { TuiAppearance, TuiButton, TuiDataList, TuiDialogService, TuiDropdown, TuiDropdownOpen, TuiIcon } from '@taiga-ui/core';
-import { DatePipe } from '@angular/common';
-import { TUI_CONFIRM, TuiConfirmData, TuiTooltip } from '@taiga-ui/kit';
-import { AuthService } from '../../services/auth.service';
-import { LocationAccuracy } from '../../dtos/LocationAccuracy.enum';
+import {TuiButton, TuiDataList, TuiDialogService, TuiDropdown, TuiDropdownOpen, TuiIcon} from '@taiga-ui/core';
+import {DatePipe} from '@angular/common';
+import {TUI_CONFIRM, TuiConfirmData, TuiTooltip} from '@taiga-ui/kit';
+import {AuthService} from '../../services/auth.service';
+import {LocationAccuracy} from '../../dtos/LocationAccuracy.enum';
 
 @Component({
   selector: 'app-view-post',
-  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiAppearance, TuiDataList, TuiIcon, DatePipe, TuiTooltip ],
+  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip],
   templateUrl: './view-post.component.html',
   styleUrl: './view-post.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -53,7 +62,7 @@ export class ViewPostComponent implements OnDestroy {
   readonly postId = toSignal(
     this.route.paramMap.pipe(
       map((params: ParamMap) => {
-        const id = params.get('postId'); 
+        const id = params.get('postId');
         return id ? Number(id) : 0;
       })
     ),
@@ -108,9 +117,8 @@ export class ViewPostComponent implements OnDestroy {
   }
 
   onEditPost(): void {
-
   }
- 
+
   onDeletePost(): void {
     const data: TuiConfirmData = {
       content: 'This action cannot be undone.',

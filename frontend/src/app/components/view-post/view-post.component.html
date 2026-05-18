@@ -1,137 +1,137 @@
 @if (post.isLoading()) {
-    <app-loading-full/>
+  <app-loading-full/>
 }
- 
+
 <div class="row g-3">
-    <div class="col-12 col-lg-9">
-        <div
-            class="bg-black rounded-4 overflow-hidden d-flex align-items-center justify-content-center"
-            style="height: 1000px;"
-        >
-            <img
-                [src]="post.value()?.imageUrl"
-                class="mw-100 mh-100"
-                style="object-fit: contain;"
-                alt="Preview"
-            />
-        </div>
+  <div class="col-12 col-lg-9">
+    <div
+      class="bg-black rounded-4 overflow-hidden d-flex align-items-center justify-content-center"
+      style="height: 1000px;"
+    >
+      <img
+        [src]="post.value()?.imageUrl"
+        class="mw-100 mh-100"
+        style="object-fit: contain;"
+        alt="Preview"
+      />
     </div>
- 
-    <div class="col-12 col-lg-3 d-flex flex-column gap-3">
-        <div class="d-flex align-items-start justify-content-between">
-            <app-user-overview
-                username={{post.value()?.username}}
-                displayName={{post.value()?.displayName}}
-                avatarUrl={{post.value()?.avatarUrl}}
-                size="l"
-            />
- 
-            @if (currentUsername === post.value()?.username) {
-                <button
-                    size="s"
-                    class="align-self-center"
-                    appearance="flat"
-                    iconStart="@tui.ellipsis-vertical"
-                    tuiIconButton
-                    type="button"
-                    [tuiAppearanceState]="openOptions ? 'hover' : null"
-                    [(tuiDropdownOpen)]="openOptions"
-                    [tuiDropdown]="options"
-                >
-                </button>
-                <ng-template #options>
-                    <tui-data-list size="l">
-                        <button tuiOption type="button" (click)="onEditPost()">
-                            <tui-icon icon="@tui.pencil" />
-                            Edit
-                        </button>
-                        <button tuiOption type="button" (click)="onDeletePost()" class="deleteButton">
-                            <tui-icon icon="@tui.trash" />
-                            Delete
-                        </button>
-                    </tui-data-list>
-                </ng-template>
-            }
-        </div>
- 
-        <!-- Map -->
-        <div
-            class="bg-black rounded-4 overflow-hidden"
-            style="height: 200px; min-width: 200px;"
+  </div>
+
+  <div class="col-12 col-lg-3 d-flex flex-column gap-3">
+    <div class="d-flex align-items-start justify-content-between">
+      <app-user-overview
+        username={{post.value()?.username}}
+        displayName={{post.value()?.displayName}}
+        avatarUrl={{post.value()?.avatarUrl}}
+        size="l"
+      />
+
+      @if (currentUsername === post.value()?.username) {
+        <button
+          size="s"
+          class="align-self-center"
+          appearance="flat"
+          iconStart="@tui.ellipsis-vertical"
+          tuiIconButton
+          type="button"
+          [tuiAppearanceState]="openOptions ? 'hover' : null"
+          [(tuiDropdownOpen)]="openOptions"
+          [tuiDropdown]="options"
         >
-            <div #mapContainer style="height: 200px; width: 100%;"></div>
-        </div>
-
-        <!-- Date and Info Button Container -->
-        <div class="d-flex align-items-center justify-content-between gap-2 px-1">
-            <div class="d-flex align-items-center gap-2">
-                <tui-icon icon="@tui.calendar" class="text-secondary" tuiTooltip="Created at"/>
-                <span>{{ post.value()?.createdAt | date:'mediumDate' }}</span>
-            </div>
-
-            <button
-                size="m"
-                appearance="flat"
-                iconStart="@tui.info"
-                tuiIconButton
-                type="button"
-                [tuiAppearanceState]="openInfo ? 'hover' : null"
-                [(tuiDropdownOpen)]="openInfo"
-                [tuiDropdown]="info"
-            >
+        </button>
+        <ng-template #options>
+          <tui-data-list size="l">
+            <button tuiOption type="button" (click)="onEditPost()">
+              <tui-icon icon="@tui.pencil"/>
+              Edit
             </button>
-        </div>
-        <ng-template #info>
-            <div class="p-3">
-                <div class="row row-cols-1 g-2" style="max-width: 200px !important;">
-                    @if (post.value()?.camera) {
-                        <div class="col d-flex align-items-center gap-2">
-                            <tui-icon icon="@tui.camera" class="text-secondary" tuiTooltip="Camera"/>
-                            <span>{{ post.value()?.camera }}</span>
-                        </div>
-                    }
-                    @if (post.value()?.focalLength) {
-                        <div class="col d-flex align-items-center gap-2">
-                            <tui-icon icon="@tui.focus" class="text-secondary" tuiTooltip="Focal length"/>
-                            <span>{{ post.value()?.focalLength }}mm</span>
-                        </div>
-                    }
-                    @if (post.value()?.aperture) {
-                        <div class="col d-flex align-items-center gap-2">
-                            <tui-icon icon="@tui.aperture" class="text-secondary" tuiTooltip="Aperture"/>
-                            <span>f/{{ post.value()?.aperture }}</span>
-                        </div>
-                    }
-                    @if (post.value()?.iso) {
-                        <div class="col d-flex align-items-center gap-2">
-                            <tui-icon icon="@tui.sun" class="text-secondary" tuiTooltip="ISO"/>
-                            <span>ISO {{ post.value()?.iso }}</span>
-                        </div>
-                    }
-                    @if (post.value()?.shutterSpeed) {
-                        <div class="col d-flex align-items-center gap-2">
-                            <tui-icon icon="@tui.timer" class="text-secondary" tuiTooltip="Shutter speed"/>
-                            <span>1/{{ 1/post.value()?.shutterSpeed }}s</span>
-                        </div>
-                    }
-                    @if (post.value()?.imageCreatedAt) {
-                        <div class="col d-flex align-items-center gap-2">
-                            <tui-icon icon="@tui.calendar" class="text-secondary" tuiTooltip="Created at"/>
-                            <span>{{ post.value()?.imageCreatedAt | date:'medium' }}</span>
-                        </div>
-                    }
-                </div>
-            </div>
+            <button tuiOption type="button" (click)="onDeletePost()" class="deleteButton">
+              <tui-icon icon="@tui.trash"/>
+              Delete
+            </button>
+          </tui-data-list>
         </ng-template>
- 
-        <!-- Post description -->
-        @if (post.value()?.content) {
-            <p 
-                class="px-1 text-body description overflow-y-auto" 
-                style="white-space: pre-line; max-height: 200px;"
-            >
-                {{ post.value()?.content }}
-            </p>
-        }
+      }
     </div>
+
+    <!-- Map -->
+    <div
+      class="bg-black rounded-4 overflow-hidden"
+      style="height: 200px; min-width: 200px;"
+    >
+      <div #mapContainer style="height: 200px; width: 100%;"></div>
+    </div>
+
+    <!-- Date and Info Button Container -->
+    <div class="d-flex align-items-center justify-content-between gap-2 px-1">
+      <div class="d-flex align-items-center gap-2">
+        <tui-icon icon="@tui.calendar" class="text-secondary" tuiTooltip="Created at"/>
+        <span>{{ post.value()?.createdAt | date:'mediumDate' }}</span>
+      </div>
+
+      <button
+        size="m"
+        appearance="flat"
+        iconStart="@tui.info"
+        tuiIconButton
+        type="button"
+        [tuiAppearanceState]="openInfo ? 'hover' : null"
+        [(tuiDropdownOpen)]="openInfo"
+        [tuiDropdown]="info"
+      >
+      </button>
+    </div>
+    <ng-template #info>
+      <div class="p-3">
+        <div class="row row-cols-1 g-2" style="max-width: 200px !important;">
+          @if (post.value()?.camera) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.camera" class="text-secondary" tuiTooltip="Camera"/>
+              <span>{{ post.value()?.camera }}</span>
+            </div>
+          }
+          @if (post.value()?.focalLength) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.focus" class="text-secondary" tuiTooltip="Focal length"/>
+              <span>{{ post.value()?.focalLength }}mm</span>
+            </div>
+          }
+          @if (post.value()?.aperture) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.aperture" class="text-secondary" tuiTooltip="Aperture"/>
+              <span>f/{{ post.value()?.aperture }}</span>
+            </div>
+          }
+          @if (post.value()?.iso) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.sun" class="text-secondary" tuiTooltip="ISO"/>
+              <span>ISO {{ post.value()?.iso }}</span>
+            </div>
+          }
+          @if (post.value()?.shutterSpeed) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.timer" class="text-secondary" tuiTooltip="Shutter speed"/>
+              <span>1/{{ 1 / post.value()?.shutterSpeed }}s</span>
+            </div>
+          }
+          @if (post.value()?.imageCreatedAt) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.calendar" class="text-secondary" tuiTooltip="Created at"/>
+              <span>{{ post.value()?.imageCreatedAt | date:'medium' }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </ng-template>
+
+    <!-- Post description -->
+    @if (post.value()?.content) {
+      <p
+        class="px-1 text-body description overflow-y-auto"
+        style="white-space: pre-line; max-height: 200px;"
+      >
+        {{ post.value()?.content }}
+      </p>
+    }
+  </div>
 </div>

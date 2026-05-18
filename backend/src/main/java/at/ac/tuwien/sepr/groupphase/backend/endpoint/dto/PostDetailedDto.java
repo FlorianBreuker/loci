@@ -29,5 +29,12 @@ public record PostDetailedDto(
 
     OffsetDateTime imageCreatedAt,
 
-    String imageUrl) {
+    String imageUrl,
+
+    String username,
+
+    String displayName,
+
+    String avatarUrl
+) {
 }

@@ -1,10 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationResult;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.post.PostEditDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
@@ -15,6 +16,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
@@ -23,10 +25,10 @@ import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.PostService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TagService;
 import at.ac.tuwien.sepr.groupphase.backend.service.mapper.PostMapper;
-import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.validator.PostValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +38,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 
 @Service
 public class PostServiceImpl implements PostService {
@@ -150,6 +153,121 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
+    public PostSummaryDto editPost(Long id, PostEditDto edit, String currentUsername) throws ValidationException {
+        LOGGER.debug("Editing post: {}", id);
+
+        postValidator.validateForEdit(edit);
+
+        Post post = postRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("No post found with ID: " + id));
+
+        if (!post.getAuthor().getUsername().equalsIgnoreCase(currentUsername)) {
+            throw new AccessDeniedException("You do not have permission to edit this post.");
+        }
+
+        if (edit.content() != null) {
+            post.setContent(edit.content());
+        }
+
+        Image imageMetadata = post.getImage();
+        if (imageMetadata == null) {
+            throw new NotFoundException("No image found for post with ID: " + id);
+        }
+
+        if (edit.iso() != null) {
+            imageMetadata.setIso(edit.iso());
+        }
+        if (edit.shutterSpeed() != null) {
+            imageMetadata.setShutterSpeed(edit.shutterSpeed());
+        }
+        if (edit.aperture() != null) {
+            imageMetadata.setAperture(edit.aperture());
+        }
+        if (edit.focalLength() != null) {
+            imageMetadata.setFocalLength(edit.focalLength());
+        }
+        if (edit.camera() != null) {
+            imageMetadata.setCamera(edit.camera());
+        }
+        if (edit.imageCreatedAt() != null) {
+            imageMetadata.setCreatedAt(edit.imageCreatedAt());
+        }
+
+        if (edit.locationAccuracy() != null) {
+            imageMetadata.setLocationAccuracy(edit.locationAccuracy());
+        }
+
+        LocationAccuracy currentAccuracy = imageMetadata.getLocationAccuracy();
+        Double latToProcess = edit.latitude() != null ? edit.latitude() : imageMetadata.getLatitude();
+        Double lonToProcess = edit.longitude() != null ? edit.longitude() : imageMetadata.getLongitude();
+
+        LocationResult locationResult = null;
+
+        if (currentAccuracy == LocationAccuracy.HIDDEN) {
+            imageMetadata.setLatitude(null);
+            imageMetadata.setLongitude(null);
+        } else if (latToProcess != null && lonToProcess != null) {
+            boolean coordsChanged = edit.latitude() != null || edit.longitude() != null;
+
+            if (coordsChanged || currentAccuracy == LocationAccuracy.MODERATE) {
+                locationResult = locationService.getLocationDetails(latToProcess, lonToProcess);
+            }
+
+            if (currentAccuracy == LocationAccuracy.MODERATE) {
+                if (locationResult != null && locationResult.minLat() != null) {
+                    double randomLat = ThreadLocalRandom.current().nextDouble(locationResult.minLat(), locationResult.maxLat());
+                    double randomLon = ThreadLocalRandom.current().nextDouble(locationResult.minLon(), locationResult.maxLon());
+                    imageMetadata.setLatitude(randomLat);
+                    imageMetadata.setLongitude(randomLon);
+                } else {
+                    double latOffset = (ThreadLocalRandom.current().nextDouble() - 0.5) * MODERATE_PRIVACY_OFFSET;
+                    double lngOffset = (ThreadLocalRandom.current().nextDouble() - 0.5) * MODERATE_PRIVACY_OFFSET;
+                    imageMetadata.setLatitude(latToProcess + latOffset);
+                    imageMetadata.setLongitude(lonToProcess + lngOffset);
+                }
+            } else {
+                imageMetadata.setLatitude(latToProcess);
+                imageMetadata.setLongitude(lonToProcess);
+            }
+        }
+
+        if (locationResult != null && locationResult.name() != null) {
+            if (post.getPostTags() != null) {
+                post.getPostTags().removeIf(postTag ->
+                    postTag.getGenerated() && postTag.getTag().getType() == TagType.LOCATION
+                );
+            }
+
+            Tag locTag = tagService.getOrCreateTag(locationResult.name(), TagType.LOCATION);
+            PostTag locPostTag = new PostTag();
+            locPostTag.setTag(locTag);
+            locPostTag.setGenerated(true);
+
+            post.addPostTag(locPostTag);
+        }
+
+        Post savedPost = postRepository.save(post);
+
+        List<String> existingTags = new ArrayList<>();
+        if (savedPost.getPostTags() != null) {
+            existingTags = savedPost.getPostTags().stream()
+                .map(postTag -> postTag.getTag().getName())
+                .collect(Collectors.toList());
+        }
+
+        return new PostSummaryDto(
+            savedPost.getId(),
+            savedPost.getContent(),
+            savedPost.getCreatedAt(),
+            imageMetadata.getMediumUrl(),
+            existingTags,
+            imageMetadata.getLatitude(),
+            imageMetadata.getLongitude()
+        );
+    }
+
+    @Override
+    @Transactional
     public PostDetailedDto getPost(Long id) throws NotFoundException {
         LOGGER.debug("getPost({})", id);
 
@@ -170,7 +288,11 @@ public class PostServiceImpl implements PostService {
             post.getImage().getCamera(),
             post.getImage().getLocationAccuracy(),
             post.getImage().getCreatedAt(),
-            post.getImage().getImageUrl());
+            post.getImage().getImageUrl(),
+            post.getAuthor().getUsername(),
+            post.getAuthor().getDisplayName(),
+            post.getAuthor().getAvatarUrl()
+        );
     }
 
     @Override
