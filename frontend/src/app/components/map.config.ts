@@ -9,6 +9,5 @@ export const MAP_CONFIG = {
   tileLayerUrl: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
   tileLayerOptions: {
     maxZoom: 19,
-    attribution: '© OpenStreetMap contributors © CARTO',
   } as TileLayerOptions
 };

@@ -1,21 +1,21 @@
 import {Component, DestroyRef, OnInit, signal} from '@angular/core';
 import {
-  TuiAvatar,
-  TuiFilter,
+  TuiAvatar, TuiChevron, TuiDataListWrapperComponent,
+  TuiInputChipComponent, TuiInputChipDirective,
   TuiInputFiles,
-  TuiInputFilesDirective,
+  TuiInputFilesDirective, TuiMultiSelect,
   TuiPassword,
   TuiStep,
-  TuiStepperComponent, TuiTextareaComponent, TuiTextareaDirective
+  TuiStepperComponent, TuiTextarea, TuiTextareaComponent, TuiTextareaDirective
 } from "@taiga-ui/kit";
 import {TuiCardLarge, TuiForm, TuiHeader} from "@taiga-ui/layout";
 import {
   TuiButton, TuiButtonX,
-  TuiErrorComponent,
+  TuiErrorComponent, TuiFilterByInputPipe,
   TuiIcon,
   TuiInputDirective,
-  TuiLabel, TuiLoader, TuiNotificationService,
-  TuiTextfieldComponent,
+  TuiLabel, TuiNotificationService,
+  TuiTextfieldComponent, TuiTextfieldMultiComponent,
   TuiTitle
 } from "@taiga-ui/core";
 import {
@@ -31,7 +31,7 @@ import {Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {finalize} from 'rxjs/operators';
 import {UserService} from "../../services/user.service";
-import { LoadingFullComponent } from '../loading-full/loading-full.component';
+import {LoadingFullComponent} from '../loading-full/loading-full.component';
 
 @Component({
   selector: 'app-sign-up',
@@ -53,12 +53,19 @@ import { LoadingFullComponent } from '../loading-full/loading-full.component';
     TuiInputFilesDirective,
     TuiInputFiles,
     TuiAvatar,
-    TuiFilter,
     TuiErrorComponent,
     TuiTextareaDirective,
     TuiTextareaComponent,
     TuiButtonX,
-    LoadingFullComponent
+    LoadingFullComponent,
+    TuiChevron,
+    TuiDataListWrapperComponent,
+    TuiFilterByInputPipe,
+    TuiInputChipComponent,
+    TuiInputChipDirective,
+    TuiTextfieldMultiComponent,
+    TuiTextarea,
+    TuiMultiSelect
   ],
   templateUrl: './sign-up.component.html',
   styleUrl: './sign-up.component.scss',
@@ -73,51 +80,9 @@ export class SignUpComponent implements OnInit {
 
   avatarPreviewUrl: string | ArrayBuffer | null = null;
 
-  readonly availablePreferences = [
-    'StreetPhotography',
-    'GoldenHour',
-    'Macro',
-    'Candid',
-    'Texture',
-    'Aviation',
-    'MediumFormat',
-    'Minimalist',
-    'Reflection',
-    'Astro',
-    'Animals',
-    'HighKey',
-    'BlackAndWhite',
-    'Documentary',
-    'Cinematic',
-    'BlueHour',
-    'Architecture',
-    'Insects',
-    'StudioLight',
-    'StillLife'
-  ];
+  availablePreferences: string[] = [];
 
-  readonly availableLocations = [
-    'Paris',
-    'Rome',
-    'Berlin',
-    'Amsterdam',
-    'Prague',
-    'Vienna',
-    'Barcelona',
-    'Lisbon',
-    'Budapest',
-    'Florence',
-    'Copenhagen',
-    'Stockholm',
-    'Venice',
-    'Edinburgh',
-    'Dublin',
-    'Santorini',
-    'Reykjavik',
-    'Munich',
-    'Seville',
-    'Oslo'
-  ];
+  availableLocations: string[] = [];
 
   protected readonly signUpForm = new FormGroup({
     email: new FormControl<string>('', [
@@ -157,6 +122,13 @@ export class SignUpComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.userService.getTags()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((options) => {
+        this.availablePreferences = options.preferences ?? [];
+        this.availableLocations = options.locations ?? [];
+      });
+
     this.signUpForm.controls.avatar.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((file) => {
@@ -215,23 +187,7 @@ export class SignUpComponent implements OnInit {
             autoClose: 5000
           }).subscribe();
         },
-        error: (err) => {
-          let displayMessage = 'An unknown error occurred';
-
-          if (err.error && typeof err.error === 'object') {
-            if (Array.isArray(err.error.errors) && err.error.errors.length > 0) {
-              displayMessage = err.error.errors.join(', ');
-            } else if (err.error.message) {
-              displayMessage = err.error.message;
-            }
-          } else if (typeof err.error === 'string') {
-            displayMessage = err.error;
-          }
-          this.notifications.open(displayMessage, {
-            label: 'Authentication:',
-            appearance: 'negative',
-            autoClose: 5000
-          }).subscribe();
+        error: () => {
         }
       });
   }
@@ -240,6 +196,35 @@ export class SignUpComponent implements OnInit {
     this.avatarPreviewUrl = null;
     this.signUpForm.controls.avatar.setValue(null);
     this.signUpForm.controls.avatar.markAsTouched();
+  }
+
+  sanitizePreferences(): void {
+    this.sanitizeSelection(
+      this.signUpForm.controls.preferences,
+      this.availablePreferences
+    );
+  }
+
+  sanitizeLocations(): void {
+    this.sanitizeSelection(
+      this.signUpForm.controls.locations,
+      this.availableLocations
+    );
+  }
+
+  private sanitizeSelection(
+    control: FormControl<string[] | null>,
+    allowedItems: readonly string[]
+  ): void {
+    const currentValue = control.value ?? [];
+
+    const sanitizedValue = currentValue.filter((item) =>
+      allowedItems.includes(item)
+    );
+
+    if (sanitizedValue.length !== currentValue.length) {
+      control.setValue(sanitizedValue);
+    }
   }
 }
 

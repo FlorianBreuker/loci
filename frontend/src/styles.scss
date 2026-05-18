@@ -7,3 +7,13 @@ tui-dialog:has(.settings-wrapper) {
   inline-size: min(92vw, 1200px) !important;
   max-inline-size: min(92vw, 1200px) !important;
 }
+
+.leaflet-control-zoom a {
+  background-color: var(--tui-background-base) !important;
+  color: var(--tui-background-accent-opposite) !important;
+  border-color: var(--tui-background-elevation-1) !important;
+
+  &:hover {
+    background-color: var(--tui-background-neutral-1-hover) !important;
+  }
+}

@@ -205,17 +205,51 @@
             <span tuiSubtitle>Choose what you want to explore</span>
           </h2>
         </header>
-        <label tuiLabel>Genres</label>
-        <tui-filter
-          formControlName="preferences"
-          [items]="availablePreferences"
-        />
+        <h5 class="m-0">Genres</h5>
 
-        <label tuiLabel>Locations</label>
-        <tui-filter
-          formControlName="locations"
-          [items]="availableLocations"
-        />
+        <tui-textfield
+          multi
+          tuiChevron
+          [tuiTextfieldCleaner]="false"
+        >
+          <input
+            tuiInputChip
+            placeholder="Select genres"
+            [formControl]="signUpForm.controls.preferences"
+            (blur)="sanitizePreferences()"
+          />
+
+          <tui-input-chip *tuiItem />
+
+          <tui-data-list-wrapper
+            *tuiDropdown
+            tuiMultiSelectGroup
+            [items]="availablePreferences | tuiFilterByInput"
+          />
+        </tui-textfield>
+
+        <h5 class="m-0 mt-2">Locations</h5>
+
+        <tui-textfield
+          multi
+          tuiChevron
+          [tuiTextfieldCleaner]="false"
+        >
+          <input
+            tuiInputChip
+            placeholder="Select locations"
+            [formControl]="signUpForm.controls.locations"
+            (blur)="sanitizeLocations()"
+          />
+
+          <tui-input-chip *tuiItem />
+
+          <tui-data-list-wrapper
+            *tuiDropdown
+            tuiMultiSelectGroup
+            [items]="availableLocations | tuiFilterByInput"
+          />
+        </tui-textfield>
         <footer>
           <button
             appearance="secondary"

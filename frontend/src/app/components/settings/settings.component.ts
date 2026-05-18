@@ -1,7 +1,9 @@
 import {Component, DestroyRef, OnInit, inject,} from '@angular/core';
 import {
   TuiAvatar,
-  TuiFilter,
+  TuiChevron,
+  TuiDataListWrapper,
+  TuiInputChip,
   TuiInputFiles,
   TuiInputFilesDirective,
   TuiPassword,
@@ -11,13 +13,16 @@ import {
 import {TuiCardLarge, TuiForm, TuiHeader} from "@taiga-ui/layout";
 import {POLYMORPHEUS_CONTEXT, PolymorpheusComponent} from '@taiga-ui/polymorpheus';
 import {
-  TuiButton, TuiButtonX,
-  TuiIcon,
-  TuiInputDirective,
-  TuiLabel, TuiNotificationService,
-  TuiTextfieldComponent,
+  TuiButton,
+  TuiButtonX,
   TuiDialogContext,
   TuiDialogService,
+  TuiFilterByInputPipe,
+  TuiIcon,
+  TuiInputDirective,
+  TuiLabel,
+  TuiNotificationService,
+  TuiTextfieldComponent,
 } from "@taiga-ui/core";
 import {
   AbstractControl,
@@ -55,10 +60,14 @@ interface SettingsDialogData {
     TuiInputFilesDirective,
     TuiInputFiles,
     TuiAvatar,
-    TuiFilter,
     TuiTextareaDirective,
     TuiTextareaComponent,
     TuiButtonX,
+
+    TuiChevron,
+    TuiInputChip,
+    TuiDataListWrapper,
+    TuiFilterByInputPipe,
   ],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
@@ -92,51 +101,9 @@ export class SettingsComponent implements OnInit {
 
 
   avatarPreviewUrl: string | ArrayBuffer | null = null;
-  //TODO make it work with backend in future instead of static
-  readonly availablePreferences = [
-    'StreetPhotography',
-    'GoldenHour',
-    'Macro',
-    'Candid',
-    'Texture',
-    'Aviation',
-    'MediumFormat',
-    'Minimalist',
-    'Reflection',
-    'Astro',
-    'Animals',
-    'HighKey',
-    'BlackAndWhite',
-    'Documentary',
-    'Cinematic',
-    'BlueHour',
-    'Architecture',
-    'Insects',
-    'StudioLight',
-    'StillLife'
-  ];
-  readonly availableLocations = [
-    'Paris',
-    'Rome',
-    'Berlin',
-    'Amsterdam',
-    'Prague',
-    'Vienna',
-    'Barcelona',
-    'Lisbon',
-    'Budapest',
-    'Florence',
-    'Copenhagen',
-    'Stockholm',
-    'Venice',
-    'Edinburgh',
-    'Dublin',
-    'Santorini',
-    'Reykjavik',
-    'Munich',
-    'Seville',
-    'Oslo'
-  ];
+
+  availablePreferences: string[] = [];
+  availableLocations: string[] = [];
 
   protected readonly profileForm = new FormGroup({
     avatar: new FormControl<File | null>(null),
@@ -166,12 +133,34 @@ export class SettingsComponent implements OnInit {
   }, {validators: passwordUpdateValidator});
 
   ngOnInit() {
+    // Getting tags from backend
+    this.userService.getTags()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((options) => {
+        this.availablePreferences = options.preferences ?? [];
+        this.availableLocations = options.locations ?? [];
+      });
+
     // Getting persistent data
     this.userName = this.authService.getUserName();
     this.profileForm.patchValue({
       displayName: this.profile.displayName ?? '',
       biography: this.profile.biography ?? '',
     });
+    this.userService.getPreferencesLocations()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((preferencesLocations) => {
+        this.profileForm.patchValue({
+          preferences: this.mapPersistedWithItems(
+            preferencesLocations.preferences ?? [],
+            this.availablePreferences
+          ),
+          locations: this.mapPersistedWithItems(
+            preferencesLocations.locations ?? [],
+            this.availableLocations
+          )
+        });
+      });
 
     this.profileForm.controls.avatar.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -189,6 +178,9 @@ export class SettingsComponent implements OnInit {
   }
 
   saveProfile(): void {
+    this.sanitizePreferences();
+    this.sanitizeLocations();
+
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
       return;
@@ -326,6 +318,43 @@ export class SettingsComponent implements OnInit {
     return 'An unknown error occurred';
   }
 
+  private mapPersistedWithItems(values: string[], availableItems: readonly string[]): string[] {
+      const itemByNormalizedValue = new Map(
+        availableItems.map(item => [item.trim().toLowerCase(), item])
+      );
+
+      return values.map(value => itemByNormalizedValue.get(value.trim().toLowerCase()) ?? value);
+    }
+
+  sanitizePreferences(): void {
+    this.sanitizeSelection(
+      this.profileForm.controls.preferences,
+      this.availablePreferences
+    );
+  }
+
+  sanitizeLocations(): void {
+    this.sanitizeSelection(
+      this.profileForm.controls.locations,
+      this.availableLocations
+    );
+  }
+
+  private sanitizeSelection(
+    control: FormControl<string[] | null>,
+    allowedItems: readonly string[]
+  ): void {
+    const currentValue = control.value ?? [];
+
+    const sanitizedValue = currentValue.filter((item) =>
+      allowedItems.includes(item)
+    );
+
+    if (sanitizedValue.length !== currentValue.length) {
+      control.setValue(sanitizedValue);
+    }
+  }
+
 }
 
 export const passwordUpdateValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
@@ -347,3 +376,5 @@ export const passwordUpdateValidator: ValidatorFn = (control: AbstractControl): 
 
   return null;
 };
+
+
