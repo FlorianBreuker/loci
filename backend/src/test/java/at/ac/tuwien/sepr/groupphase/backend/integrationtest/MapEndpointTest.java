@@ -29,6 +29,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -96,14 +97,14 @@ public class MapEndpointTest implements TestData {
         post.setAuthor(friendUser);
         post.setContent("I have friends");
         post.setImage(image);
-        post.setCreatedAt(LocalDateTime.now());
+        post.setCreatedAt(OffsetDateTime.now());
         postRepository.save(post);
     }
 
     @Test
     public void givenUserWithFriends_whenFetchFriendsMap_then200AndPinsReturned() throws Exception {
-        String fromDate = LocalDateTime.now().minusDays(1).toString();
-        String toDate = LocalDateTime.now().plusDays(1).toString();
+        String fromDate = OffsetDateTime.now().minusDays(1).toString();
+        String toDate = OffsetDateTime.now().plusDays(1).toString();
 
         MvcResult mvcResult = this.mockMvc.perform(MockMvcRequestBuilders.get(MAP_BASE_URI + "/friends")
                 .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES))
@@ -134,8 +135,8 @@ public class MapEndpointTest implements TestData {
 
     @Test
     public void givenUserWithNoFriends_whenFetchFriendsMap_then200AndNoPinsReturned() throws Exception {
-        String fromDate = LocalDateTime.now().minusDays(1).toString();
-        String toDate = LocalDateTime.now().plusDays(1).toString();
+        String fromDate = OffsetDateTime.now().minusDays(1).toString();
+        String toDate = OffsetDateTime.now().plusDays(1).toString();
 
         MvcResult mvcResult = this.mockMvc.perform(MockMvcRequestBuilders.get(MAP_BASE_URI + "/friends")
                 .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken("friend", USER_ROLES))
@@ -164,8 +165,8 @@ public class MapEndpointTest implements TestData {
     @Test
     public void givenQueryStringTooLong_whenFetchFriendsMap_then400ValidationError() throws Exception {
         String longQueryString = "a".repeat(256);
-        String fromDate = LocalDateTime.now().minusDays(1).toString();
-        String toDate = LocalDateTime.now().toString();
+        String fromDate = OffsetDateTime.now().minusDays(1).toString();
+        String toDate = OffsetDateTime.now().toString();
 
         MvcResult mvcResult = this.mockMvc.perform(MockMvcRequestBuilders.get(MAP_BASE_URI + "/friends")
                 .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES))
@@ -183,7 +184,7 @@ public class MapEndpointTest implements TestData {
 
     @Test
     public void givenMissingFromDate_whenFetchFriendsMap_then400ValidationError() throws Exception {
-        String toDate = LocalDateTime.now().toString();
+        String toDate = OffsetDateTime.now().toString();
 
         MvcResult mvcResult = this.mockMvc.perform(MockMvcRequestBuilders.get(MAP_BASE_URI + "/friends")
                 .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES))
@@ -200,7 +201,7 @@ public class MapEndpointTest implements TestData {
 
     @Test
     public void givenMissingToDate_whenFetchFriendsMap_then400ValidationError() throws Exception {
-        String fromDate = LocalDateTime.now().minusDays(1).toString();
+        String fromDate = OffsetDateTime.now().minusDays(1).toString();
 
         MvcResult mvcResult = this.mockMvc.perform(MockMvcRequestBuilders.get(MAP_BASE_URI + "/friends")
                 .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES))
@@ -217,8 +218,8 @@ public class MapEndpointTest implements TestData {
 
     @Test
     public void givenFromDateAfterToDate_whenFetchFriendsMap_then400ValidationError() throws Exception {
-        String fromDate = LocalDateTime.now().plusDays(1).toString();
-        String toDate = LocalDateTime.now().toString();
+        String fromDate = OffsetDateTime.now().plusDays(1).toString();
+        String toDate = OffsetDateTime.now().toString();
 
         MvcResult mvcResult = this.mockMvc.perform(MockMvcRequestBuilders.get(MAP_BASE_URI + "/friends")
                 .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES))

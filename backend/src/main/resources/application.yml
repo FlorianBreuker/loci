@@ -27,6 +27,11 @@ spring:
     multipart:
       max-file-size: 32MB
       max-request-size: 32MB
+  task:
+    scheduling:
+      shutdown:
+        await-termination: true
+        await-termination-period: 10s
 
 security:
   auth:
@@ -72,6 +77,11 @@ imgbb:
   api:
     url: https://api.imgbb.com/1/upload
     key: ${IMGBB_API_KEY}
+
+gemini:
+  api:
+    url: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
+    key: ${GEMINI_API_KEY}
 
 ---
 spring:

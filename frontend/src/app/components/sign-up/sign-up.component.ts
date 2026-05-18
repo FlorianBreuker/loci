@@ -31,7 +31,7 @@ import {Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {finalize} from 'rxjs/operators';
 import {UserService} from "../../services/user.service";
-import { LoadingFullComponent } from '../loading-full/loading-full.component';
+import {LoadingFullComponent} from '../loading-full/loading-full.component';
 
 @Component({
   selector: 'app-sign-up',
@@ -187,23 +187,7 @@ export class SignUpComponent implements OnInit {
             autoClose: 5000
           }).subscribe();
         },
-        error: (err) => {
-          let displayMessage = 'An unknown error occurred';
-
-          if (err.error && typeof err.error === 'object') {
-            if (Array.isArray(err.error.errors) && err.error.errors.length > 0) {
-              displayMessage = err.error.errors.join(', ');
-            } else if (err.error.message) {
-              displayMessage = err.error.message;
-            }
-          } else if (typeof err.error === 'string') {
-            displayMessage = err.error;
-          }
-          this.notifications.open(displayMessage, {
-            label: 'Authentication:',
-            appearance: 'negative',
-            autoClose: 5000
-          }).subscribe();
+        error: () => {
         }
       });
   }

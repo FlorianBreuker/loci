@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
 
 @RestController
 @RequestMapping(value = "/api/v1/posts")
@@ -53,5 +55,13 @@ public class PostEndpoint {
     public PostDetailedDto getById(@PathVariable("id") Long id) throws NotFoundException {
         LOGGER.info("GET /api/v1/posts/{}", id);
         return postService.getPost(id);
+    }
+
+    @Secured("ROLE_USER")
+    @GetMapping("/feed")
+    public List<FeedPostDto> getFeed(Authentication authentication) {
+        String username = authentication.getName();
+        LOGGER.info("GET /api/v1/posts/feed for user {}", username);
+        return postService.getFollowedFeed(username);
     }
 }

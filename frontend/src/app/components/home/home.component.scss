@@ -1,29 +1,120 @@
-/* Created with AI-support */
-
-.jumbotron {
-  background: none
+//Created with AI-Support
+:host {
+  display: block;
+  width: 100%;
 }
-.profile-header {
+
+.feed-page {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1.5rem 0.75rem 5rem;
+}
+
+.feed-card {
+  width: 100%;
+  padding: 0;
+}
+
+.feed-page-header {
+  margin: 0 0 1rem;
+  display: block;
+}
+
+.feed-title-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.feed-header-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 1rem;
-  padding: 1.5rem 0.5rem;
+  justify-content: flex-end;
 }
 
-.profile-meta {
-  display: flex;
-  align-items: center;
+.feed-title-row h2 {
+  margin: 0;
+  min-width: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.feed-title-row [tuiSubtitle] {
+  margin-top: 0.25rem;
+  display: block;
+}
+
+.posts {
+  display: grid;
   gap: 1rem;
 }
 
-.profile-avatar {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 999px;
+.post-card {
+  display: grid;
+  row-gap: 1rem;
+  column-gap: 0.5rem;
+  width: 100%;
+  justify-self: center;
+  background: var(--tui-background-elevation-1);
+  border-radius: 0.75rem;
+}
+
+.post-head {
+  margin-bottom: 0.125rem;
+}
+
+.image-link img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  display: block;
+}
+
+.post-content {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.post-meta {
+  margin-top: 0.25rem;
+}
+
+.post-body {
+  padding-inline: 0.125rem;
+}
+
+.loading {
+  min-height: 8rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  background: var(--tui-background-elevation-2);
+}
+
+.state {
+  color: var(--tui-text-secondary);
+  background: var(--tui-background-neutral-1);
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  line-height: 1.35;
+}
+
+.refresh-btn {
+  min-inline-size: 2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  opacity: 0.8;
+}
+
+.refresh-btn:hover {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .feed-page {
+    padding-inline: 0.75rem;
+  }
 }

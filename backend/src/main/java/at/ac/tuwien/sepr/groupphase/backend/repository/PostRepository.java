@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
@@ -9,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,8 +36,8 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         """)
     List<MapPostPinDto> findFriendsPostsAsPins(
         @Param("username") String username,
-        @Param("fromDate") LocalDateTime fromDate,
-        @Param("toDate") LocalDateTime toDate
+        @Param("fromDate") OffsetDateTime fromDate,
+        @Param("toDate") OffsetDateTime toDate
     );
 
     @Query("""
@@ -54,10 +55,30 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                 AND p.createdAt BETWEEN :fromDate AND :toDate
         """)
     List<MapPostPinDto> findAllPostsAsPins(
-        @Param("fromDate") LocalDateTime fromDate,
-        @Param("toDate") LocalDateTime toDate,
+        @Param("fromDate") OffsetDateTime fromDate,
+        @Param("toDate") OffsetDateTime toDate,
         Pageable pageable
     );
+
+    @Query("""
+            SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto(
+                p.id,
+                p.content,
+                p.createdAt,
+                i.mediumUrl,
+                a.username,
+                a.displayName,
+                a.avatarUrl
+            )
+            FROM ApplicationUser u
+            JOIN u.following f
+            JOIN f.posts p
+            JOIN p.author a
+            LEFT JOIN p.image i
+            WHERE LOWER(u.username) = LOWER(:username)
+            ORDER BY p.createdAt DESC
+        """)
+    List<FeedPostDto> findFollowedFeedByRecency(@Param("username") String username);
 
     /**
      * Finds a post by their id.

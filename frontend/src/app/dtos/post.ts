@@ -17,10 +17,14 @@ export interface PostDetailed {
   iso?: string;
   latitude?: string;
   longitude?: string;
-  accuracy?: LocationAccuracy;
+  locationAccuracy?: LocationAccuracy;
   content?: string;
   imageCreatedAt?: Date;
   imageUrl: string;
+
+  username: string;
+  displayName: string;
+  avatarUrl: string;
 }
 
 export interface PostCreate {
