@@ -210,12 +210,14 @@
           formControlName="preferences"
           [items]="availablePreferences"
         />
+        <tui-error formControlName="preferences" />
 
         <label tuiLabel>Locations</label>
         <tui-filter
           formControlName="locations"
           [items]="availableLocations"
         />
+        <tui-error formControlName="locations" />
         <footer>
           <button
             appearance="secondary"
