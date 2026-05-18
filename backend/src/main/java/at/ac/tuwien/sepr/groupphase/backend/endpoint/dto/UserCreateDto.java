@@ -24,9 +24,8 @@ public record UserCreateDto(
     @Size(max = 1000, message = "Biography must be under 1000 characters")
     String biography,
 
-    @NotNull(message = "Preferences must not be null")
     String[] preferences,
-    @NotNull(message = "Locations must not be null")
+
     String[] locations,
 
     MultipartFile avatar

@@ -155,13 +155,17 @@ public class UserServiceImpl implements UserService {
         ApplicationUser newUser = userMapper.userCreateToEntity(userCreateDto);
 
         List<Tag> userTags = new ArrayList<>();
-        userTags.addAll(Arrays.stream(userCreateDto.locations())
-            .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
-            .toList());
+        if (userCreateDto.locations() != null) {
+            userTags.addAll(Arrays.stream(userCreateDto.locations())
+                .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
+                .toList());
+        }
 
-        userTags.addAll(Arrays.stream(userCreateDto.preferences())
-            .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
-            .toList());
+        if (userCreateDto.preferences() != null) {
+            userTags.addAll(Arrays.stream(userCreateDto.preferences())
+                .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
+                .toList());
+        }
 
         newUser.setPreferences(userTags);
 

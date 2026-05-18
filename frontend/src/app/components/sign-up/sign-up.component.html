@@ -205,17 +205,19 @@
             <span tuiSubtitle>Choose what you want to explore</span>
           </h2>
         </header>
-        <label tuiLabel>Genres</label>
+        <label tuiLabel>Genres (Select at least 3)</label>
         <tui-filter
           formControlName="preferences"
           [items]="availablePreferences"
         />
+        <tui-error formControlName="preferences" />
 
-        <label tuiLabel>Locations</label>
+        <label tuiLabel>Locations (Select at least 3)</label>
         <tui-filter
           formControlName="locations"
           [items]="availableLocations"
         />
+        <tui-error formControlName="locations" />
         <footer>
           <button
             appearance="secondary"
