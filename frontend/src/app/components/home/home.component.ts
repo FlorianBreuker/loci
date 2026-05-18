@@ -3,6 +3,7 @@ import {TuiButton, TuiCell, TuiIcon, TuiLoader, TuiTitle} from '@taiga-ui/core';
 import {TuiCardLarge, TuiHeader} from '@taiga-ui/layout';
 import {PostFeed} from '../../dtos/post-feed';
 import {AuthService} from '../../services/auth.service';
+import {DateTimeFormatService} from '../../services/date-time-format.service';
 import {PostService} from '../../services/post.service';
 import {UserService} from '../../services/user.service';
 import {UserOverviewComponent} from '../shared/user-overview/user-overview.component';
@@ -25,6 +26,7 @@ export class HomeComponent implements OnInit {
 
   constructor(
     private authService: AuthService,
+    private dateTimeFormatService: DateTimeFormatService,
     private userService: UserService,
     private postService: PostService
   ) {
@@ -54,32 +56,11 @@ export class HomeComponent implements OnInit {
   }
 
   formatDateLabel(createdAt: string): string {
-    const date = new Date(createdAt);
-    const now = new Date();
-    const postDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diffDays = Math.floor((today.getTime() - postDay.getTime()) / 86400000);
-
-    if (diffDays === 0) {
-      return 'Today';
-    }
-    if (diffDays === 1) {
-      return 'Yesterday';
-    }
-
-    return new Intl.DateTimeFormat('de-AT', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    }).format(date);
+    return this.dateTimeFormatService.formatDateLabel(createdAt);
   }
 
   formatTime(createdAt: string): string {
-    return new Intl.DateTimeFormat('de-AT', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
-    }).format(new Date(createdAt));
+    return this.dateTimeFormatService.formatTime(createdAt);
   }
 
   private reloadProfile(): void {
