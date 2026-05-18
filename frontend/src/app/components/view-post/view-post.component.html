@@ -2,7 +2,7 @@
   <app-loading-full/>
 }
 
-<div class="row g-3">
+<div class="row">
   <div class="col-12 col-lg-9">
     <div
       class="bg-black rounded-4 overflow-hidden d-flex align-items-center justify-content-center"
@@ -54,15 +54,20 @@
       }
     </div>
 
-    <!-- Map -->
-    <div
-      class="bg-black rounded-4 overflow-hidden"
-      style="height: 200px; min-width: 200px;"
-    >
-      <div #mapContainer style="height: 200px; width: 100%;"></div>
-    </div>
+    @if (this.post.value()?.locationAccuracy !== LocationAccuracy.HIDDEN) {
+      <div
+        class="bg-black rounded-4 overflow-hidden"
+        style="height: 200px; min-width: 200px;"
+      >
+        <div #viewPostMap style="height: 200px; width: 100%;"></div>
+      </div>
+    } @else {
+      <div class="text-center text-white-50 py-5 rounded-4">
+        Location is hidden.
+      </div>
+    }
 
-    <!-- Date and Info Button Container -->
+
     <div class="d-flex align-items-center justify-content-between gap-2 px-1">
       <div class="d-flex align-items-center gap-2">
         <tui-icon icon="@tui.calendar" class="text-secondary" tuiTooltip="Created at"/>
@@ -124,7 +129,6 @@
       </div>
     </ng-template>
 
-    <!-- Post description -->
     @if (post.value()?.content) {
       <p
         class="px-1 text-body description overflow-y-auto"

@@ -53,16 +53,15 @@ public class PostValidator {
         LOGGER.trace("validateForEdit({})", post);
         List<String> validationErrors = new ArrayList<>();
 
-        if (post.latitude() > 180 || post.latitude() < 0) {
-            validationErrors.add("Latitude must be between 0 and 180");
+        if (post.latitude() != null && (post.latitude() > 180 || post.latitude() < -180)) {
+            validationErrors.add("Latitude must be between -180 and 180");
         }
 
-        if (post.longitude() > 180 || post.longitude() < 0) {
-            validationErrors.add("Longitude must be between 0 and 180");
+        if (post.longitude() != null && (post.longitude() > 180 || post.longitude() < -180)) {
+            validationErrors.add("Longitude must be between -180 and 180");
         }
 
-        if (post.imageCreatedAt() != null && post.imageCreatedAt().isAfter(OffsetDateTime.now()))
-        {
+        if (post.imageCreatedAt() != null && post.imageCreatedAt().isAfter(OffsetDateTime.now())) {
             validationErrors.add("Image could not be taken in the future");
         }
 

@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {HttpClient} from '@angular/common/http';
 import {Globals} from '../global/globals';
-import { PostDetailed, PostSummary } from '../dtos/post';
+import {PostDetailed, PostEdit, PostSummary} from '../dtos/post';
 import {PostFeed} from '../dtos/post-feed';
 
 @Injectable({
@@ -15,7 +15,8 @@ export class PostService {
   constructor(
     private httpClient: HttpClient,
     private globals: Globals
-  ) {}
+  ) {
+  }
 
   /**
    * Create a new post in the system.
@@ -24,19 +25,32 @@ export class PostService {
    * @return an Observable for the created post
    */
   create(post: FormData
-  ): Observable<PostSummary>{
+  ): Observable<PostSummary> {
     return this.httpClient.post<PostSummary>(`${this.postBaseUri}`, post);
   }
 
-    /**
-     * Loads specific post from the backend
-     *
-     * @param id of post to load
-     */
-    getById(id: number): Observable<PostDetailed> {
-      console.log('Load post details for ' + id);
-      return this.httpClient.get<PostDetailed>(this.postBaseUri + '/' + id);
-    }
+  /**
+   * Update an existing post in the system.
+   *
+   * @param id the id of the post
+   * @param post the data for the post that should be edited
+   * @return an Observable for the edited post
+   */
+  update(id: number, post: PostEdit
+  ): Observable<PostSummary> {
+    return this.httpClient.patch<PostSummary>(this.postBaseUri + '/' + id, post);
+  }
+
+
+  /**
+   * Loads specific post from the backend
+   *
+   * @param id of post to load
+   */
+  getById(id: number): Observable<PostDetailed> {
+    console.log('Load post details for ' + id);
+    return this.httpClient.get<PostDetailed>(this.postBaseUri + '/' + id);
+  }
 
   /**
    * Load feed entries from followed users, newest first.
