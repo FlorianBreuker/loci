@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
@@ -58,6 +59,26 @@ public interface PostRepository extends JpaRepository<Post, Long> {
         @Param("toDate") OffsetDateTime toDate,
         Pageable pageable
     );
+
+    @Query("""
+            SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto(
+                p.id,
+                p.content,
+                p.createdAt,
+                i.mediumUrl,
+                a.username,
+                a.displayName,
+                a.avatarUrl
+            )
+            FROM ApplicationUser u
+            JOIN u.following f
+            JOIN f.posts p
+            JOIN p.author a
+            LEFT JOIN p.image i
+            WHERE LOWER(u.username) = LOWER(:username)
+            ORDER BY p.createdAt DESC
+        """)
+    List<FeedPostDto> findFollowedFeedByRecency(@Param("username") String username);
 
     /**
      * Finds a post by their id.

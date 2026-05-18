@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationResult;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
@@ -170,5 +171,12 @@ public class PostServiceImpl implements PostService {
             post.getImage().getLocationAccuracy(),
             post.getImage().getCreatedAt(),
             post.getImage().getImageUrl());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<FeedPostDto> getFollowedFeed(String username) {
+        LOGGER.debug("getFollowedFeed({})", username);
+        return postRepository.findFollowedFeedByRecency(username);
     }
 }

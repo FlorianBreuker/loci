@@ -249,7 +249,7 @@ export class UploadComponent implements OnDestroy {
   private initMap(): void {
     const lat = this.form.value.latitude ?? 48.19866529820715;
     const lng = this.form.value.longitude ?? 16.368457232991677;
-    const hasCoords = this.form.value.latitude !== null && this.form.value.longitude !== null;
+    const hasCoords = this.form.value.latitude != null && this.form.value.longitude != null;
 
     if (this.map) {
       this.map.setView([lat, lng], hasCoords ? 13 : 3);
@@ -284,12 +284,12 @@ export class UploadComponent implements OnDestroy {
       }
     });
 
-  if (hasCoords) {
-    this.createOrUpdateMarker(lat, lng);
-  }
+    if (hasCoords) {
+      this.createOrUpdateMarker(lat, lng);
+    }
 
-  this.map.invalidateSize();
-}
+    this.map.invalidateSize();
+  }
 
   private updateLocation(lat: number, lng: number): void {
     this.form.patchValue({
