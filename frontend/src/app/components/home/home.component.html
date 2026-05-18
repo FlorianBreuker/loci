@@ -1,8 +1,64 @@
-<div class="container">
-  <div class="profile-header">
-    <div class="profile-meta">
-      <h1 class="display-4">Welcome, {{ displayName() }}</h1>
+<div class="content-container feed-page">
+  <header class="feed-page-header" tuiHeader>
+    <div class="feed-title-row">
+      <h2 tuiTitle>
+        Feed
+        <span tuiSubtitle>Newest posts from accounts you follow</span>
+      </h2>
+      <div class="feed-header-actions">
+        <button
+          (click)="reloadFeed()"
+          appearance="flat"
+          aria-label="Refresh feed"
+          class="refresh-btn"
+          size="s"
+          tuiButton
+          type="button">
+          <tui-icon icon="@tui.refresh-cw"/>
+        </button>
+      </div>
     </div>
-  </div>
-</div>
+  </header>
 
+  <section class="feed-card">
+    @if (loadingFeed()) {
+      <div class="loading">
+        <tui-loader size="l"/>
+      </div>
+    } @else if (feedError()) {
+      <div class="state" tuiCell="m">{{ feedError() }}</div>
+    } @else if (feedPosts().length === 0) {
+      @if (followingCount() === 0) {
+        <div class="state" tuiCell="m">You are not following anyone yet. Follow accounts to build your feed.</div>
+      } @else {
+        <div class="state" tuiCell="m">No posts from the accounts you follow yet.</div>
+      }
+    } @else {
+      <section class="posts">
+        @for (post of feedPosts(); track post.id) {
+          <article appearance="floating" class="post-card" tuiCardLarge>
+            <header class="post-head">
+              <app-user-overview
+                [avatarUrl]="post.authorAvatarUrl || ''"
+                [displayName]="post.authorDisplayName || post.authorUsername"
+                [username]="post.authorUsername"
+                size="s"
+              />
+            </header>
+            <div class="image-link">
+              <img [src]="post.imageUrl" alt="Feed post image"/>
+            </div>
+            <div class="post-body" tuiCell="m">
+              <div class="post-content" tuiTitle>
+                {{ post.content }}
+                <div class="post-meta" tuiSubtitle>
+                  {{ formatDateLabel(post.createdAt) }} | {{ formatTime(post.createdAt) }}
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+    }
+  </section>
+</div>
