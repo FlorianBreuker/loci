@@ -3,8 +3,10 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TagRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TagService;
+import at.ac.tuwien.sepr.groupphase.backend.service.validator.TagValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -20,14 +22,17 @@ public class TagServiceImpl implements TagService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TagRepository tagRepository;
+    private final TagValidator tagValidator;
 
-    public TagServiceImpl(TagRepository tagRepository) {
+    public TagServiceImpl(TagRepository tagRepository, TagValidator tagValidator) {
         this.tagRepository = tagRepository;
+        this.tagValidator = tagValidator;
     }
 
     @Override
     @Transactional
-    public Tag getOrCreateTag(String tagName, TagType type) {
+    public Tag getOrCreateTag(String tagName, TagType type) throws ValidationException {
+        tagValidator.validateForCreate(tagName);
         if (tagName == null) {
             return null;
         }

@@ -54,7 +54,7 @@ public class PostEndpoint {
     }
 
     @Secured("ROLE_USER")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PatchMapping("/{id}")
     public PostSummaryDto edit(@PathVariable("id") Long id, @Valid @RequestBody PostEditDto postEditDto, @AuthenticationPrincipal String username)
         throws ValidationException, ConflictException {
