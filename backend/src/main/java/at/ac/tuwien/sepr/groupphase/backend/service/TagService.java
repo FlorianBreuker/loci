@@ -15,9 +15,11 @@ public interface TagService {
     Tag getOrCreateTag(String tagName, TagType type);
 
     /**
-     * Retrieves all tags available to the user.
+     * Retrieves the recently popular tags.
      *
+     * @param days the period
+     * @param limit how many tags to retrieve
      * @return all available tags
      */
-    PreferencesLocationDto getOptions();
+    PreferencesLocationDto getOptions(int days, int limit);
 }
