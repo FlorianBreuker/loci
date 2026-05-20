@@ -4,6 +4,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.post.PostEditDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -19,7 +21,16 @@ public interface PostService {
      * @return a summary of the created post
      */
     PostSummaryDto createPost(PostCreateDto postCreateDto, String username)
-            throws ValidationException, UsernameNotFoundException;
+        throws ValidationException, UsernameNotFoundException;
+
+    /**
+     * Edit an existing post.
+     *
+     * @param postEditDto the updated data of the post
+     * @return a summary of the updated post
+     */
+    PostSummaryDto editPost(Long id, PostEditDto postEditDto, String username)
+        throws ValidationException, ConflictException;
 
     /**
      * Get a single post entry by id.

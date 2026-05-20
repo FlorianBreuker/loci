@@ -43,7 +43,7 @@ public interface TestData {
         }
     };
 
-    String TEST_POST_CONTENT = "This is a beautiful test post!";
+    String TEST_POST_CONTENT = "This is a beautiful test post! ~zuhause #fortnite";
     String TEST_POST_ADVERTISER = "Test Advertiser Inc.";
 
     // EXIF & Location Constants

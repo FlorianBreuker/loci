@@ -1,20 +1,3 @@
-[data-appearance~='taiga']:not([data-size='s']) {
-    overflow: visible !important; // allow button to render outside the box
-
-    @media (min-width: 768px) {
-        max-width: 1600px !important;
-        width: 90vw !important;
-        height: auto !important;
-        max-height: 95vh !important;
-    }
-
-    [tuibuttonx] {
-        position: fixed;
-        top: 16px;
-        right: 16px;
-    }
-}
-
 .leaflet-control-zoom a {
   width: 24px !important;
   height: 24px !important;
@@ -23,14 +6,14 @@
 }
 
 [tuiOption].deleteButton {
-    color: var(--tui-status-negative) !important;
+  color: var(--tui-status-negative) !important;
 
-    &:hover {
-        background: var(--tui-status-negative-pale) !important;
-        color: var(--tui-status-negative) !important;
-    }
+  &:hover {
+    background: var(--tui-status-negative-pale) !important;
+    color: var(--tui-status-negative) !important;
+  }
 }
 
-.description{
-    color: var(--tui-text-primary) !important;
+.description {
+  color: var(--tui-text-primary) !important;
 }
