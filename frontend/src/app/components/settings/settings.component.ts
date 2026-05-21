@@ -134,7 +134,7 @@ export class SettingsComponent implements OnInit {
 
   ngOnInit() {
     // Getting tags from backend
-    this.userService.getTags()
+    this.userService.getTags(20, 30)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((options) => {
         this.availablePreferences = options.preferences ?? [];
