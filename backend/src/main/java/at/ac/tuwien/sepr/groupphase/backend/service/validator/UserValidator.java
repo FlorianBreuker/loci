@@ -147,13 +147,13 @@ public class UserValidator {
 
             String normalized = tag.trim();
 
-            if (!tagRepository.existsByNameAndType(normalized, expectedType)) {
+            if (!normalized.matches("[\\p{L}\\p{N} ]+")) {
                 unknownTags.add(normalized);
             }
         }
 
         if (!unknownTags.isEmpty()) {
-            errors.add(fieldName + " contains unknown tags: " + String.join(", ", unknownTags));
+            errors.add(fieldName + " contains tags with special characters: " + String.join(", ", unknownTags));
         }
 
         if (containsEmptyValue) {
