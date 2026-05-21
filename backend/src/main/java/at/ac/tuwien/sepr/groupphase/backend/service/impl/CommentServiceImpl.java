@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentThreadDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Comment;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -32,6 +34,7 @@ public class CommentServiceImpl implements CommentService {
     private final CommentMapper commentMapper;
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
+    private final int defaultMaxCommentDepth = 100;
 
     public CommentServiceImpl(ApplicationUserRepository userRepository, CommentMapper commentMapper, PostRepository postRepository, CommentRepository commentRepository) {
         this.userRepository = userRepository;
@@ -99,5 +102,50 @@ public class CommentServiceImpl implements CommentService {
         comment.getPost().removeComment(comment);
 
         commentRepository.delete(comment);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CommentThreadDto> getCommentsByPost(Long id, Integer depth) throws ValidationException {
+        LOGGER.trace("getCommentsByPost id:({})", id);
+
+        validateDepth(depth);
+
+        int resolvedDepth = depth == null ? defaultMaxCommentDepth : depth;
+
+        if (!postRepository.existsById(id)) {
+            throw new NotFoundException("No post found with id: " + id);
+        }
+
+        return commentRepository.findByPostIdAndParentIsNullOrderByCreatedAtAsc(id).stream()
+            .map(comment -> commentMapper.commentEntityToThreadDto(comment, resolvedDepth))
+            .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CommentThreadDto> getCommentReplies(Long id, Integer depth) throws ValidationException {
+        LOGGER.trace("getCommentsByComments id:({})", id);
+
+        validateDepth(depth);
+
+        int resolvedDepth = depth == null ? defaultMaxCommentDepth : depth;
+
+        Comment comment = commentRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("No comment found with id: " + id));
+
+        return comment.getReplies().stream()
+            .sorted(Comparator.comparing(Comment::getCreatedAt))
+            .map(replies -> commentMapper.commentEntityToThreadDto(replies, resolvedDepth))
+            .toList();
+    }
+
+    private void validateDepth(Integer replyLimit) throws ValidationException {
+        if (replyLimit != null && replyLimit <= 0) {
+            throw new ValidationException(
+                "Validation of comment depth failed",
+                List.of("Depth must be greater than 0")
+            );
+        }
     }
 }

@@ -2,10 +2,13 @@ package at.ac.tuwien.sepr.groupphase.backend.service.mapper;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentThreadDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Comment;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 
 @Component
 public class CommentMapper {
@@ -25,6 +28,22 @@ public class CommentMapper {
             comment.getAuthor().getUsername(),
             comment.getPost().getId(),
             comment.getParent() == null ? null : comment.getParent().getId()
+        );
+    }
+
+    public CommentThreadDto commentEntityToThreadDto(Comment comment, Integer depth) {
+        return new CommentThreadDto(
+            comment.getId(),
+            comment.getContent(),
+            comment.getCreatedAt(),
+            comment.getAuthor().getUsername(),
+            comment.getPost().getId(),
+            depth <= 0
+                ? List.of()
+                : comment.getReplies().stream()
+                .sorted(Comparator.comparing(Comment::getCreatedAt).reversed())
+                .map(reply -> commentEntityToThreadDto(reply, depth - 1))
+                .toList()
         );
     }
 }

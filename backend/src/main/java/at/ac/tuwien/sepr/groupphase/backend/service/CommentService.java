@@ -2,8 +2,11 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentThreadDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+
+import java.util.List;
 
 public interface CommentService {
 
@@ -26,4 +29,23 @@ public interface CommentService {
      */
     void delete(String username, long id);
 
+    /**
+     * fetches the comments and their replies till the depth.
+     *
+     * @param id post of which to retrieve the comments
+     * @param depth the depth of the replies to fetch
+     * @return the comments and their replies of the post
+     * @throws ValidationException if depth < 1
+     */
+    List<CommentThreadDto> getCommentsByPost(Long id, Integer depth) throws ValidationException;
+
+    /**
+     * fetches the replies of a comment till the depth.
+     *
+     * @param id comment of which to retrieve the replies
+     * @param depth the depth of the replies to fetch
+     * @return the replies of the comment
+     * @throws ValidationException if depth < 1
+     */
+    List<CommentThreadDto> getCommentReplies(Long id, Integer depth) throws ValidationException;
 }
