@@ -178,9 +178,6 @@ export class SettingsComponent implements OnInit {
   }
 
   saveProfile(): void {
-    this.sanitizePreferences();
-    this.sanitizeLocations();
-
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
       return;
@@ -325,35 +322,6 @@ export class SettingsComponent implements OnInit {
 
       return values.map(value => itemByNormalizedValue.get(value.trim().toLowerCase()) ?? value);
     }
-
-  sanitizePreferences(): void {
-    this.sanitizeSelection(
-      this.profileForm.controls.preferences,
-      this.availablePreferences
-    );
-  }
-
-  sanitizeLocations(): void {
-    this.sanitizeSelection(
-      this.profileForm.controls.locations,
-      this.availableLocations
-    );
-  }
-
-  private sanitizeSelection(
-    control: FormControl<string[] | null>,
-    allowedItems: readonly string[]
-  ): void {
-    const currentValue = control.value ?? [];
-
-    const sanitizedValue = currentValue.filter((item) =>
-      allowedItems.includes(item)
-    );
-
-    if (sanitizedValue.length !== currentValue.length) {
-      control.setValue(sanitizedValue);
-    }
-  }
 
 }
 

@@ -197,35 +197,6 @@ export class SignUpComponent implements OnInit {
     this.signUpForm.controls.avatar.setValue(null);
     this.signUpForm.controls.avatar.markAsTouched();
   }
-
-  sanitizePreferences(): void {
-    this.sanitizeSelection(
-      this.signUpForm.controls.preferences,
-      this.availablePreferences
-    );
-  }
-
-  sanitizeLocations(): void {
-    this.sanitizeSelection(
-      this.signUpForm.controls.locations,
-      this.availableLocations
-    );
-  }
-
-  private sanitizeSelection(
-    control: FormControl<string[] | null>,
-    allowedItems: readonly string[]
-  ): void {
-    const currentValue = control.value ?? [];
-
-    const sanitizedValue = currentValue.filter((item) =>
-      allowedItems.includes(item)
-    );
-
-    if (sanitizedValue.length !== currentValue.length) {
-      control.setValue(sanitizedValue);
-    }
-  }
 }
 
 export const passwordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
