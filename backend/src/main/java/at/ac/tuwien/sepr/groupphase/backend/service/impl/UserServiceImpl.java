@@ -282,9 +282,9 @@ public class UserServiceImpl implements UserService {
                 .toList());
         }
         LOGGER.debug("updateProfile usertags({})", userTags);
-        if (userProfileUpdateDto.locations() != null && userProfileUpdateDto.preferences() != null) {
-            user.setPreferences(userTags);
-        }
+
+        user.setPreferences(userTags);
+
 
         userRepository.save(user);
         return userMapper.userEntityToUserProfileDto(user);
