@@ -54,7 +54,6 @@ public class CommentServiceImpl implements CommentService {
         Comment comment = commentMapper.commentCreateDtoToEntity(commentCreateDto);
 
         comment.setAuthor(author);
-        comment.setPost(post);
 
         if (commentCreateDto.parentId() != null) {
             Comment parent = commentRepository.findById(commentCreateDto.parentId())
@@ -68,7 +67,9 @@ public class CommentServiceImpl implements CommentService {
                 );
             }
 
-            comment.setParent(parent);
+            parent.addReply(comment);
+        } else {
+            post.addComment(comment);
         }
 
         Comment savedComment = commentRepository.save(comment);
@@ -84,9 +85,18 @@ public class CommentServiceImpl implements CommentService {
         Comment comment = commentRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("No comment found with id: " + id));
 
-        if (!comment.getAuthor().getUsername().equalsIgnoreCase(username)) {
+        boolean isCommentAuthor = comment.getAuthor().getUsername().equalsIgnoreCase(username);
+        boolean isPostAuthor = comment.getPost().getAuthor().getUsername().equalsIgnoreCase(username);
+
+        if (!isCommentAuthor && !isPostAuthor) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to delete this comment");
         }
+
+        if (comment.getParent() != null) {
+            comment.getParent().removeReply(comment);
+        }
+
+        comment.getPost().removeComment(comment);
 
         commentRepository.delete(comment);
     }

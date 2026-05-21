@@ -45,7 +45,7 @@ public class CommentEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/{id}")
-    public void delete(@AuthenticationPrincipal String username, @PathVariable("id") Long id){
+    public void delete(@AuthenticationPrincipal String username, @PathVariable("id") Long id) {
         commentService.delete(username, id);
     }
 }
