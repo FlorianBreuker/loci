@@ -355,6 +355,7 @@ public class DataGenerator {
                 PostTag postTag = new PostTag();
                 postTag.setPost(post);
                 postTag.setTag(tag);
+                postTag.setGenerated(true);
                 postTags.add(postTag);
             }
             post.setPostTags(postTags);
