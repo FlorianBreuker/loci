@@ -37,6 +37,7 @@ import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -142,7 +143,9 @@ public class PostServiceImpl implements PostService {
 
         Double exactLat = edit.latitude() != null ? edit.latitude() : imageMetadata.getLatitude();
         Double exactLon = edit.longitude() != null ? edit.longitude() : imageMetadata.getLongitude();
-        boolean coordsChanged = edit.latitude() != null || edit.longitude() != null;
+
+        boolean coordsChanged =
+            (edit.latitude() != null && !Objects.equals(edit.latitude(), imageMetadata.getLatitude())) || (edit.longitude() != null && !Objects.equals(edit.longitude(), imageMetadata.getLongitude()));
 
         LocationResult locationResult = applyLocationPrivacy(
             exactLat,
@@ -241,7 +244,7 @@ public class PostServiceImpl implements PostService {
             );
         }
 
-        Tag locTag = tagService.getOrCreateTag(locationResult.name(), TagType.LOCATION);
+        Tag locTag = tagService.getOrCreateTag(locationResult.name().replace(" ", "-"), TagType.LOCATION);
         PostTag locPostTag = new PostTag();
         locPostTag.setTag(locTag);
         locPostTag.setGenerated(true);
