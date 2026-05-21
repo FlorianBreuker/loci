@@ -174,6 +174,18 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
+    @Transactional
+    public List<PostDetailedDto> getAll() {
+        LOGGER.debug("getAll()");
+        List<Post> postsRaw = postRepository.findAll();
+        List<PostDetailedDto> allPostDetailedDto = new ArrayList<>();
+        for (Post post : postsRaw) {
+            allPostDetailedDto.add(postMapper.postEntityToPostDetailedDto(post));
+        }
+        return allPostDetailedDto;
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<FeedPostDto> getFollowedFeed(String username) {
         LOGGER.debug("getFollowedFeed({})", username);

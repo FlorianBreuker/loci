@@ -77,4 +77,11 @@ public class PostEndpoint {
         LOGGER.info("GET /api/v1/posts/feed for user {}", username);
         return postService.getFollowedFeed(username);
     }
+
+    @Secured("ROLE_ADMIN")
+    @GetMapping("/all")
+    public List<PostDetailedDto> getAllPosts() {
+        LOGGER.info("GET /api/v1/posts/all");
+        return postService.getAll();
+    }
 }

@@ -41,6 +41,13 @@ public interface PostService {
     PostDetailedDto getPost(Long id) throws NotFoundException;
 
     /**
+     * Get all posts.
+     *
+     * @return all the posts
+     */
+    List<PostDetailedDto> getAll();
+
+    /**
      * Get the feed for one user with posts from followed accounts only, sorted by recency.
      *
      * @param username authenticated username
