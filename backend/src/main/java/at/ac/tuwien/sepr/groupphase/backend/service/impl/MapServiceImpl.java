@@ -38,14 +38,14 @@ public class MapServiceImpl implements MapService {
     @Override
     public List<MapPostPinDto> getForYouPosts(String username, MapQueryDto query) throws ValidationException {
         mapValidator.validateMapQuery(query);
-        Pageable limit = PageRequest.of(0, 100);
+        Pageable limit = PageRequest.of(0, 500);
         return postRepository.findAllPostsAsPins(query.from(), query.to(), limit);
     }
 
     @Override
     public List<MapPostPinDto> getDiscoverPosts(String username, MapQueryDto query) throws ValidationException {
         mapValidator.validateMapQuery(query);
-        Pageable limit = PageRequest.of(0, 100);
+        Pageable limit = PageRequest.of(0, 500);
         return postRepository.findAllPostsAsPins(query.from(), query.to(), limit);
     }
 }
