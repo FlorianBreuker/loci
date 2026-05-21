@@ -113,8 +113,8 @@
             <span tuiSubtitle>Decide how you appear</span>
           </h2>
         </header>
-        <div class="row">
-          <div class="col-9">
+        <div class="d-flex align-items-center gap-3">
+          <div class="flex-grow-1">
             <label tuiInputFiles>
               <input
                 accept="image/*"
@@ -125,8 +125,9 @@
               />
             </label>
           </div>
+
           @if (avatarPreviewUrl) {
-            <div class="col-2">
+            <div class="flex-shrink-0">
               <div style="position: relative; display: inline-block;">
                 <div tuiAvatar size="l">
                   <picture>
@@ -142,7 +143,6 @@
                 >
                   Close
                 </button>
-
               </div>
             </div>
           }
@@ -219,7 +219,7 @@
             (blur)="sanitizePreferences()"
           />
 
-          <tui-input-chip *tuiItem />
+          <tui-input-chip *tuiItem/>
 
           <tui-data-list-wrapper
             *tuiDropdown
@@ -242,7 +242,7 @@
             (blur)="sanitizeLocations()"
           />
 
-          <tui-input-chip *tuiItem />
+          <tui-input-chip *tuiItem/>
 
           <tui-data-list-wrapper
             *tuiDropdown
