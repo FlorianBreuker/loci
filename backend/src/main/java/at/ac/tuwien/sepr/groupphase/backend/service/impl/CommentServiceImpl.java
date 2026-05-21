@@ -15,9 +15,11 @@ import at.ac.tuwien.sepr.groupphase.backend.service.CommentService;
 import at.ac.tuwien.sepr.groupphase.backend.service.mapper.CommentMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -72,5 +74,20 @@ public class CommentServiceImpl implements CommentService {
         Comment savedComment = commentRepository.save(comment);
 
         return commentMapper.commentEntityToCommentDto(savedComment);
+    }
+
+    @Override
+    @Transactional
+    public void delete(String username, long id) {
+        LOGGER.trace("delete({})", id);
+
+        Comment comment = commentRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("No comment found with id: " + id));
+
+        if (!comment.getAuthor().getUsername().equalsIgnoreCase(username)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to delete this comment");
+        }
+
+        commentRepository.delete(comment);
     }
 }

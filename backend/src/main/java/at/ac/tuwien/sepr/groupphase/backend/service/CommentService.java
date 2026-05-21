@@ -18,4 +18,12 @@ public interface CommentService {
      */
     CommentDetailDto create(String username, CommentCreateDto commentCreateDto) throws ValidationException, ConflictException;
 
+    /**
+     * Deletes a comment.
+     *
+     * @param username user that wants to delete the comment
+     * @param id the comment to delete
+     */
+    void delete(String username, long id);
+
 }
