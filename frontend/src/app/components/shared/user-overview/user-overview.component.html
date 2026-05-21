@@ -10,10 +10,10 @@
         <div tuiSubtitle>
             <a
                 tuiLink
-                [routerLink]="['/', { outlets: { primary: ['profile', username], dialog: null } }]"
+                [routerLink]="['/', { outlets: { primary: ['-', username], dialog: null } }]"
                 [style.text-decoration]="'none'"
             >
-                @{{ username }}
+                &#64;{{ username }}
             </a>
         </div>
     </div>
