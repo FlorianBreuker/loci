@@ -1,0 +1,116 @@
+package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
+
+import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Comment;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.CommentRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.CommentService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@ExtendWith(SpringExtension.class)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
+@Transactional
+public class CommentServiceTest implements TestData {
+
+    @Autowired
+    private CommentService commentService;
+
+    @Autowired
+    private CommentRepository commentRepository;
+
+    @Autowired
+    private PostRepository postRepository;
+
+    @Autowired
+    private ApplicationUserRepository userRepository;
+
+    private ApplicationUser testUser;
+    private Post testPost;
+
+    @BeforeEach
+    public void setup() {
+        commentRepository.deleteAll();
+        postRepository.deleteAll();
+        userRepository.deleteAll();
+
+        testUser = new ApplicationUser();
+        testUser.setEmail(DEFAULT_USER_EMAIL);
+        testUser.setUsername(DEFAULT_USER_USERNAME);
+        testUser.setDisplayName(DEFAULT_USER_USERNAME);
+        testUser.setPassword("password123");
+        testUser.setMemberSince(LocalDateTime.now());
+        testUser = userRepository.save(testUser);
+
+        Post post = new Post();
+        post.setContent(TEST_POST_CONTENT);
+        post.setCreatedAt(OffsetDateTime.now());
+        post.setAuthor(testUser);
+        testPost = postRepository.save(post);
+    }
+
+    @Test
+    public void givenValidComment_whenCreate_thenCommentIsSavedAndDtoReturned() throws Exception {
+        CommentCreateDto createDto = new CommentCreateDto(
+            TEST_COMMENT_CONTENT,
+            testPost.getId(),
+            null
+        );
+
+        CommentDetailDto result = commentService.create(testUser.getUsername(), createDto);
+
+        assertAll(
+            () -> assertNotNull(result.id()),
+            () -> assertEquals(TEST_COMMENT_CONTENT, result.content()),
+            () -> assertEquals(DEFAULT_USER_USERNAME, result.author()),
+            () -> assertEquals(testPost.getId(), result.postId()),
+            () -> assertNull(result.parentId()),
+            () -> assertNotNull(result.createdAt())
+        );
+
+        Comment savedComment = commentRepository.findById(result.id()).orElseThrow();
+
+        assertAll(
+            () -> assertEquals(TEST_COMMENT_CONTENT, savedComment.getContent()),
+            () -> assertEquals(testUser.getId(), savedComment.getAuthor().getId()),
+            () -> assertEquals(testPost.getId(), savedComment.getPost().getId()),
+            () -> assertNull(savedComment.getParent())
+        );
+    }
+
+
+    @Test
+    public void givenNonExistingPost_whenCreateComment_thenThrowsNotFoundException() {
+        CommentCreateDto createDto = new CommentCreateDto(
+            TEST_COMMENT_CONTENT,
+            -1L,
+            null
+        );
+
+        NotFoundException exception = assertThrows(
+            NotFoundException.class,
+            () -> commentService.create(testUser.getUsername(), createDto)
+        );
+
+        assertTrue(exception.getMessage().contains("No post found with id"));
+        assertEquals(0, commentRepository.count());
+    }
+}
