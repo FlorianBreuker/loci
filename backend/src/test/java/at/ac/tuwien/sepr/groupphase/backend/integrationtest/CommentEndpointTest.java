@@ -47,7 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 public class CommentEndpointTest implements TestData {
 
     private Post testPost;
-    private final ApplicationUser testUser = new ApplicationUser();
+    private ApplicationUser testUser;
     @Autowired
     private MockMvc mockMvc;
 
@@ -74,17 +74,18 @@ public class CommentEndpointTest implements TestData {
 
     @BeforeEach
     public void setup() {
+        commentRepository.deleteAll();
         postRepository.deleteAll();
         userRepository.deleteAll();
-        commentRepository.deleteAll();
         userRepository.flush();
 
+        testUser = new ApplicationUser();
         testUser.setEmail(DEFAULT_USER_EMAIL);
         testUser.setUsername(DEFAULT_USER_USERNAME);
         testUser.setDisplayName(DEFAULT_USER_USERNAME);
         testUser.setPassword("password123");
         testUser.setMemberSince(LocalDateTime.now());
-        userRepository.save(testUser);
+        testUser = userRepository.save(testUser);
 
         Post post = new Post();
         post.setContent(TEST_POST_CONTENT);
@@ -106,7 +107,6 @@ public class CommentEndpointTest implements TestData {
                 .content(jsonMapper.writeValueAsString(createDto))
                 .header(securityProperties.getAuthHeader(),
                     jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES)))
-            .andDo(print())
             .andReturn();
 
         MockHttpServletResponse response = mvcResult.getResponse();
