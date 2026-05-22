@@ -1,10 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentThreadDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.post.PostEditDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.CommentService;
@@ -18,11 +20,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -55,6 +60,15 @@ public class PostEndpoint {
     }
 
     @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PatchMapping("/{id}")
+    public PostSummaryDto edit(@PathVariable("id") Long id, @Valid @RequestBody PostEditDto postEditDto, @AuthenticationPrincipal String username)
+        throws ValidationException, ConflictException {
+        LOGGER.info("PATCH /api/v1/posts with post: {}", id);
+        return postService.editPost(id, postEditDto, username);
+    }
+
+    @Secured("ROLE_USER")
     @GetMapping("/{id}")
     @Operation(summary = "Get post by id", security = @SecurityRequirement(name = "apiKey"))
     public PostDetailedDto getById(@PathVariable("id") Long id) throws NotFoundException {
@@ -77,5 +91,12 @@ public class PostEndpoint {
         throws ValidationException {
 
         return commentService.getCommentsByPost(id, depth);
+    }
+
+    @Secured("ROLE_ADMIN")
+    @GetMapping("/all")
+    public List<PostDetailedDto> getAllPosts() {
+        LOGGER.info("GET /api/v1/posts/all");
+        return postService.getAll();
     }
 }

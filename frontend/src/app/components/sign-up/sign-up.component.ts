@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, signal} from '@angular/core';
+import {Component, DestroyRef, OnInit, signal, ChangeDetectorRef} from '@angular/core';
 import {
   TuiAvatar, TuiChevron, TuiDataListWrapperComponent,
   TuiInputChipComponent, TuiInputChipDirective,
@@ -75,7 +75,7 @@ export class SignUpComponent implements OnInit {
   protected readonly isLoading = signal(false);
 
   constructor(private destroyRef: DestroyRef, private userService: UserService, private router: Router,
-              private notifications: TuiNotificationService) {
+              private notifications: TuiNotificationService, private cdr: ChangeDetectorRef) {
   }
 
   avatarPreviewUrl: string | ArrayBuffer | null = null;
@@ -136,10 +136,12 @@ export class SignUpComponent implements OnInit {
           const reader = new FileReader();
           reader.onload = (e) => {
             this.avatarPreviewUrl = e.target?.result ?? null;
+            this.cdr.markForCheck();
           };
           reader.readAsDataURL(file as File);
         } else {
           this.avatarPreviewUrl = null;
+          this.cdr.markForCheck();
         }
       });
   }
@@ -196,6 +198,7 @@ export class SignUpComponent implements OnInit {
     this.avatarPreviewUrl = null;
     this.signUpForm.controls.avatar.setValue(null);
     this.signUpForm.controls.avatar.markAsTouched();
+    this.cdr.markForCheck();
   }
 
   sanitizePreferences(): void {

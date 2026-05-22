@@ -1,17 +1,17 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
-import { AsyncPipe } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink, UrlTree } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { UserService } from '../../services/user.service';
-import { UserProfileDto } from '../../dtos/user-profile';
-import { TuiAvatar, TuiTabs, TuiButtonLoading } from '@taiga-ui/kit';
-import { BehaviorSubject, EMPTY, switchMap, tap } from 'rxjs';
-import { TuiButton, TuiDialogService, TuiIcon } from '@taiga-ui/core';
-import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
-import { SettingsComponent } from '../settings/settings.component';
-import { AuthService } from '../../services/auth.service';
-import { DialogUrlService } from '../../services/dialog-url.service';
-import { ProfileMapComponent } from "../profile-map/profile-map.component";
+import {ChangeDetectionStrategy, Component, DestroyRef, inject} from '@angular/core';
+import {AsyncPipe} from '@angular/common';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {UserService} from '../../services/user.service';
+import {UserProfileDto} from '../../dtos/user-profile';
+import {TuiAvatar, TuiButtonLoading, TuiTabs} from '@taiga-ui/kit';
+import {BehaviorSubject, EMPTY, switchMap, tap} from 'rxjs';
+import {TuiButton, TuiDialogService, TuiIcon} from '@taiga-ui/core';
+import {PolymorpheusComponent} from '@taiga-ui/polymorpheus';
+import {SettingsComponent} from '../settings/settings.component';
+import {AuthService} from '../../services/auth.service';
+import {DialogUrlService} from '../../services/dialog-url.service';
+import {ProfileMapComponent} from "../profile-map/profile-map.component";
 
 
 @Component({
@@ -68,7 +68,6 @@ export class ProfileComponent {
     }
     this.dialogs.open<boolean>(new PolymorpheusComponent(SettingsComponent), {
       size: 'l',
-      dismissible: true,
       closable: true,
       data: {
         profile,
