@@ -166,4 +166,12 @@ public class CommentServiceTest implements TestData {
         assertEquals(DEFAULT_USER_USERNAME, result.getFirst().authorUsername());
         assertEquals(testPost.getId(), result.getFirst().postId());
     }
+
+    @Test
+    public void givenNonExistingComment_whenGetCommentReplies_thenThrowsNotFoundException() {
+        assertThrows(
+            NotFoundException.class,
+            () -> commentService.getCommentReplies(-1L, null)
+        );
+    }
 }
