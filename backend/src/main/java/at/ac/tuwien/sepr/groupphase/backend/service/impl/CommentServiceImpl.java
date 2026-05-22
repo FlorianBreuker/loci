@@ -117,7 +117,7 @@ public class CommentServiceImpl implements CommentService {
             throw new NotFoundException("No post found with id: " + id);
         }
 
-        return commentRepository.findByPostIdAndParentIsNullOrderByCreatedAtAsc(id).stream()
+        return commentRepository.findByPostIdAndParentIsNullOrderByCreatedAtDesc(id).stream()
             .map(comment -> commentMapper.commentEntityToThreadDto(comment, resolvedDepth))
             .toList();
     }
@@ -125,7 +125,7 @@ public class CommentServiceImpl implements CommentService {
     @Override
     @Transactional(readOnly = true)
     public List<CommentThreadDto> getCommentReplies(Long id, Integer depth) throws ValidationException {
-        LOGGER.trace("getCommentsByComments id:({})", id);
+        LOGGER.trace("getCommentReplies id:({})", id);
 
         validateDepth(depth);
 
@@ -135,13 +135,13 @@ public class CommentServiceImpl implements CommentService {
             .orElseThrow(() -> new NotFoundException("No comment found with id: " + id));
 
         return comment.getReplies().stream()
-            .sorted(Comparator.comparing(Comment::getCreatedAt))
+            .sorted(Comparator.comparing(Comment::getCreatedAt).reversed())
             .map(replies -> commentMapper.commentEntityToThreadDto(replies, resolvedDepth))
             .toList();
     }
 
-    private void validateDepth(Integer replyLimit) throws ValidationException {
-        if (replyLimit != null && replyLimit <= 0) {
+    private void validateDepth(Integer depth) throws ValidationException {
+        if (depth != null && depth <= 0) {
             throw new ValidationException(
                 "Validation of comment depth failed",
                 List.of("Depth must be greater than 0")

@@ -16,9 +16,9 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
             FROM Comment c
             WHERE c.post.id = :postId
               AND c.parent IS NULL
-            ORDER BY c.createdAt ASC
+            ORDER BY c.createdAt DESC
             """)
-    List<Comment> findByPostIdAndParentIsNullOrderByCreatedAtAsc(
+    List<Comment> findByPostIdAndParentIsNullOrderByCreatedAtDesc(
         @Param("postId") Long id
     );
 }
