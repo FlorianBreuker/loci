@@ -131,34 +131,4 @@ public class UserValidator {
         }
     }
 
-    private void validateTags(String[] tags, TagType expectedType, String fieldName, List<String> errors) {
-        if (tags == null) {
-            return;
-        }
-
-        List<String> unknownTags = new ArrayList<>();
-        boolean containsEmptyValue = false;
-
-        for (String tag : tags) {
-            if (tag == null || tag.isBlank()) {
-                containsEmptyValue = true;
-                continue;
-            }
-
-            String normalized = tag.trim();
-
-            if (!normalized.matches("[\\p{L}\\p{N} ]+")) {
-                unknownTags.add(normalized);
-            }
-        }
-
-        if (!unknownTags.isEmpty()) {
-            errors.add(fieldName + " contains tags with special characters: " + String.join(", ", unknownTags));
-        }
-
-        if (containsEmptyValue) {
-            errors.add(fieldName + " must not contain empty values");
-        }
-    }
-
 }
