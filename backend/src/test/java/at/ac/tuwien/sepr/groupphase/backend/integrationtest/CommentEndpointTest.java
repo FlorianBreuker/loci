@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentThreadDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Comment;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
@@ -36,6 +37,7 @@ import java.time.OffsetDateTime;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
 @ExtendWith(SpringExtension.class)
@@ -188,4 +190,55 @@ public class CommentEndpointTest implements TestData {
         assertEquals(HttpStatus.FORBIDDEN.value(), mvcResult.getResponse().getStatus());
         assertTrue(commentRepository.existsById(comment.getId()));
     }
+    //Get test
+    @Test
+    public void givenCommentWithReply_whenGetReplies_then200AndRepliesReturned() throws Exception {
+        ApplicationUser testUser = userRepository
+            .findByUsernameIgnoreCase(DEFAULT_USER_USERNAME)
+            .orElseThrow();
+
+        Comment parentComment = new Comment();
+        parentComment.setContent(TEST_TOP_COMMENT_CONTENT);
+        parentComment.setCreatedAt(LocalDateTime.now().minusMinutes(1));
+        parentComment.setAuthor(testUser);
+        testPost.addComment(parentComment);
+        parentComment = commentRepository.save(parentComment);
+
+        Comment replyComment = new Comment();
+        replyComment.setContent(TEST_REPLY_COMMENT_CONTENT);
+        replyComment.setCreatedAt(LocalDateTime.now());
+        replyComment.setAuthor(testUser);
+        parentComment.addReply(replyComment);
+        Comment finalReplyComment = commentRepository.save(replyComment);
+
+        MvcResult mvcResult = mockMvc.perform(get(COMMENT_BASE_URI + "/" + parentComment.getId() + "/replies"))
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.OK.value(), response.getStatus());
+
+        CommentThreadDto[] responseDto =
+            jsonMapper.readValue(response.getContentAsString(), CommentThreadDto[].class);
+
+        assertAll(
+            () -> assertEquals(1, responseDto.length),
+            () -> assertEquals(finalReplyComment.getId(), responseDto[0].id()),
+            () -> assertEquals(TEST_REPLY_COMMENT_CONTENT, responseDto[0].content()),
+            () -> assertEquals(DEFAULT_USER_USERNAME, responseDto[0].authorUsername()),
+            () -> assertEquals(testPost.getId(), responseDto[0].postId())
+        );
+    }
+
+    @Test
+    public void givenNonExistingComment_whenGetReplies_then404() throws Exception {
+        long nonExistingCommentId = -1L;
+
+        MvcResult mvcResult = mockMvc.perform(
+                get(COMMENT_BASE_URI + "/" + nonExistingCommentId + "/replies"))
+            .andReturn();
+
+        assertEquals(HttpStatus.NOT_FOUND.value(), mvcResult.getResponse().getStatus());
+    }
+
 }
