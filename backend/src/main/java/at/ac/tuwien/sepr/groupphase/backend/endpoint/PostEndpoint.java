@@ -87,7 +87,7 @@ public class PostEndpoint {
     @PermitAll
     @GetMapping("/{id}/comments")
     public List<CommentThreadDto> getCommentsByPost(
-        @PathVariable("id") Long id, @RequestParam(required = false) Integer depth)
+        @PathVariable("id") Long id, @RequestParam(name = "depth", required = false) Integer depth)
         throws ValidationException {
 
         return commentService.getCommentsByPost(id, depth);

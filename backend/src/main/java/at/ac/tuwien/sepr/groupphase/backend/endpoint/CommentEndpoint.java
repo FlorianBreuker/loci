@@ -57,7 +57,7 @@ public class CommentEndpoint {
     @PermitAll
     @GetMapping("/{id}/replies")
     public List<CommentThreadDto> getCommentReplies(
-        @PathVariable("id") Long id, @RequestParam(required = false) Integer depth)
+        @PathVariable("id") Long id, @RequestParam(name = "depth", required = false) Integer depth)
         throws ValidationException {
 
         return commentService.getCommentReplies(id, depth);
