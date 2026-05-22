@@ -129,4 +129,41 @@ public class CommentServiceTest implements TestData {
 
         assertFalse(commentRepository.existsById(comment.getId()));
     }
+
+
+    @Test
+    public void givenNonExistingComment_whenDelete_thenThrowsNotFoundException() {
+        long nonExistingCommentId = -1L;
+
+        assertThrows(
+            NotFoundException.class,
+            () -> commentService.delete(testUser.getUsername(), nonExistingCommentId)
+        );
+    }
+    //Get Test
+    @Test
+    public void givenCommentWithReply_whenGetCommentReplies_thenRepliesReturned() throws Exception {
+        Comment parentComment = new Comment();
+        parentComment.setContent(TEST_TOP_COMMENT_CONTENT);
+        parentComment.setCreatedAt(LocalDateTime.now().minusMinutes(1));
+        parentComment.setAuthor(testUser);
+        testPost.addComment(parentComment);
+        parentComment = commentRepository.save(parentComment);
+
+        Comment replyComment = new Comment();
+        replyComment.setContent(TEST_REPLY_COMMENT_CONTENT);
+        replyComment.setCreatedAt(LocalDateTime.now());
+        replyComment.setAuthor(testUser);
+        parentComment.addReply(replyComment);
+        Comment savedReplyComment = commentRepository.save(replyComment);
+
+        List<CommentThreadDto> result =
+            commentService.getCommentReplies(parentComment.getId(), null);
+
+        assertEquals(1, result.size());
+        assertEquals(savedReplyComment.getId(), result.getFirst().id());
+        assertEquals(TEST_REPLY_COMMENT_CONTENT, result.getFirst().content());
+        assertEquals(DEFAULT_USER_USERNAME, result.getFirst().authorUsername());
+        assertEquals(testPost.getId(), result.getFirst().postId());
+    }
 }
