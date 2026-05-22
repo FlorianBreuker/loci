@@ -1,22 +1,33 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, OnDestroy, ViewChild, ViewEncapsulation } from '@angular/core';
-import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { PostService } from '../../services/post.service';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { PostDetailed } from '../../dtos/post';
-import { LoadingFullComponent } from '../loading-full/loading-full.component';
-import { map, switchMap } from 'rxjs';
-import { UserOverviewComponent } from '../shared/user-overview/user-overview.component';
-import { MAP_CONFIG } from '../map.config';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  effect,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
+  ViewEncapsulation
+} from '@angular/core';
+import {ActivatedRoute, ParamMap, Router} from '@angular/router';
+import {PostService} from '../../services/post.service';
+import {rxResource, toSignal} from '@angular/core/rxjs-interop';
+import {PostDetailed} from '../../dtos/post';
+import {LoadingFullComponent} from '../loading-full/loading-full.component';
+import {map} from 'rxjs';
+import {UserOverviewComponent} from '../shared/user-overview/user-overview.component';
+import {MAP_CONFIG} from '../map.config';
 import * as L from 'leaflet';
-import { TuiAppearance, TuiButton, TuiDataList, TuiDialogService, TuiDropdown, TuiDropdownOpen, TuiIcon } from '@taiga-ui/core';
-import { DatePipe } from '@angular/common';
-import { TUI_CONFIRM, TuiConfirmData, TuiTooltip } from '@taiga-ui/kit';
-import { AuthService } from '../../services/auth.service';
-import { LocationAccuracy } from '../../dtos/LocationAccuracy.enum';
+import {TuiButton, TuiDataList, TuiDialogService, TuiDropdown, TuiDropdownOpen, TuiIcon} from '@taiga-ui/core';
+import {DatePipe} from '@angular/common';
+import {TUI_CONFIRM, TuiConfirmData, TuiTooltip} from '@taiga-ui/kit';
+import {AuthService} from '../../services/auth.service';
+import {LocationAccuracy} from '../../dtos/LocationAccuracy.enum';
+import {PolymorpheusComponent} from "@taiga-ui/polymorpheus";
+import {CreateEditComponent} from "../create-edit/create-edit.component";
 
 @Component({
   selector: 'app-view-post',
-  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiAppearance, TuiDataList, TuiIcon, DatePipe, TuiTooltip ],
+  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip],
   templateUrl: './view-post.component.html',
   styleUrl: './view-post.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -24,7 +35,7 @@ import { LocationAccuracy } from '../../dtos/LocationAccuracy.enum';
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class ViewPostComponent implements OnDestroy {
-  @ViewChild('mapContainer') mapContainer!: ElementRef;
+  @ViewChild('viewPostMap') mapContainer!: ElementRef;
 
   currentUsername = this.authService.getUserName();
 
@@ -53,64 +64,92 @@ export class ViewPostComponent implements OnDestroy {
   readonly postId = toSignal(
     this.route.paramMap.pipe(
       map((params: ParamMap) => {
-        const id = params.get('postId'); 
+        const id = params.get('postId');
         return id ? Number(id) : 0;
       })
     ),
-    { initialValue: 0 }
+    {initialValue: 0}
   );
 
   post = rxResource<PostDetailed, { id: number }>({
-    params: () => ({ id: this.postId() }),
-    stream: ({ params }) => this.service.getById(params.id)
+    params: () => ({id: this.postId()}),
+    stream: ({params}) => this.service.getById(params.id)
   });
 
   private initMap(): void {
     if (this.map) {
       this.map.remove();
+      this.map = undefined;
       this.marker = undefined;
     }
 
-    L.Icon.Default.imagePath = MAP_CONFIG.defaultImagePath;
+    setTimeout(() => {
+      if (!this.mapContainer || !this.mapContainer.nativeElement) {
+        return;
+      }
 
-    const postValue = this.post.value();
-    const lat = postValue?.latitude;
-    const lng = postValue?.longitude;
-    const accuracy = postValue?.locationAccuracy;
-    const hasCoords = lat != null && lng != null;
-
-    this.map = L.map(this.mapContainer.nativeElement, {
-      center: hasCoords ? [Number(lat), Number(lng)] : MAP_CONFIG.initialCenter,
-      zoom: accuracy === LocationAccuracy.PRECISE ? MAP_CONFIG.initialZoom : MAP_CONFIG.initialZoom + 3,
-    });
-
-    L.tileLayer(MAP_CONFIG.tileLayerUrl, MAP_CONFIG.tileLayerOptions).addTo(this.map);
-
-    if (hasCoords) {
-      const coords: L.LatLngExpression = [Number(lat), Number(lng)];
+      const postValue = this.post.value();
+      const lat = postValue?.latitude ?? 48.198665;
+      const lng = postValue?.longitude ?? 16.368457;
+      const accuracy = postValue?.locationAccuracy;
 
       if (accuracy === LocationAccuracy.HIDDEN) {
         return;
-      } else if (accuracy === LocationAccuracy.PRECISE) {
-        this.marker = L.marker(coords)
-          .bindPopup(`${lat}, ${lng}`)
-          .addTo(this.map);
-      } else {
-        const circle = L.circle(coords, {
-          radius: 10000,
-          color: '#3b82f6',
-          fillColor: '#3b82f6',
-          fillOpacity: 0.2,
-          weight: 2,
-        }).addTo(this.map);
       }
-    }
+
+      const hasCoords = postValue?.latitude != null && postValue?.longitude != null;
+
+      L.Icon.Default.imagePath = MAP_CONFIG.defaultImagePath;
+
+      this.map = L.map(this.mapContainer.nativeElement, {
+        center: hasCoords ? [Number(lat), Number(lng)] : MAP_CONFIG.initialCenter,
+        zoom: accuracy === LocationAccuracy.PRECISE ? MAP_CONFIG.initialZoom : MAP_CONFIG.initialZoom + 3,
+      });
+
+      L.tileLayer(MAP_CONFIG.tileLayerUrl, MAP_CONFIG.tileLayerOptions).addTo(this.map);
+
+      if (hasCoords) {
+        const coords: L.LatLngExpression = [Number(lat), Number(lng)];
+
+        if (accuracy === LocationAccuracy.PRECISE) {
+          this.marker = L.marker(coords)
+            .bindPopup(`${lat}, ${lng}`)
+            .addTo(this.map);
+        } else {
+          L.circle(coords, {
+            radius: 10000,
+            color: '#3b82f6',
+            fillColor: '#3b82f6',
+            fillOpacity: 0.2,
+            weight: 2,
+          }).addTo(this.map);
+        }
+      }
+
+      setTimeout(() => this.map?.invalidateSize(), 50);
+    });
   }
 
   onEditPost(): void {
-
+    const post = this.post.value();
+    if (!post) {
+      return;
+    }
+    this.dialogs.open<boolean>(new PolymorpheusComponent(CreateEditComponent), {
+      size: 'l',
+      appearance: 'post-edit-modal',
+      closable: true,
+      data: {
+        post,
+      },
+    }).subscribe((updated) => {
+      if (updated) {
+        this.post.reload();
+        this.initMap();
+      }
+    });
   }
- 
+
   onDeletePost(): void {
     const data: TuiConfirmData = {
       content: 'This action cannot be undone.',
@@ -132,6 +171,11 @@ export class ViewPostComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.router.navigate([{ outlets: { dialog: null } }], { queryParamsHandling: 'preserve' });
+    if (this.map) {
+      this.map.remove();
+    }
+    this.router.navigate([{outlets: {dialog: null}}], {queryParamsHandling: 'preserve'});
   }
+
+  protected readonly LocationAccuracy = LocationAccuracy;
 }

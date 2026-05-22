@@ -1,13 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
@@ -43,7 +43,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -157,15 +156,15 @@ public class UserServiceImpl implements UserService {
 
         List<Tag> userTags = new ArrayList<>();
         if (userCreateDto.locations() != null) {
-            userTags.addAll(Arrays.stream(userCreateDto.locations())
-                .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
-                .toList());
+            for (String location : userCreateDto.locations()) {
+                userTags.add(tagService.getOrCreateTag(location, TagType.LOCATION));
+            }
         }
 
         if (userCreateDto.preferences() != null) {
-            userTags.addAll(Arrays.stream(userCreateDto.preferences())
-                .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
-                .toList());
+            for (String preference : userCreateDto.preferences()) {
+                userTags.add(tagService.getOrCreateTag(preference, TagType.CONTENT));
+            }
         }
 
         newUser.setPreferences(userTags);
@@ -201,9 +200,6 @@ public class UserServiceImpl implements UserService {
                 p.getContent(),
                 p.getCreatedAt(),
                 p.getImage().getMediumUrl(),
-                p.getPostTags().stream()
-                    .map(pt -> pt.getTag().getName())
-                    .collect(Collectors.toList()),
                 p.getImage().getLatitude(),
                 p.getImage().getLongitude()
             ))
@@ -269,18 +265,19 @@ public class UserServiceImpl implements UserService {
             user.setBiography(biography);
         }
 
-
         List<Tag> userTags = new ArrayList<>();
         if (userProfileUpdateDto.locations() != null) {
-            userTags.addAll(Arrays.stream(userProfileUpdateDto.locations())
-                .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
-                .toList());
+            for (String location : userProfileUpdateDto.locations()) {
+                userTags.add(tagService.getOrCreateTag(location, TagType.LOCATION));
+            }
         }
+
         if (userProfileUpdateDto.preferences() != null) {
-            userTags.addAll(Arrays.stream(userProfileUpdateDto.preferences())
-                .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
-                .toList());
+            for (String preference : userProfileUpdateDto.preferences()) {
+                userTags.add(tagService.getOrCreateTag(preference, TagType.CONTENT));
+            }
         }
+
         LOGGER.debug("updateProfile usertags({})", userTags);
 
         user.setPreferences(userTags);

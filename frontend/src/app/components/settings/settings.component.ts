@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject,} from '@angular/core';
+import {Component, DestroyRef, OnInit, inject, ChangeDetectorRef} from '@angular/core';
 import {
   TuiAvatar,
   TuiChevron,
@@ -33,7 +33,7 @@ import {
   ValidatorFn,
   Validators
 } from "@angular/forms";
-import { UserProfileDto } from '../../dtos/user-profile';
+import {UserProfileDto} from '../../dtos/user-profile';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {UserService} from "../../services/user.service";
 import {AuthService} from "../../services/auth.service";
@@ -77,7 +77,7 @@ export class SettingsComponent implements OnInit {
   private readonly context =
     inject<TuiDialogContext<boolean, SettingsDialogData> | null>(
       POLYMORPHEUS_CONTEXT,
-      { optional: true }
+      {optional: true}
     );
   userName: string = "";
   readonly profile: UserProfileDto;
@@ -85,7 +85,7 @@ export class SettingsComponent implements OnInit {
 
   constructor(private destroyRef: DestroyRef, private userService: UserService,
               private notifications: TuiNotificationService, private authService: AuthService,
-              private dialogs: TuiDialogService, private router:Router) {
+              private dialogs: TuiDialogService, private router: Router, private cdr: ChangeDetectorRef) {
     if (!this.context) {
       throw new Error('SettingsComponent must be opened inside a dialog.');
     }
@@ -169,10 +169,12 @@ export class SettingsComponent implements OnInit {
           const reader = new FileReader();
           reader.onload = (e) => {
             this.avatarPreviewUrl = e.target?.result ?? null;
+            this.cdr.markForCheck();
           };
           reader.readAsDataURL(file as File);
         } else {
           this.avatarPreviewUrl = null;
+          this.cdr.markForCheck();
         }
       });
   }
@@ -277,11 +279,11 @@ export class SettingsComponent implements OnInit {
   }
 
 
-
   removeAvatar(): void {
     this.avatarPreviewUrl = null;
     this.profileForm.controls.avatar.setValue(null);
     this.profileForm.controls.avatar.markAsTouched();
+    this.cdr.markForCheck();
   }
 
   private showSuccessNotification(message: string): void {
@@ -316,12 +318,12 @@ export class SettingsComponent implements OnInit {
   }
 
   private mapPersistedWithItems(values: string[], availableItems: readonly string[]): string[] {
-      const itemByNormalizedValue = new Map(
-        availableItems.map(item => [item.trim().toLowerCase(), item])
-      );
+    const itemByNormalizedValue = new Map(
+      availableItems.map(item => [item.trim().toLowerCase(), item])
+    );
 
-      return values.map(value => itemByNormalizedValue.get(value.trim().toLowerCase()) ?? value);
-    }
+    return values.map(value => itemByNormalizedValue.get(value.trim().toLowerCase()) ?? value);
+  }
 
 }
 

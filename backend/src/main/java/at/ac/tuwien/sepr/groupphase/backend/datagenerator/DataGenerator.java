@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.PostTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.CollectionRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.CommentRepository;
@@ -15,6 +16,9 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.NotificationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostTagRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TagRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.TagService;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +26,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -35,30 +40,18 @@ import java.util.Random;
 @Component
 public class DataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int POST_COUNT = 30;
     private static final Random random = new Random(187L);
 
-    private final String[] contents = {
-        "Just enjoyed a beautiful sunset in the mountains! #nature",
-        "The architecture in this city is absolutely stunning.",
-        "Pro tip: Always bring a backup battery when shooting film.",
-        "Testing out the new macro lens today. The detail is insane.",
-        "Golden hour hits differently in the autumn.",
-        "Street photography in Vienna is a dream come true."
-    };
-
-    private final String[] cameras = {
-        "Sony A7IV", "Canon EOS R5", "Fujifilm X-T4", "Nikon Z6 II", "iPhone 15 Pro"
-    };
     private final ApplicationUserRepository userRepository;
     private final CollectionRepository collectionRepository;
     private final CommentRepository commentRepository;
-    private final ImageRepository imageRepository;
     private final NotificationRepository notificationRepository;
     private final PostRepository postRepository;
-    private final PostTagRepository postTagRepository;
     private final TagRepository tagRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TagService tagService;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public DataGenerator(
         ApplicationUserRepository userRepository,
@@ -69,16 +62,15 @@ public class DataGenerator {
         PostRepository postRepository,
         PostTagRepository postTagRepository,
         TagRepository tagRepository,
-        PasswordEncoder passwordEncoder) {
+        PasswordEncoder passwordEncoder, TagService tagService) {
         this.userRepository = userRepository;
         this.collectionRepository = collectionRepository;
         this.commentRepository = commentRepository;
-        this.imageRepository = imageRepository;
         this.notificationRepository = notificationRepository;
         this.postRepository = postRepository;
-        this.postTagRepository = postTagRepository;
         this.tagRepository = tagRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tagService = tagService;
     }
 
     @PostConstruct
@@ -95,7 +87,12 @@ public class DataGenerator {
 
         ensureFeedUserPresentation(users);
         ensureFeedRelations(users);
-        generatePostsImagesAndTags(users, tags);
+
+        try {
+            generatePostsFromTestData(users);
+        } catch (ValidationException e) {
+            throw new RuntimeException(e);
+        }
 
         LOGGER.debug("Test data generation completed successfully.");
     }
@@ -283,47 +280,110 @@ public class DataGenerator {
         return changed;
     }
 
-    public List<Post> generatePostsImagesAndTags(List<ApplicationUser> existingUsers, List<Tag> existingTags) {
-        List<Post> persistedPosts = new ArrayList<>();
-
-        long existingCount = postRepository.count();
-        if (existingCount >= POST_COUNT) {
-            LOGGER.debug("Posts already generated");
-            return persistedPosts;
+    public void generatePostsFromTestData(List<ApplicationUser> existingUsers) throws ValidationException {
+        if (postRepository.count() > 0) {
+            LOGGER.debug("Posts already generated.");
+            return;
         }
 
-        int toGenerate = (int) (POST_COUNT - existingCount);
-        int recentSeedCount = Math.min(6, toGenerate);
-        for (int i = 0; i < toGenerate; i++) {
+        List<TestDataJson> jsonData = loadJsonData();
+        if (jsonData.isEmpty()) {
+            LOGGER.warn("No JSON data found. Skipping post generation.");
+            return;
+        }
+
+        int recentSeedCount = Math.min(20, jsonData.size());
+
+        for (int i = 0; i < jsonData.size(); i++) {
+            TestDataJson data = jsonData.get(i);
             Post post = new Post();
 
-            post.setContent(contents[random.nextInt(contents.length)]);
+            String description = data.description() != null ? data.description() : "Check out this photo!";
+            post.setContent(description.substring(0, Math.min(description.length(), 255)));
             post.setCreatedAt(generateCreatedAt(i, recentSeedCount));
+            post.setAuthor(existingUsers.get(random.nextInt(existingUsers.size())));
 
-            ApplicationUser author = existingUsers.get(random.nextInt(existingUsers.size()));
-            post.setAuthor(author);
-
-            Image image = generateImage(post, (int) existingCount + i);
+            Image image = mapImage(data, post);
             post.setImage(image);
 
             List<PostTag> postTags = new ArrayList<>();
-            int numberOfTags = random.nextInt(10) + 1;
+            List<Tag> resolvedTags = resolveTags(data).stream().distinct().toList();
 
-            List<Tag> shuffledTags = new ArrayList<>(existingTags);
-            Collections.shuffle(shuffledTags);
-
-            for (int j = 0; j < numberOfTags && j < shuffledTags.size(); j++) {
+            for (Tag tag : resolvedTags) {
                 PostTag postTag = new PostTag();
                 postTag.setPost(post);
-                postTag.setTag(shuffledTags.get(j));
+                postTag.setTag(tag);
+                postTag.setGenerated(true);
                 postTags.add(postTag);
             }
             post.setPostTags(postTags);
 
             postRepository.save(post);
-            persistedPosts.add(post);
         }
-        return persistedPosts;
+        LOGGER.debug("Generated {} posts from JSON data.", jsonData.size());
+    }
+
+    private Image mapImage(TestDataJson data, Post post) {
+        Image img = new Image();
+        img.setImageUrl(data.imageUrl());
+        img.setMediumUrl(data.mediumUrl());
+        img.setThumbUrl(data.thumbUrl());
+
+        if (data.exif() != null) {
+            img.setCamera(data.exif().model());
+            img.setIso(data.exif().iso() != null ? data.exif().iso() : 100);
+            img.setAperture(data.exif().aperture() != null ? data.exif().aperture() : 0.0);
+            img.setFocalLength(data.exif().focalLength() != null ? data.exif().focalLength() : 0.0);
+            img.setShutterSpeed(data.exif().exposureTime() != null ? data.exif().exposureTime() : 0.0);
+
+            Double lat = data.exif().latitude();
+            Double lon = data.exif().longitude();
+            if (lat != null && lon != null && (lat != 0.0 || lon != 0.0)) {
+                img.setLatitude(lat);
+                img.setLongitude(lon);
+                img.setLocationAccuracy(LocationAccuracy.PRECISE);
+            } else {
+                img.setLocationAccuracy(LocationAccuracy.HIDDEN);
+            }
+        } else {
+            img.setLocationAccuracy(LocationAccuracy.HIDDEN);
+        }
+
+        img.setCreatedAt(post.getCreatedAt());
+        img.setPost(post);
+        return img;
+    }
+
+    private List<Tag> resolveTags(TestDataJson data) throws ValidationException {
+        List<Tag> result = new ArrayList<>();
+
+        if (data.tags() != null) {
+            for (String tagName : data.tags()) {
+                result.add(tagService.getOrCreateTag(tagName.trim().replace(" ", "-"), TagType.CONTENT));
+            }
+        }
+
+        if (data.locationTags() != null) {
+            for (String tagName : data.locationTags()) {
+                result.add(tagService.getOrCreateTag(tagName.trim().replace(" ", "-"), TagType.LOCATION));
+            }
+        }
+
+        return result;
+    }
+
+    private List<TestDataJson> loadJsonData() {
+        try (InputStream is = getClass().getResourceAsStream("/test_data.json")) {
+            if (is == null) {
+                LOGGER.warn("Could not find /images.json on classpath.");
+                return Collections.emptyList();
+            }
+            return objectMapper.readValue(is, new TypeReference<>() {
+            });
+        } catch (Exception e) {
+            LOGGER.error("Failed to load or parse JSON data", e);
+            return Collections.emptyList();
+        }
     }
 
     private OffsetDateTime generateCreatedAt(int index, int recentSeedCount) {
@@ -334,35 +394,6 @@ public class DataGenerator {
             return OffsetDateTime.now().minusDays(1).minusHours(random.nextInt(12));
         }
         return OffsetDateTime.now().minusHours(random.nextInt(14 * 24));
-    }
-
-    private Image generateImage(Post post, int index) {
-        Image img = new Image();
-
-        img.setImageUrl("https://picsum.photos/id/" + (10 + index) + "/1200/800");
-        img.setMediumUrl("https://picsum.photos/id/" + (10 + index) + "/1200/800");
-        img.setThumbUrl("https://picsum.photos/id/" + (10 + index) + "/1200/800");
-
-        img.setCamera(cameras[random.nextInt(cameras.length)]);
-        img.setIso(new int[]{100, 200, 400, 800, 1600, 3200}[random.nextInt(6)]);
-
-        double rawAperture = 1.8 + (random.nextDouble() * 9.2);
-        img.setAperture(Math.round(rawAperture * 10.0) / 10.0);
-
-        img.setFocalLength(new double[]{24.0, 35.0, 50.0, 85.0, 200.0}[random.nextInt(5)]);
-        img.setShutterSpeed(new double[]{1 / 60.0, 1 / 125.0, 1 / 250.0, 1 / 500.0, 1 / 1000.0}[random.nextInt(5)]);
-
-        img.setLocationAccuracy(LocationAccuracy.values()[random.nextInt(LocationAccuracy.values().length)]);
-
-        if (!img.getLocationAccuracy().equals(LocationAccuracy.HIDDEN)) {
-            img.setLatitude(46.37 + (random.nextDouble() * 2.65));
-            img.setLongitude(9.53 + (random.nextDouble() * 7.63));
-        }
-
-        img.setCreatedAt(post.getCreatedAt());
-
-        img.setPost(post);
-        return img;
     }
 
     private List<Tag> persistListOfTags(List<String> tags, TagType type) {

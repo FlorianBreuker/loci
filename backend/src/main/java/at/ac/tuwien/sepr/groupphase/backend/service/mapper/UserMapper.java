@@ -69,12 +69,6 @@ public class UserMapper {
 
         List<PostSummaryDto> postSummaries = new ArrayList<>();
         for (var post : applicationUser.getPosts()) {
-            List<String> tagNames = new ArrayList<>();
-
-            for (var postTag : post.getPostTags()) {
-                tagNames.add(postTag.getTag().getName());
-            }
-
             var image = post.getImage();
             String imageUrl = image != null ? image.getImageUrl() : null;
             Double latitude = image != null ? image.getLatitude() : null;
@@ -85,7 +79,6 @@ public class UserMapper {
                 post.getContent(),
                 post.getCreatedAt(),
                 imageUrl,
-                tagNames,
                 latitude,
                 longitude
             ));

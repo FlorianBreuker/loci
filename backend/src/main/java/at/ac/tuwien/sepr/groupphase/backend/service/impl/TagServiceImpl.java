@@ -3,10 +3,12 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TagRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TagService;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostTagRepository;
 
+import at.ac.tuwien.sepr.groupphase.backend.service.validator.TagValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,6 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import java.time.OffsetDateTime;
 
 import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,18 +29,22 @@ public class TagServiceImpl implements TagService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TagRepository tagRepository;
     private final PostTagRepository postTagRepository;
+    private final TagValidator tagValidator;
 
-    public TagServiceImpl(TagRepository tagRepository, PostTagRepository postTagRepository) {
+    public TagServiceImpl(TagRepository tagRepository, PostTagRepository postTagRepository, TagValidator tagValidator) {
         this.tagRepository = tagRepository;
         this.postTagRepository = postTagRepository;
+        this.tagValidator = tagValidator;
     }
 
     @Override
     @Transactional
-    public Tag getOrCreateTag(String tagName, TagType type) {
+    public Tag getOrCreateTag(String tagName, TagType type) throws ValidationException {
         if (tagName == null) {
             return null;
         }
+        tagValidator.validateForCreate(tagName);
+
         Tag tag;
 
         String sanitizedName = tagName.trim().toLowerCase();

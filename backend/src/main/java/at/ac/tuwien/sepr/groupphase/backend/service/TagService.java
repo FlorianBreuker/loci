@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 public interface TagService {
     /**
@@ -12,7 +13,7 @@ public interface TagService {
      * @param type    the type of the mend tag
      * @return the newly created or already persisted tag
      */
-    Tag getOrCreateTag(String tagName, TagType type);
+    Tag getOrCreateTag(String tagName, TagType type) throws ValidationException;
 
     /**
      * Retrieves the recently popular tags.
