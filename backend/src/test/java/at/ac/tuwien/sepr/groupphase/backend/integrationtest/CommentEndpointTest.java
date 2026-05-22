@@ -47,7 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 public class CommentEndpointTest implements TestData {
 
     private Post testPost;
-    private ApplicationUser testUser = new ApplicationUser();
+    private final ApplicationUser testUser = new ApplicationUser();
     @Autowired
     private MockMvc mockMvc;
 
@@ -193,9 +193,6 @@ public class CommentEndpointTest implements TestData {
     //Get test
     @Test
     public void givenCommentWithReply_whenGetReplies_then200AndRepliesReturned() throws Exception {
-        ApplicationUser testUser = userRepository
-            .findByUsernameIgnoreCase(DEFAULT_USER_USERNAME)
-            .orElseThrow();
 
         Comment parentComment = new Comment();
         parentComment.setContent(TEST_TOP_COMMENT_CONTENT);

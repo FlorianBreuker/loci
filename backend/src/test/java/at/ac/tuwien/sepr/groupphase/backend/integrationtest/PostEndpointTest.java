@@ -2,13 +2,16 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentThreadDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Comment;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbData;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbImage;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.CommentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
@@ -32,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
@@ -71,6 +76,9 @@ public class PostEndpointTest implements TestData {
 
     @Autowired
     private SecurityProperties securityProperties;
+
+    @Autowired
+    private CommentRepository commentRepository;
 
     /**
      * Helper method to create a post using the existing POST endpoint.
@@ -317,5 +325,56 @@ public class PostEndpointTest implements TestData {
         MockHttpServletResponse response = mvcResult.getResponse();
 
         assertEquals(HttpStatus.NOT_FOUND.value(), response.getStatus());
+    }
+    //Get comments of post
+    @Test
+    public void givenPostWithComment_whenGetCommentsByPost_then200AndCommentsReturned() throws Exception {
+        ApplicationUser testUser = userRepository
+            .findByUsernameIgnoreCase(DEFAULT_USER_USERNAME)
+            .orElseThrow();
+
+        Post post = new Post();
+        post.setContent(TEST_POST_CONTENT);
+        post.setCreatedAt(OffsetDateTime.now());
+        post.setAuthor(testUser);
+        Post testPost = postRepository.save(post);
+
+        Comment comment = new Comment();
+        comment.setContent(TEST_TOP_COMMENT_CONTENT);
+        comment.setCreatedAt(LocalDateTime.now());
+        comment.setAuthor(testUser);
+        testPost.addComment(comment);
+
+        Comment savedComment = commentRepository.save(comment);
+        Long savedCommentId = savedComment.getId();
+
+        MvcResult mvcResult = mockMvc.perform(
+                get(POST_BASE_URI + "/" + testPost.getId() + "/comments"))
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+
+        assertEquals(HttpStatus.OK.value(), response.getStatus());
+
+        CommentThreadDto[] responseDto =
+            jsonMapper.readValue(response.getContentAsString(), CommentThreadDto[].class);
+
+        assertEquals(1, responseDto.length);
+        assertEquals(savedCommentId, responseDto[0].id());
+        assertEquals(TEST_TOP_COMMENT_CONTENT, responseDto[0].content());
+        assertEquals(DEFAULT_USER_USERNAME, responseDto[0].authorUsername());
+        assertEquals(testPost.getId(), responseDto[0].postId());
+        assertTrue(responseDto[0].replies().isEmpty());
+    }
+
+    @Test
+    public void givenNonExistingPost_whenGetCommentsByPost_then404() throws Exception {
+        long nonExistingPostId = -1L;
+
+        MvcResult mvcResult = mockMvc.perform(
+                get(POST_BASE_URI + "/" + nonExistingPostId + "/comments"))
+            .andReturn();
+
+        assertEquals(HttpStatus.NOT_FOUND.value(), mvcResult.getResponse().getStatus());
     }
 }
