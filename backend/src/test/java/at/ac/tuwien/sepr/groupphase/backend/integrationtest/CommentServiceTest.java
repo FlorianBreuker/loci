@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentThreadDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Comment;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -112,5 +114,19 @@ public class CommentServiceTest implements TestData {
 
         assertTrue(exception.getMessage().contains("No post found with id"));
         assertEquals(0, commentRepository.count());
+    }
+    //Delete Test
+    @Test
+    public void givenOwnComment_whenDelete_thenCommentIsDeleted() {
+        Comment comment = new Comment();
+        comment.setContent(TEST_COMMENT_CONTENT);
+        comment.setCreatedAt(LocalDateTime.now());
+        comment.setAuthor(testUser);
+        testPost.addComment(comment);
+        comment = commentRepository.save(comment);
+
+        commentService.delete(testUser.getUsername(), comment.getId());
+
+        assertFalse(commentRepository.existsById(comment.getId()));
     }
 }
