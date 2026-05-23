@@ -22,6 +22,8 @@ import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -74,6 +76,16 @@ public class PostEndpoint {
     public PostDetailedDto getById(@PathVariable("id") Long id) throws NotFoundException {
         LOGGER.info("GET /api/v1/posts/{}", id);
         return postService.getPost(id);
+    }
+
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete post by id", security = @SecurityRequirement(name = "apiKey"))
+    public void delete(@PathVariable("id") Long id, @AuthenticationPrincipal String username)
+        throws NotFoundException, AccessDeniedException {
+        LOGGER.info("DELETE /api/v1/posts/{}", id);
+        postService.deletePost(id, username);
     }
 
     @Secured("ROLE_USER")

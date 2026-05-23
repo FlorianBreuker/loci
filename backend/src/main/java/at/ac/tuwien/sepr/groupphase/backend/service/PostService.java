@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 
@@ -54,4 +55,14 @@ public interface PostService {
      * @return followed-account feed entries
      */
     List<FeedPostDto> getFollowedFeed(String username);
+
+    /**
+     * Deletes a post by id.
+     *
+     * @param id the id of the post to delete
+     * @param username the authenticated user attempting the deletion
+     * @throws NotFoundException if no post exists with the given id
+     * @throws AccessDeniedException if the caller is not the posts author
+     */
+    void deletePost(Long id, String username) throws NotFoundException, AccessDeniedException;
 }

@@ -17,8 +17,8 @@ import {map} from 'rxjs';
 import {UserOverviewComponent} from '../shared/user-overview/user-overview.component';
 import {MAP_CONFIG} from '../map.config';
 import * as L from 'leaflet';
-import {TuiButton, TuiDataList, TuiDialogService, TuiDropdown, TuiDropdownOpen, TuiIcon} from '@taiga-ui/core';
-import {DatePipe} from '@angular/common';
+import {TuiButton, TuiDataList, TuiDialogService, TuiDropdown, TuiDropdownOpen, TuiIcon, TuiNotificationService} from '@taiga-ui/core';
+import {DatePipe, Location} from '@angular/common';
 import {TUI_CONFIRM, TuiConfirmData, TuiTooltip} from '@taiga-ui/kit';
 import {AuthService} from '../../services/auth.service';
 import {LocationAccuracy} from '../../dtos/LocationAccuracy.enum';
@@ -52,6 +52,8 @@ export class ViewPostComponent implements OnDestroy {
     private route: ActivatedRoute,
     private authService: AuthService,
     private dialogs: TuiDialogService,
+    private notification: TuiNotificationService,
+    private location: Location
   ) {
     effect(() => {
       const post = this.post.value();
@@ -165,16 +167,34 @@ export class ViewPostComponent implements OnDestroy {
       })
       .subscribe((confirmed) => {
         if (confirmed) {
-          //TODO: Delte post
+          const postId = this.postId();
+          this.service.delete(postId).subscribe({
+            next: () => {
+              this.notification.open('Post deleted successfully.', {
+                label: 'Deleted:',
+                appearance: 'positive',
+                autoClose: 3000
+              }).subscribe();
+              this.service.postDeleted$.next(this.postId());
+              this.closeDialog();
+            }
+          });
         }
       });
+  }
+
+  private closeDialog(): void {
+    const currentPrimaryUrl = this.location.path().replace(/\(dialog:[^)]*\)/g, '').replace('#/', '');
+    this.router.navigate(
+      [{outlets: {primary: currentPrimaryUrl, dialog: null}}],
+      {replaceUrl: true}
+    );
   }
 
   ngOnDestroy(): void {
     if (this.map) {
       this.map.remove();
     }
-    this.router.navigate([{outlets: {dialog: null}}], {queryParamsHandling: 'preserve'});
   }
 
   protected readonly LocationAccuracy = LocationAccuracy;

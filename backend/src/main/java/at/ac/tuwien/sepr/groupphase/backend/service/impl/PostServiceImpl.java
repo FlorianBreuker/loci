@@ -166,6 +166,21 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
+    public void deletePost(Long id, String username) throws NotFoundException, AccessDeniedException {
+        LOGGER.debug("deletePost({}) by user: {}", id, username);
+
+        Post post = postRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("No post found with ID: " + id));
+
+        if (!post.getAuthor().getUsername().equalsIgnoreCase(username)) {
+            throw new AccessDeniedException("You do not have permission to delete this post.");
+        }
+
+        postRepository.delete(post);
+    }
+
+    @Override
+    @Transactional
     public PostDetailedDto getPost(Long id) throws NotFoundException {
         LOGGER.debug("getPost({})", id);
 

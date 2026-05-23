@@ -12,6 +12,7 @@ import {SettingsComponent} from '../settings/settings.component';
 import {AuthService} from '../../services/auth.service';
 import {DialogUrlService} from '../../services/dialog-url.service';
 import {ProfileMapComponent} from "../profile-map/profile-map.component";
+import { PostService } from '../../services/post.service';
 
 
 @Component({
@@ -32,6 +33,7 @@ export class ProfileComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialogs = inject(TuiDialogService);
   private readonly authService = inject(AuthService);
+  private readonly postService = inject(PostService);
 
   readonly profile$ = new BehaviorSubject<UserProfileDto | null>(null);
   readonly isFollowingLoading$ = new BehaviorSubject<boolean>(false);
@@ -55,6 +57,15 @@ export class ProfileComponent {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe();
+
+    this.postService.postDeleted$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const username = this.profile$.value?.username;
+        if (username) {
+          this.userService.getUserProfile(username).subscribe(p => this.profile$.next(p));
+        }
+      });
   }
 
   isOwnProfile(profile: UserProfileDto): boolean {

@@ -10,8 +10,9 @@
         <div tuiSubtitle>
             <a
                 tuiLink
-                [routerLink]="['/', { outlets: { primary: ['profile', username], dialog: null } }]"
+                (click)="navigateToProfile()"
                 [style.text-decoration]="'none'"
+                [style.cursor]="'pointer'"
             >
                 &#64;{{ username }}
             </a>

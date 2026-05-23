@@ -12,7 +12,9 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PostService;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import org.springframework.security.access.AccessDeniedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -93,6 +95,29 @@ public class PostServiceTest implements TestData {
     @Test
     public void givenNonExistentUser_whenCreatePost_thenThrowsRuntimeException() {
         assertThrows(RuntimeException.class, () -> postService.createPost(postCreateDto, "notfound@email.com"));
+    }
+
+    @Test
+    public void givenExistingPost_whenDeleteByAuthor_thenPostIsRemoved() throws ValidationException, AccessDeniedException {
+        PostSummaryDto created = postService.createPost(postCreateDto, testUser.getUsername());
+
+        postService.deletePost(created.id(), testUser.getUsername());
+
+        assertTrue(postRepository.findById(created.id()).isEmpty());
+    }
+
+    @Test
+    public void givenNonExistentPost_whenDelete_thenThrowsNotFoundException() {
+        assertThrows(NotFoundException.class, () -> postService.deletePost(999999L, testUser.getUsername()));
+    }
+
+    @Test
+    public void givenExistingPost_whenDeleteByWrongUser_thenThrowsAccessDeniedException() throws ValidationException {
+        PostSummaryDto created = postService.createPost(postCreateDto, testUser.getUsername());
+
+        assertThrows(AccessDeniedException.class, () -> postService.deletePost(created.id(), "some_other_user"));
+
+        assertTrue(postRepository.findById(created.id()).isPresent());
     }
 
     @Test
