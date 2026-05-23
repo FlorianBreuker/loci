@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {Observable} from 'rxjs';
+import {Observable, Subject} from 'rxjs';
 import {HttpClient} from '@angular/common/http';
 import {Globals} from '../global/globals';
 import {PostDetailed, PostEdit, PostSummary} from '../dtos/post';
@@ -11,6 +11,8 @@ import {PostFeed} from '../dtos/post-feed';
 export class PostService {
 
   private postBaseUri: string = this.globals.backendUri + '/posts';
+
+  readonly postDeleted$ = new Subject<number>();
 
   constructor(
     private httpClient: HttpClient,
@@ -41,6 +43,14 @@ export class PostService {
     return this.httpClient.patch<PostSummary>(this.postBaseUri + '/' + id, post);
   }
 
+  /**
+   * Delete a post by id.
+   *
+   * @param id the id of the post to delete
+   */
+  delete(id: number): Observable<void> {
+    return this.httpClient.delete<void>(`${this.postBaseUri}/${id}`);
+  }
 
   /**
    * Loads specific post from the backend

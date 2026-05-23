@@ -44,6 +44,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -317,5 +318,61 @@ public class PostEndpointTest implements TestData {
         MockHttpServletResponse response = mvcResult.getResponse();
 
         assertEquals(HttpStatus.NOT_FOUND.value(), response.getStatus());
+    }
+
+    @Test
+    public void givenExistingPost_whenDeleteByAuthor_then204AndPostRemoved() throws Exception {
+        Long postId = createPost();
+
+        MvcResult mvcResult = mockMvc.perform(delete(POST_BASE_URI + "/" + postId)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES)))
+            .andDo(print())
+            .andReturn();
+
+        assertEquals(HttpStatus.NO_CONTENT.value(), mvcResult.getResponse().getStatus());
+        assertTrue(postRepository.findById(postId).isEmpty());
+    }
+
+    @Test
+    public void givenNonExistentPost_whenDelete_then404() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(delete(POST_BASE_URI + "/999999")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES)))
+            .andDo(print())
+            .andReturn();
+
+        assertEquals(HttpStatus.NOT_FOUND.value(), mvcResult.getResponse().getStatus());
+    }
+
+    @Test
+    public void givenExistingPost_whenDeleteByDifferentUser_then403AndPostUntouched() throws Exception {
+        ApplicationUser otherUser = new ApplicationUser();
+        otherUser.setEmail("other@example.com");
+        otherUser.setUsername("other_user");
+        otherUser.setDisplayName("Other User");
+        otherUser.setPassword("password");
+        otherUser.setMemberSince(LocalDateTime.now());
+        userRepository.save(otherUser);
+
+        Long postId = createPost();
+
+        MvcResult mvcResult = mockMvc.perform(delete(POST_BASE_URI + "/" + postId)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken("other_user", USER_ROLES)))
+            .andDo(print())
+            .andReturn();
+
+        assertEquals(HttpStatus.FORBIDDEN.value(), mvcResult.getResponse().getStatus());
+        assertTrue(postRepository.findById(postId).isPresent());
+    }
+
+    @Test
+    public void givenNoAuthToken_whenDelete_then403() throws Exception {
+        Long postId = createPost();
+
+        MvcResult mvcResult = mockMvc.perform(delete(POST_BASE_URI + "/" + postId))
+            .andDo(print())
+            .andReturn();
+
+        assertEquals(HttpStatus.FORBIDDEN.value(), mvcResult.getResponse().getStatus());
+        assertTrue(postRepository.findById(postId).isPresent());
     }
 }
