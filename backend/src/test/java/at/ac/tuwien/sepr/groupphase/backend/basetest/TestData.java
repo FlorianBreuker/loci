@@ -29,11 +29,11 @@ public interface TestData {
         }
     };
 
-    String[] TEST_LOCATIONS = {"test-location-1",
-        "test-location-2"};
+    String[] TEST_LOCATIONS = {"testlocation1",
+        "testlocation2"};
 
-    String[] TEST_PREFERENCES = {"test-preference-1",
-        "test-preference-2"};
+    String[] TEST_PREFERENCES = {"testpreference1",
+        "testpreference2"};
 
     String DEFAULT_USER_EMAIL = "default@email.com";
     String DEFAULT_USER_USERNAME = "default";

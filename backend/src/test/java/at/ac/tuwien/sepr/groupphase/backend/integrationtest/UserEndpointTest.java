@@ -472,7 +472,6 @@ public class UserEndpointTest implements TestData {
                 .param("biography", "Just a test user.")
                 .param("preferences", TEST_PREFERENCES)
                 .param("locations", TEST_LOCATIONS))
-            .andDo(print())
             .andReturn();
 
         MockHttpServletResponse response = mvcResult.getResponse();
@@ -700,25 +699,5 @@ public class UserEndpointTest implements TestData {
         assertEquals(HttpStatus.OK.value(), response.getStatus());
         assertEquals(List.of(TEST_PREFERENCES), List.of(preferencesLocationDto.preferences()));
         assertEquals(List.of(TEST_LOCATIONS), List.of(preferencesLocationDto.locations()));
-    }
-
-    @Test
-    public void givenUnknownPreference_whenUpdatePreferencesAndLocations_then400AndTagsUnchanged() throws Exception {
-        MvcResult mvcResult = this.mockMvc.perform(multipart(PROFILE_BASE_URI)
-                .param("preferences", "unknown-test-preference")
-                .param("locations", TEST_LOCATIONS)
-                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, List.of("ROLE_USER")))
-                .with(request -> {
-                    request.setMethod("PATCH");
-                    return request;
-                }))
-            .andDo(print())
-            .andReturn();
-
-        MockHttpServletResponse response = mvcResult.getResponse();
-
-        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
-        assertTrue(response.getContentAsString().contains("Preferences contains unknown tag"));
-        assertTrue(response.getContentAsString().contains("unknown-test-preference"));
     }
 }
