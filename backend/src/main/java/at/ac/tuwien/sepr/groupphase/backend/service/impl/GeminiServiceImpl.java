@@ -73,6 +73,7 @@ public class GeminiServiceImpl implements GeminiService {
                 return Arrays.stream(tagsString.split(","))
                     .map(String::trim)
                     .map(String::toLowerCase)
+                    .map(tag -> tag.replace(" ", "-"))
                     .filter(tag -> !tag.isEmpty())
                     .toList();
             }

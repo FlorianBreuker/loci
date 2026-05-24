@@ -274,22 +274,29 @@ public class UserServiceImpl implements UserService {
             user.setBiography(biography);
         }
 
-        List<Tag> userTags = new ArrayList<>();
+        List<Tag> tags = new ArrayList<>();
         if (userProfileUpdateDto.locations() != null) {
             for (String location : userProfileUpdateDto.locations()) {
-                userTags.add(tagService.getOrCreateTag(location, TagType.LOCATION));
+                tags.add(tagService.getOrCreateTag(location, TagType.LOCATION));
             }
         }
 
         if (userProfileUpdateDto.preferences() != null) {
             for (String preference : userProfileUpdateDto.preferences()) {
-                userTags.add(tagService.getOrCreateTag(preference, TagType.CONTENT));
+                tags.add(tagService.getOrCreateTag(preference, TagType.CONTENT));
             }
         }
 
-        LOGGER.debug("updateProfile usertags({})", userTags);
+        LOGGER.debug("updateProfile usertags({})", tags);
         if (userProfileUpdateDto.locations() != null && userProfileUpdateDto.preferences() != null) {
-            user.setPreferences(userTags);
+
+            for (Tag tag : tags) {
+                UserTag userTag = new UserTag();
+                userTag.setTag(tag);
+                userTag.setUser(user);
+                userTag.setHidden(false);
+                user.addUserTag(userTag);
+            }
         }
 
         userRepository.save(user);
