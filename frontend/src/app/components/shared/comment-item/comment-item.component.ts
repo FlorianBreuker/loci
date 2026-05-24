@@ -1,16 +1,19 @@
-import { Component, Input, Output, EventEmitter  } from '@angular/core';
-import { CommentDetail } from '../../../dtos/comment';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { CommentThread } from '../../../dtos/comment';
 import { UserOverviewComponent } from '../user-overview/user-overview.component';
-import { TuiIcon } from '@taiga-ui/core';
+import { TuiButton, TuiHint, TuiIcon } from '@taiga-ui/core';
+import { TuiTooltip } from '@taiga-ui/kit';
 import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-comment-item',
-  imports: [CommonModule, UserOverviewComponent],
+  imports: [CommonModule, UserOverviewComponent, TuiButton, TuiHint],
   templateUrl: './comment-item.component.html',
   styleUrl: './comment-item.component.scss',
 })
 export class CommentItemComponent {
-  @Input() comment!: CommentDetail;
-  @Output() reply = new EventEmitter<CommentDetail>();
+  @Input() comment!: CommentThread;
+  @Input() currentUsername: string | null = null;
+  @Output() reply = new EventEmitter<CommentThread>();
+  @Output() delete = new EventEmitter<CommentThread>();
 }

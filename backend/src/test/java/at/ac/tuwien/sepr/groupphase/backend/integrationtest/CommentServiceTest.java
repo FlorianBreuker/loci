@@ -82,7 +82,7 @@ public class CommentServiceTest implements TestData {
         assertAll(
             () -> assertNotNull(result.id()),
             () -> assertEquals(TEST_COMMENT_CONTENT, result.content()),
-            () -> assertEquals(DEFAULT_USER_USERNAME, result.author()),
+            () -> assertEquals(DEFAULT_USER_USERNAME, result.authorUsername()),
             () -> assertEquals(testPost.getId(), result.postId()),
             () -> assertNull(result.parentId()),
             () -> assertNotNull(result.createdAt())
@@ -115,7 +115,7 @@ public class CommentServiceTest implements TestData {
         assertTrue(exception.getMessage().contains("No post found with id"));
         assertEquals(0, commentRepository.count());
     }
-    //Delete Test
+
     @Test
     public void givenOwnComment_whenDelete_thenCommentIsDeleted() {
         Comment comment = new Comment();
@@ -140,7 +140,7 @@ public class CommentServiceTest implements TestData {
             () -> commentService.delete(testUser.getUsername(), nonExistingCommentId)
         );
     }
-    //Get Test
+
     @Test
     public void givenCommentWithReply_whenGetCommentReplies_thenRepliesReturned() throws Exception {
         Comment parentComment = new Comment();

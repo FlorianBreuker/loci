@@ -2,28 +2,48 @@
   <div class="d-flex align-items-center justify-content-between">
     <div class="text-truncate" style="max-width: 70%;">
       <app-user-overview
-        [username]="comment.username"
-        [displayName]="comment.displayName"
-        [avatarUrl]="comment.avatarUrl"
+        [username]="comment.authorUsername"
+        [displayName]="comment.authorDisplayName"
+        [avatarUrl]="comment.authorAvatarUrl"
         size="s"
       />
     </div>
-    <button
-      type="button"
-      class="btn btn-link btn-sm text-primary text-decoration-none p-0 small flex-shrink-0"
-      (click)="reply.emit(comment)"
-    >
-      Reply
-    </button>
+    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+      @if (currentUsername === comment.authorUsername) {
+        <span [tuiHint]="'Delete comment'">
+          <button
+            size="xs"
+            appearance="flat"
+            iconStart="@tui.trash"
+            tuiIconButton
+            type="button"
+            (click)="delete.emit(comment)"
+          ></button>
+        </span>
+      }
+      <span [tuiHint]="'Reply'">
+        <button
+          size="xs"
+          appearance="flat"
+          iconStart="@tui.corner-down-right"
+          tuiIconButton
+          type="button"
+          (click)="reply.emit(comment)"
+        ></button>
+      </span>
+    </div>
   </div>
+
   <p class="mb-0 ps-1 text-body small text">{{ comment.content }}</p>
 
   @if (comment.replies?.length) {
     <div class="d-flex flex-column gap-2 ps-3 border-start border-secondary ms-1 mt-1">
-      @for (childComment of comment.replies; track childComment.id) {
+      @for (r of comment.replies; track r.id) {
         <app-comment-item
-          [comment]="childComment"
+          [comment]="r"
+          [currentUsername]="currentUsername"
           (reply)="reply.emit($event)"
+          (delete)="delete.emit($event)"
         />
       }
     </div>

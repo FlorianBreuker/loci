@@ -5,7 +5,10 @@ import java.time.LocalDateTime;
 public record CommentDetailDto(
     Long id,
     String content,
-    LocalDateTime createdAt, String author,
+    LocalDateTime createdAt, 
+    String authorUsername,
+    String authorDisplayName,
+    String authorAvatarUrl,
     Long postId,
     Long parentId
 ) {

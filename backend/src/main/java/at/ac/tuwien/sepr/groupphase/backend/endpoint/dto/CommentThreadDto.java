@@ -8,7 +8,8 @@ public record CommentThreadDto(
     String content,
     LocalDateTime createdAt,
     String authorUsername,
+    String authorDisplayName,
+    String authorAvatarUrl,
     Long postId,
     List<CommentThreadDto> replies
-) {
-}
+) {}

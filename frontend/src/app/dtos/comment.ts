@@ -1,17 +1,27 @@
 export interface CommentCreate {
-  parentPostId?: number;
-  parentCommentId?: number;
   content: string;
+  postId: number;
+  parentId?: number;
 }
 
 export interface CommentDetail {
   id: number;
   content: string;
-  createdAt: Date;
+  createdAt: string;
+  authorUsername: string;
+  authorDisplayName: string;
+  authorAvatarUrl: string;
+  postId: number;
+  parentId: number | null;
+}
 
-  username: string;
-  displayName: string;
-  avatarUrl: string;
-
-  replies: CommentDetail[];
+export interface CommentThread {
+  id: number;
+  content: string;
+  createdAt: string;
+  authorUsername: string;
+  authorDisplayName: string;
+  authorAvatarUrl: string;
+  postId: number;
+  replies: CommentThread[];
 }

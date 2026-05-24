@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -96,10 +97,10 @@ public class CommentServiceImpl implements CommentService {
         }
 
         if (comment.getParent() != null) {
-            comment.getParent().removeReply(comment);
+            comment.getParent().getReplies().remove(comment);
+        } else {
+            comment.getPost().getComments().remove(comment);
         }
-
-        comment.getPost().removeComment(comment);
 
         commentRepository.delete(comment);
     }

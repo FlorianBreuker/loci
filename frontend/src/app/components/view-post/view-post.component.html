@@ -140,11 +140,13 @@
   <hr class="border-secondary my-1"/>
 
   <div class="d-flex flex-column gap-3 flex-grow-1 overflow-y-auto" style="min-height: 0;">
-    @for (comment of comments; track comment.id) {
+    @for (comment of comments(); track comment.id) {
       <div class="px-1">
         <app-comment-item
           [comment]="comment"
+          [currentUsername]="currentUsername"
           (reply)="onReply($event)"
+          (delete)="onDeleteComment($event)"
         />
       </div>
     } @empty {
@@ -159,7 +161,7 @@
   @if (replyingTo) {
     <div class="d-flex align-items-center gap-2 px-1 text-secondary small">
       <tui-icon icon="@tui.corner-down-right"/>
-      <span class="text-truncate">Replying to <strong>@{{ replyingTo.username }}</strong></span>
+      <span class="text-truncate">Replying to <strong>@{{ replyingTo.authorUsername }}</strong></span>
       <button
         class="ms-auto"
         appearance="flat"
@@ -178,6 +180,7 @@
             placeholder="Comment..."
             tuiTextarea
             [(ngModel)]="newComment"
+            maxlength="500"
         ></textarea>
     </tui-textfield>
     <button

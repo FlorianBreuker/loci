@@ -93,7 +93,7 @@ public class CommentEndpointTest implements TestData {
         post.setAuthor(testUser);
         testPost = postRepository.save(post);
     }
-    // Testing Create
+    
     @Test
     public void givenValidComment_whenCreate_then201AndCommentReturned() throws Exception {
         CommentCreateDto createDto = new CommentCreateDto(
@@ -119,7 +119,7 @@ public class CommentEndpointTest implements TestData {
         assertAll(
             () -> assertNotNull(responseDto.id()),
             () -> assertEquals(TEST_COMMENT_CONTENT, responseDto.content()),
-            () -> assertEquals(DEFAULT_USER_USERNAME, responseDto.author()),
+            () -> assertEquals(DEFAULT_USER_USERNAME, responseDto.authorUsername()),
             () -> assertEquals(testPost.getId(), responseDto.postId()),
             () -> assertNull(responseDto.parentId())
         );
@@ -190,7 +190,7 @@ public class CommentEndpointTest implements TestData {
         assertEquals(HttpStatus.FORBIDDEN.value(), mvcResult.getResponse().getStatus());
         assertTrue(commentRepository.existsById(comment.getId()));
     }
-    //Get test
+
     @Test
     public void givenCommentWithReply_whenGetReplies_then200AndRepliesReturned() throws Exception {
 

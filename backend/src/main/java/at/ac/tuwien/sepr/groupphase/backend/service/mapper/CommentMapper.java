@@ -26,6 +26,8 @@ public class CommentMapper {
             comment.getContent(),
             comment.getCreatedAt(),
             comment.getAuthor().getUsername(),
+            comment.getAuthor().getDisplayName(),
+            comment.getAuthor().getAvatarUrl(),
             comment.getPost().getId(),
             comment.getParent() == null ? null : comment.getParent().getId()
         );
@@ -37,6 +39,8 @@ public class CommentMapper {
             comment.getContent(),
             comment.getCreatedAt(),
             comment.getAuthor().getUsername(),
+            comment.getAuthor().getDisplayName(),
+            comment.getAuthor().getAvatarUrl(),
             comment.getPost().getId(),
             depth <= 0
                 ? List.of()

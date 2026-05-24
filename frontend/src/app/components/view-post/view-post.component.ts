@@ -5,6 +5,7 @@ import {
   effect,
   ElementRef,
   OnDestroy,
+  signal,
   ViewChild,
   ViewEncapsulation
 } from '@angular/core';
@@ -24,9 +25,10 @@ import {AuthService} from '../../services/auth.service';
 import {LocationAccuracy} from '../../dtos/LocationAccuracy.enum';
 import {PolymorpheusComponent} from "@taiga-ui/polymorpheus";
 import {CreateEditComponent} from "../create-edit/create-edit.component";
-import { CommentCreate, CommentDetail } from '../../dtos/comment';
+import { CommentCreate, CommentDetail, CommentThread } from '../../dtos/comment';
 import { CommentItemComponent } from '../shared/comment-item/comment-item.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CommentService } from '../../services/comment.service';
 
 @Component({
   selector: 'app-view-post',
@@ -46,9 +48,9 @@ export class ViewPostComponent implements OnDestroy {
   protected openOptions = false;
   protected openInfo = false;
 
-  comments: CommentDetail[] = [];
+  comments = signal<CommentThread[]>([]);
   newComment = '';
-  replyingTo: CommentDetail | null = null;
+  replyingTo: CommentThread | null = null;
 
   private map?: L.Map;
   private marker?: L.Marker;
@@ -60,6 +62,7 @@ export class ViewPostComponent implements OnDestroy {
     private authService: AuthService,
     private dialogs: TuiDialogService,
     private notification: TuiNotificationService,
+    private commentService: CommentService,
     private location: Location
   ) {
     effect(() => {
@@ -70,8 +73,10 @@ export class ViewPostComponent implements OnDestroy {
 
       const id = this.postId();
       if (id) {
-        // TODO: Add backend connection to fetch all comments
-        this.comments = [];
+        this.commentService.getByPost(id).subscribe({
+          next: (threads) => this.comments.set(threads),
+          error: () => this.comments.set([]),
+        });
       }
     });
   }
@@ -200,15 +205,50 @@ export class ViewPostComponent implements OnDestroy {
     const content = this.newComment.trim();
     if (!content) return;
 
-    const payload: CommentCreate = this.replyingTo
-      ? { parentCommentId: this.replyingTo.id, content }
-      : { parentPostId: this.postId(), content };
+    const payload: CommentCreate = {
+      content,
+      postId: this.postId(),
+      parentId: this.replyingTo?.id ?? undefined,
+    };
 
-    // TODO: Add backend connection to create comment
-    console.log(payload);
+    this.commentService.create(payload).subscribe({
+      next: () => {
+        this.newComment = '';
+        this.replyingTo = null;
+        this.commentService.getByPost(this.postId()).subscribe({
+          next: (threads) => this.comments.set(threads),
+        });
+      },
+    });
   }
 
-  onReply(comment: CommentDetail): void {
+  onDeleteComment(comment: CommentThread): void {
+    const data: TuiConfirmData = {
+      content: 'This action cannot be undone.',
+      yes: 'Delete',
+      no: 'Cancel',
+    };
+
+    this.dialogs
+      .open<boolean>(TUI_CONFIRM, {
+        label: 'Delete comment?',
+        size: 's',
+        data,
+      })
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.commentService.delete(comment.id).subscribe({
+            next: () => {
+              this.commentService.getByPost(this.postId()).subscribe({
+                next: (threads) => this.comments.set(threads),
+              });
+            },
+          });
+        }
+      });
+  }
+
+  onReply(comment: CommentThread): void {
     this.replyingTo = comment;
   }
 
