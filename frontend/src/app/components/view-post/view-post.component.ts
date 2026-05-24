@@ -19,15 +19,18 @@ import {MAP_CONFIG} from '../map.config';
 import * as L from 'leaflet';
 import {TuiButton, TuiDataList, TuiDialogService, TuiDropdown, TuiDropdownOpen, TuiIcon, TuiNotificationService} from '@taiga-ui/core';
 import {DatePipe, Location} from '@angular/common';
-import {TUI_CONFIRM, TuiConfirmData, TuiTooltip} from '@taiga-ui/kit';
+import {TUI_CONFIRM, TuiConfirmData, TuiTextarea, TuiTooltip} from '@taiga-ui/kit';
 import {AuthService} from '../../services/auth.service';
 import {LocationAccuracy} from '../../dtos/LocationAccuracy.enum';
 import {PolymorpheusComponent} from "@taiga-ui/polymorpheus";
 import {CreateEditComponent} from "../create-edit/create-edit.component";
+import { CommentCreate, CommentDetail } from '../../dtos/comment';
+import { CommentItemComponent } from '../shared/comment-item/comment-item.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-view-post',
-  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip],
+  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip, CommentItemComponent, FormsModule, TuiTextarea, ReactiveFormsModule ],
   templateUrl: './view-post.component.html',
   styleUrl: './view-post.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -42,6 +45,10 @@ export class ViewPostComponent implements OnDestroy {
   showMetadata = false;
   protected openOptions = false;
   protected openInfo = false;
+
+  comments: CommentDetail[] = [];
+  newComment = '';
+  replyingTo: CommentDetail | null = null;
 
   private map?: L.Map;
   private marker?: L.Marker;
@@ -59,6 +66,41 @@ export class ViewPostComponent implements OnDestroy {
       const post = this.post.value();
       if (post?.latitude != null && post?.longitude != null) {
         this.initMap();
+      }
+
+      const id = this.postId();
+      if (id) {
+        // TODO: Add backend connection to fetch all comments
+        this.comments = [
+        {
+          id: 1,
+          content: 'Absolutely stunning shot! The lighting is perfect.',
+          createdAt: new Date('2025-05-20T10:30:00'),
+          username: 'johndoe',
+          displayName: 'John Doe',
+          avatarUrl: 'https://i.pravatar.cc/150?u=johndoe',
+          replies: [
+            {
+              id: 3,
+              content: 'Totally agree, the golden hour really made it.',
+              createdAt: new Date('2025-05-20T11:00:00'),
+              username: 'janedoe',
+              displayName: 'Jane Doe',
+              avatarUrl: 'https://i.pravatar.cc/150?u=janedoe',
+              replies: []
+            }
+          ]
+        },
+        {
+          id: 2,
+          content: 'Where was this taken? I would love to visit!',
+          createdAt: new Date('2025-05-21T08:15:00'),
+          username: 'photogeek42',
+          displayName: 'Photo Geek',
+          avatarUrl: 'https://i.pravatar.cc/150?u=photogeek42',
+          replies: []
+        }
+      ];
       }
     });
   }
@@ -181,6 +223,26 @@ export class ViewPostComponent implements OnDestroy {
           });
         }
       });
+  }
+
+  onSubmitComment(): void {
+    const content = this.newComment.trim();
+    if (!content) return;
+
+    const payload: CommentCreate = this.replyingTo
+      ? { parentCommentId: this.replyingTo.id, content }
+      : { parentPostId: this.postId(), content };
+
+    // TODO: Add backend connection to create comment
+    console.log(payload);
+  }
+
+  onReply(comment: CommentDetail): void {
+    this.replyingTo = comment;
+  }
+
+  onCancelReply(): void {
+    this.replyingTo = null;
   }
 
   private closeDialog(): void {
