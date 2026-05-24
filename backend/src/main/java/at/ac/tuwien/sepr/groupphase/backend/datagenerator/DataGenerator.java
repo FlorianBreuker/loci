@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PostTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -237,7 +238,16 @@ public class DataGenerator {
             List<Tag> randomTags = existingTags.stream()
                 .limit(10)
                 .toList();
-            user.setPreferences(randomTags);
+
+            List<UserTag> userTags = new ArrayList<>();
+            for (Tag tag : randomTags) {
+                UserTag userTag = new UserTag();
+                userTag.setTag(tag);
+                userTag.setUser(user);
+                userTag.setHidden(false);
+                userTags.add(userTag);
+            }
+            user.setUserTags(userTags);
 
             LOGGER.debug("Saving non-admin user: {}", user.getUsername());
             userRepository.save(user);

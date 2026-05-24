@@ -67,7 +67,7 @@ public class TagQueueProcessor {
                 LOGGER.info("Successfully completed task for Post ID: {}", task.getPostId());
 
             } catch (Exception e) {
-                LOGGER.warn("Task for Post ID: {} failed. Attempt: {}", task.getPostId(), task.getAttempts() + 1);
+                LOGGER.warn("Task for Post ID: {} failed. Attempt: {}", task.getPostId(), task.getAttempts() + 1, e);
                 handleRetry(task);
             }
         }

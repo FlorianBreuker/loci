@@ -17,7 +17,7 @@
     </div>
   </div>
 
-  <div class="col-12 col-lg-3 d-flex flex-column gap-3">
+  <div class="col-12 col-lg-3 d-flex flex-column gap-3 overflow-hidden" style="height: min(1000px, 80vh);">
     <div class="d-flex align-items-start justify-content-between">
       <app-user-overview
         username={{post.value()?.username}}
@@ -57,7 +57,7 @@
     @if (this.post.value()?.locationAccuracy !== LocationAccuracy.HIDDEN) {
       <div
         class="bg-black rounded-4 overflow-hidden"
-        style="height: 200px; min-width: 200px;"
+        style="height: 200px; min-width: 200px; min-height: fit-content;"
       >
         <div #viewPostMap style="height: 200px; width: 100%;"></div>
       </div>
@@ -66,7 +66,6 @@
         Location is hidden.
       </div>
     }
-
 
     <div class="d-flex align-items-center justify-content-between gap-2 px-1">
       <div class="d-flex align-items-center gap-2">
@@ -131,11 +130,68 @@
 
     @if (post.value()?.content) {
       <p
-        class="px-1 text-body description overflow-y-auto"
-        style="white-space: pre-line; max-height: 200px;"
+        class="px-1 text-body text overflow-y-auto"
+        style="white-space: pre-line; min-height: fit-content; max-height: 200px;"
       >
         {{ post.value()?.content }}
       </p>
     }
+
+  <hr class="border-secondary my-1"/>
+
+  <div class="d-flex flex-column gap-3 flex-grow-1 overflow-y-auto" style="min-height: 0;">
+    @for (comment of comments(); track comment.id) {
+      <div class="px-1">
+        <app-comment-item
+          [comment]="comment"
+          [currentUsername]="currentUsername"
+          (reply)="onReply($event)"
+          (delete)="onDeleteComment($event)"
+        />
+      </div>
+    } @empty {
+      <p class="text-center text-secondary mb-0 small">
+        No comments yet.
+      </p>
+    }
+  </div>
+
+  <hr class="border-secondary my-1"/>
+
+  @if (replyingTo) {
+    <div class="d-flex align-items-center gap-2 px-1 text-secondary small">
+      <tui-icon icon="@tui.corner-down-right"/>
+      <span class="text-truncate">Replying to <strong>@{{ replyingTo.authorUsername }}</strong></span>
+      <button
+        class="ms-auto"
+        appearance="flat"
+        size="xs"
+        tuiIconButton
+        iconStart="@tui.x"
+        type="button"
+        (click)="onCancelReply()"
+      ></button>
+    </div>
+  }
+
+  <div class="d-flex align-items-center gap-2">
+    <tui-textfield class="w-100" tuiTextfieldSize="m" [tuiTextfieldCleaner]="false">
+        <textarea
+            placeholder="Comment..."
+            tuiTextarea
+            [(ngModel)]="newComment"
+            maxlength="500"
+        ></textarea>
+    </tui-textfield>
+    <button
+      size="m"
+      appearance="primary"
+      iconStart="@tui.send"
+      tuiIconButton
+      type="button"
+      [disabled]="!newComment.trim()"
+      (click)="onSubmitComment()"
+    >
+    </button>
   </div>
 </div>

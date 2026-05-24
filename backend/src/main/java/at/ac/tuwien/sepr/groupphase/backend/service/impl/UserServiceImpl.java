@@ -14,7 +14,9 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Notification;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
+import at.ac.tuwien.sepr.groupphase.backend.entity.PostTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
@@ -168,7 +170,14 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        newUser.setPreferences(userTags);
+        List<UserTag> tempUserTags = new ArrayList<>();
+        for (Tag tag : userTags) {
+            UserTag userTag = new UserTag();
+            userTag.setUser(newUser);
+            userTag.setTag(tag);
+            tempUserTags.add(userTag);
+        }
+        newUser.setUserTags(tempUserTags);
 
         if (userCreateDto.avatar() != null && !userCreateDto.avatar().isEmpty()) {
             ImgBbResponse response = imgBbRepository.save(userCreateDto.avatar());
@@ -266,22 +275,29 @@ public class UserServiceImpl implements UserService {
             user.setBiography(biography);
         }
 
-        List<Tag> userTags = new ArrayList<>();
+        List<Tag> tags = new ArrayList<>();
         if (userProfileUpdateDto.locations() != null) {
             for (String location : userProfileUpdateDto.locations()) {
-                userTags.add(tagService.getOrCreateTag(location, TagType.LOCATION));
+                tags.add(tagService.getOrCreateTag(location, TagType.LOCATION));
             }
         }
 
         if (userProfileUpdateDto.preferences() != null) {
             for (String preference : userProfileUpdateDto.preferences()) {
-                userTags.add(tagService.getOrCreateTag(preference, TagType.CONTENT));
+                tags.add(tagService.getOrCreateTag(preference, TagType.CONTENT));
             }
         }
 
-        LOGGER.debug("updateProfile usertags({})", userTags);
+        LOGGER.debug("updateProfile usertags({})", tags);
         if (userProfileUpdateDto.locations() != null && userProfileUpdateDto.preferences() != null) {
-            user.setPreferences(userTags);
+
+            for (Tag tag : tags) {
+                UserTag userTag = new UserTag();
+                userTag.setTag(tag);
+                userTag.setUser(user);
+                userTag.setHidden(false);
+                user.addUserTag(userTag);
+            }
         }
 
         userRepository.save(user);
@@ -318,7 +334,7 @@ public class UserServiceImpl implements UserService {
         }
 
         user.getLikedPosts().clear();
-        user.getPreferences().clear();
+        user.getUserTags().clear();
 
         userRepository.delete(user);
     }

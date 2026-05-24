@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbData;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbImage;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
@@ -56,9 +57,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @AutoConfigureMockMvc
 public class UserEndpointTest implements TestData {
 
-    private static final String USERS_BASE_URI = BASE_URI + "/users";
-    private static final String AUTH_BASE_URI = BASE_URI + "/authentication";
-    private static final String PROFILE_BASE_URI = USERS_BASE_URI + "/profile";
     private static final String USERNAME = "us6_user";
     private static final String EMAIL = "us6@loci.com";
     private static final String SECOND_USERNAME = "second_user";

@@ -47,7 +47,7 @@ public class GeminiServiceImpl implements GeminiService {
             String base64Image = Base64.getEncoder().encodeToString(imageBytes);
             String mimeType = "image/jpeg";
 
-            String prompt = "Analyze this image and provide exactly 20 significant and highly relevant tags. Return ONLY a comma-separated list of tags, nothing else.";
+            String prompt = "Analyze this image and provide exactly 20 significant and highly relevant tags. Return ONLY a comma separated list of tags, nothing else.";
 
             Map<String, Object> requestBody = Map.of(
                 "contents", List.of(
@@ -73,6 +73,7 @@ public class GeminiServiceImpl implements GeminiService {
                 return Arrays.stream(tagsString.split(","))
                     .map(String::trim)
                     .map(String::toLowerCase)
+                    .map(tag -> tag.replace(" ", "-"))
                     .filter(tag -> !tag.isEmpty())
                     .toList();
             }
