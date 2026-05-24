@@ -35,6 +35,7 @@
   </div>
 
   <p class="mb-0 ps-1 text-body small text">{{ comment.content }}</p>
+  <span class="ps-1 text-secondary" style="font-size: 0.7rem;">{{ comment.createdAt | date:'MMM d, y, h:mm a' }}</span>
 
   @if (comment.replies?.length) {
     <div class="d-flex flex-column gap-2 ps-3 border-start border-secondary ms-1 mt-1">

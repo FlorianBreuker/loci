@@ -17,7 +17,7 @@
     </div>
   </div>
 
-  <div class="col-12 col-lg-3 d-flex flex-column gap-3" style="height: 1000px;">
+  <div class="col-12 col-lg-3 d-flex flex-column gap-3 overflow-hidden" style="height: min(1000px, 80vh);">
     <div class="d-flex align-items-start justify-content-between">
       <app-user-overview
         username={{post.value()?.username}}
@@ -57,7 +57,7 @@
     @if (this.post.value()?.locationAccuracy !== LocationAccuracy.HIDDEN) {
       <div
         class="bg-black rounded-4 overflow-hidden"
-        style="height: 200px; min-width: 200px;"
+        style="height: 200px; min-width: 200px; min-height: fit-content;"
       >
         <div #viewPostMap style="height: 200px; width: 100%;"></div>
       </div>
@@ -131,7 +131,7 @@
     @if (post.value()?.content) {
       <p
         class="px-1 text-body text overflow-y-auto"
-        style="white-space: pre-line; max-height: 200px;"
+        style="white-space: pre-line; min-height: fit-content; max-height: 200px;"
       >
         {{ post.value()?.content }}
       </p>
