@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentThreadDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
@@ -8,9 +9,11 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.post.PostEditDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.service.CommentService;
 import at.ac.tuwien.sepr.groupphase.backend.service.PostService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +31,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -40,9 +44,11 @@ public class PostEndpoint {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final PostService postService;
+    private final CommentService commentService;
 
-    public PostEndpoint(PostService postService) {
+    public PostEndpoint(PostService postService, CommentService commentService) {
         this.postService = postService;
+        this.commentService = commentService;
     }
 
     @Secured("ROLE_USER")
@@ -88,6 +94,15 @@ public class PostEndpoint {
         String username = authentication.getName();
         LOGGER.info("GET /api/v1/posts/feed for user {}", username);
         return postService.getFollowedFeed(username);
+    }
+
+    @PermitAll
+    @GetMapping("/{id}/comments")
+    public List<CommentThreadDto> getCommentsByPost(
+        @PathVariable("id") Long id, @RequestParam(name = "depth", required = false) Integer depth)
+        throws ValidationException {
+
+        return commentService.getCommentsByPost(id, depth);
     }
 
     @Secured("ROLE_ADMIN")

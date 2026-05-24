@@ -5,6 +5,7 @@ import {
   effect,
   ElementRef,
   OnDestroy,
+  signal,
   ViewChild,
   ViewEncapsulation
 } from '@angular/core';
@@ -19,15 +20,19 @@ import {MAP_CONFIG} from '../map.config';
 import * as L from 'leaflet';
 import {TuiButton, TuiDataList, TuiDialogService, TuiDropdown, TuiDropdownOpen, TuiIcon, TuiNotificationService} from '@taiga-ui/core';
 import {DatePipe, Location} from '@angular/common';
-import {TUI_CONFIRM, TuiConfirmData, TuiTooltip} from '@taiga-ui/kit';
+import {TUI_CONFIRM, TuiConfirmData, TuiTextarea, TuiTooltip} from '@taiga-ui/kit';
 import {AuthService} from '../../services/auth.service';
 import {LocationAccuracy} from '../../dtos/LocationAccuracy.enum';
 import {PolymorpheusComponent} from "@taiga-ui/polymorpheus";
 import {CreateEditComponent} from "../create-edit/create-edit.component";
+import { CommentCreate, CommentDetail, CommentThread } from '../../dtos/comment';
+import { CommentItemComponent } from '../shared/comment-item/comment-item.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CommentService } from '../../services/comment.service';
 
 @Component({
   selector: 'app-view-post',
-  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip],
+  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip, CommentItemComponent, FormsModule, TuiTextarea, ReactiveFormsModule ],
   templateUrl: './view-post.component.html',
   styleUrl: './view-post.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -43,6 +48,10 @@ export class ViewPostComponent implements OnDestroy {
   protected openOptions = false;
   protected openInfo = false;
 
+  comments = signal<CommentThread[]>([]);
+  newComment = '';
+  replyingTo: CommentThread | null = null;
+
   private map?: L.Map;
   private marker?: L.Marker;
 
@@ -53,12 +62,21 @@ export class ViewPostComponent implements OnDestroy {
     private authService: AuthService,
     private dialogs: TuiDialogService,
     private notification: TuiNotificationService,
+    private commentService: CommentService,
     private location: Location
   ) {
     effect(() => {
       const post = this.post.value();
       if (post?.latitude != null && post?.longitude != null) {
         this.initMap();
+      }
+
+      const id = this.postId();
+      if (id) {
+        this.commentService.getByPost(id).subscribe({
+          next: (threads) => this.comments.set(threads),
+          error: () => this.comments.set([]),
+        });
       }
     });
   }
@@ -181,6 +199,61 @@ export class ViewPostComponent implements OnDestroy {
           });
         }
       });
+  }
+
+  onSubmitComment(): void {
+    const content = this.newComment.trim();
+    if (!content) return;
+
+    const payload: CommentCreate = {
+      content,
+      postId: this.postId(),
+      parentId: this.replyingTo?.id ?? undefined,
+    };
+
+    this.commentService.create(payload).subscribe({
+      next: () => {
+        this.newComment = '';
+        this.replyingTo = null;
+        this.commentService.getByPost(this.postId()).subscribe({
+          next: (threads) => this.comments.set(threads),
+        });
+      },
+    });
+  }
+
+  onDeleteComment(comment: CommentThread): void {
+    const data: TuiConfirmData = {
+      content: 'This action cannot be undone.',
+      yes: 'Delete',
+      no: 'Cancel',
+    };
+
+    this.dialogs
+      .open<boolean>(TUI_CONFIRM, {
+        label: 'Delete comment?',
+        size: 's',
+        data,
+      })
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.commentService.delete(comment.id).subscribe({
+            next: () => {
+              this.commentService.getByPost(this.postId()).subscribe({
+                next: (threads) => this.comments.set(threads),
+              });
+            },
+          });
+        }
+      });
+  }
+
+  onReply(comment: CommentThread): void {
+    this.replyingTo = comment;
+  }
+
+  onCancelReply(): void {
+    this.replyingTo = null;
   }
 
   private closeDialog(): void {
