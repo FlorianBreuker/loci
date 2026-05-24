@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NetworkUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
@@ -322,7 +323,7 @@ public class UserServiceImpl implements UserService {
         userRepository.delete(user);
     }
 
-    // --- US37: Follow / Unfollow Implementations ---
+    // --- US37: Follow / Unfollow ---
 
     @Override
     @Transactional
@@ -366,7 +367,43 @@ public class UserServiceImpl implements UserService {
         userRepository.save(currentUser);
     }
 
-    // --- US40: Map Profile Implementations ---
+    // --- US38: Network Lists ---
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NetworkUserDto> getFollowers(String username) throws NotFoundException {
+        LOGGER.info("getFollowers(username: {})", username);
+        LOGGER.debug("Validating existence of user '{}' before fetching followers", username);
+
+        userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
+
+        List<NetworkUserDto> followers = userRepository.findFollowersByUsername(username).stream()
+            .map(u -> new NetworkUserDto(u.getUsername(), u.getDisplayName(), u.getAvatarUrl()))
+            .collect(Collectors.toList());
+
+        LOGGER.debug("Found {} follower(s) for user '{}'", followers.size(), username);
+        return followers;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NetworkUserDto> getFollowing(String username) throws NotFoundException {
+        LOGGER.info("getFollowing(username: {})", username);
+        LOGGER.debug("Validating existence of user '{}' before fetching following list", username);
+
+        userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
+
+        List<NetworkUserDto> following = userRepository.findFollowingByUsername(username).stream()
+            .map(u -> new NetworkUserDto(u.getUsername(), u.getDisplayName(), u.getAvatarUrl()))
+            .collect(Collectors.toList());
+
+        LOGGER.debug("User '{}' is following {} account(s)", username, following.size());
+        return following;
+    }
+
+    // --- US40: Map Profile ---
 
     @Override
     @Transactional(readOnly = true)

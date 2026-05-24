@@ -51,10 +51,5 @@ export const routes: Routes = [
       })
     ]
   },
-  {
-    path: 'profile/:username',
-    canActivate: [AuthGuard],
-    component: ProfileComponent,
-  },
   {path: '**', redirectTo: ''}
 ];
