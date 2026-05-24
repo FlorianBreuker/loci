@@ -65,4 +65,14 @@ public interface PostService {
      * @throws AccessDeniedException if the caller is not the posts author
      */
     void deletePost(Long id, String username) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Deletes a post by id as an admin.
+     *
+     * @param id the id of the post to delete
+     * @throws NotFoundException if no post exists with the given id
+     * @throws AccessDeniedException if the caller is not an admin
+     */
+    void deletePostAsAdmin(Long id) throws NotFoundException;
+
 }

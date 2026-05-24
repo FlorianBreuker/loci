@@ -181,6 +181,17 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
+    public void deletePostAsAdmin(Long id) throws NotFoundException{
+        LOGGER.debug("deletePost({}) by admin", id);
+
+        Post post = postRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("No post found with ID: " + id));
+
+        postRepository.delete(post);
+    }
+
+    @Override
+    @Transactional
     public PostDetailedDto getPost(Long id) throws NotFoundException {
         LOGGER.debug("getPost({})", id);
 

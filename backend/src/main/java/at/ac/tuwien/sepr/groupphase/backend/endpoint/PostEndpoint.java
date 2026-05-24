@@ -96,4 +96,11 @@ public class PostEndpoint {
         LOGGER.info("GET /api/v1/posts/all");
         return postService.getAll();
     }
+
+    @Secured("ROLE_ADMIN")
+    @DeleteMapping("/admin/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePost(@PathVariable Long id) {
+        postService.deletePostAsAdmin(id);
+    }
 }
