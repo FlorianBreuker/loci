@@ -18,3 +18,19 @@
   background-color: white;
   transition: all 0.2s ease;
 }
+
+.cluster-pin-wrapper {
+  position: relative;
+  border-radius: 50%;
+  border: 3px solid var(--tui-status-neutral);
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.cluster-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 0.65rem;
+  pointer-events: none;
+}

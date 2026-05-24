@@ -130,16 +130,15 @@
               </div>
             </div>
           }
+          <footer>
+            <div class="d-flex justify-content-end w-100">
+              <button size="m" tuiButton type="button"
+                      (click)="next()">
+                Next
+              </button>
+            </div>
+          </footer>
         </div>
-
-        <footer>
-          <div class="d-flex w-100 justify-content-end">
-            <button size="m" tuiButton type="button"
-                    (click)="next()">
-              Next
-            </button>
-          </div>
-        </footer>
       }
       @case (1) {
         <div appearance="floating" tuiCardLarge tuiForm="m">
@@ -190,24 +189,23 @@
 
             <div class="col-12 col-md-9">
               <div class="bg-black rounded-4 overflow-hidden d-flex align-items-center justify-content-center">
-                <div #mapContainer style="height: 600px;" class="w-100"></div>
+                <div #mapContainer style="height: clamp(400px, 50vh, 600px);;" class="w-100"></div>
               </div>
             </div>
           </div>
+          <footer>
+            <div class="d-flex w-100 justify-content-end gap-2">
+              <button appearance="secondary" size="m" tuiButton type="button"
+                      (click)="previous()">
+                Back
+              </button>
+              <button appearance="primary" size="m" tuiButton type="button"
+                      (click)="next()">
+                Next
+              </button>
+            </div>
+          </footer>
         </div>
-
-        <footer>
-          <div class="d-flex w-100 justify-content-end gap-2">
-            <button appearance="secondary" size="m" tuiButton type="button"
-                    (click)="previous()">
-              Back
-            </button>
-            <button appearance="primary" size="m" tuiButton type="button"
-                    (click)="next()">
-              Next
-            </button>
-          </div>
-        </footer>
       }
       @case (2) {
         <div appearance="floating" tuiCardLarge tuiForm="m">
@@ -224,24 +222,23 @@
             </div>
           </div>
 
-          <tui-textfield [style.margin-block-end.rem]="1" iconStart="@tui.captions" tuiTextfieldSize="l">
+          <tui-textfield [style.margin-block-end.rem]="1" iconStart="@tui.captions" tuiTextfieldSize="m">
             <label tuiLabel>Caption</label>
             <textarea tuiTextarea formControlName="caption" [limit]="500" [max]="25" [min]="25"></textarea>
           </tui-textfield>
+          <footer>
+            <div class="d-flex w-100 justify-content-end gap-2">
+              <button appearance="secondary" size="m" tuiButton type="button"
+                      (click)="previous()">
+                Back
+              </button>
+              <button appearance="primary" size="m" tuiButton type="button"
+                      (click)="submit()">
+                {{ viewMode() === 'create' ? 'Post' : 'Update' }}
+              </button>
+            </div>
+          </footer>
         </div>
-
-        <footer>
-          <div class="d-flex w-100 justify-content-end gap-2">
-            <button appearance="secondary" size="m" tuiButton type="button"
-                    (click)="previous()">
-              Back
-            </button>
-            <button appearance="primary" size="m" tuiButton type="button"
-                    (click)="submit()">
-              {{ viewMode() === 'create' ? 'Post' : 'Update' }}
-            </button>
-          </div>
-        </footer>
       }
     }
   </form>
