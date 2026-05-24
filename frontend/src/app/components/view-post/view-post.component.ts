@@ -71,36 +71,7 @@ export class ViewPostComponent implements OnDestroy {
       const id = this.postId();
       if (id) {
         // TODO: Add backend connection to fetch all comments
-        this.comments = [
-        {
-          id: 1,
-          content: 'Absolutely stunning shot! The lighting is perfect.',
-          createdAt: new Date('2025-05-20T10:30:00'),
-          username: 'johndoe',
-          displayName: 'John Doe',
-          avatarUrl: 'https://i.pravatar.cc/150?u=johndoe',
-          replies: [
-            {
-              id: 3,
-              content: 'Totally agree, the golden hour really made it.',
-              createdAt: new Date('2025-05-20T11:00:00'),
-              username: 'janedoe',
-              displayName: 'Jane Doe',
-              avatarUrl: 'https://i.pravatar.cc/150?u=janedoe',
-              replies: []
-            }
-          ]
-        },
-        {
-          id: 2,
-          content: 'Where was this taken? I would love to visit!',
-          createdAt: new Date('2025-05-21T08:15:00'),
-          username: 'photogeek42',
-          displayName: 'Photo Geek',
-          avatarUrl: 'https://i.pravatar.cc/150?u=photogeek42',
-          replies: []
-        }
-      ];
+        this.comments = [];
       }
     });
   }
