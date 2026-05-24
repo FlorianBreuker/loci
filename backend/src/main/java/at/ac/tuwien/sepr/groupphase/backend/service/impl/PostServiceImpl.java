@@ -181,7 +181,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
-    public void deletePostAsAdmin(Long id) throws NotFoundException{
+    public void deletePostAsAdmin(Long id) throws NotFoundException {
         LOGGER.debug("deletePost({}) by admin", id);
 
         Post post = postRepository.findById(id)

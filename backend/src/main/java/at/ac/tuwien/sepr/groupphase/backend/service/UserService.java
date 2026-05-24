@@ -170,7 +170,7 @@ public interface UserService extends UserDetailsService {
     List<NetworkUserDto> getFollowing(String username) throws NotFoundException;
 
     /**
-     * Sets the Ban status of a User
+     * Sets the Ban status of a User.
      *
      * @param username the username of the target user
      * @param banned true to ban the user and false to unban
