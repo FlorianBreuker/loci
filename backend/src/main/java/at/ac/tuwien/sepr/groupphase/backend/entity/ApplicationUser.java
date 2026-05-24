@@ -89,13 +89,16 @@ public class ApplicationUser {
     @OneToMany(mappedBy = "actor")
     private List<Notification> triggeredNotifications = new ArrayList<>();
 
-    @ManyToMany
+    /*@ManyToMany
     @JoinTable(
         name = "user_tag_preferences",
         joinColumns = @JoinColumn(name = "user_id"),
         inverseJoinColumns = @JoinColumn(name = "tag_name")
     )
-    private List<Tag> preferences = new ArrayList<>();
+    private List<Tag> preferences = new ArrayList<>();*/
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<UserTag> userTags = new ArrayList<>();
 
     public void addFollowing(ApplicationUser user) {
         this.following.add(user);
@@ -259,12 +262,30 @@ public class ApplicationUser {
         this.triggeredNotifications = triggeredNotifications;
     }
 
-    public List<Tag> getPreferences() {
+    /*public List<Tag> getPreferences() {
         return preferences;
     }
 
     public void setPreferences(List<Tag> preferences) {
         this.preferences = preferences;
+    }*/
+
+    public List<UserTag> getUserTags() {
+        return userTags;
+    }
+
+    public void setUserTags(List<UserTag> userTags) {
+        this.userTags = userTags;
+    }
+
+    public void addUserTag(UserTag userTag) {
+        this.userTags.add(userTag);
+        userTag.setUser(this);
+    }
+
+    public void removeUserTag(UserTag userTag) {
+        this.userTags.remove(userTag);
+        userTag.setUser(null);
     }
 
     @Override

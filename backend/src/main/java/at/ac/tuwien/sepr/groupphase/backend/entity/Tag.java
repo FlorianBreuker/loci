@@ -31,6 +31,19 @@ public class Tag {
     private List<ApplicationUser> preferredBy = new ArrayList<>();
 
     @OneToMany(mappedBy = "tag", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<UserTag> userTags = new ArrayList<>();
+
+    public void addUserTag(UserTag userTag) {
+        userTags.add(userTag);
+        userTag.setTag(this);
+    }
+
+    public void removeUserTag(UserTag userTag) {
+        userTags.remove(userTag);
+        userTag.setTag(null);
+    }
+
+    @OneToMany(mappedBy = "tag", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PostTag> postTags = new ArrayList<>();
 
     public void addPostTag(PostTag postTag) {
@@ -73,6 +86,14 @@ public class Tag {
 
     public void setPostTags(List<PostTag> postTags) {
         this.postTags = postTags;
+    }
+
+    public List<UserTag> getUserTags() {
+        return userTags;
+    }
+
+    public void setUserTags(List<UserTag> userTags) {
+        this.userTags = userTags;
     }
 
     @Override

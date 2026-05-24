@@ -60,9 +60,11 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     );
 
     /**
-     * Retrieves personalized posts for a user based on their preferred tags.
-     * Posts are ordered by the amount of matching tags (descending) and then by creation date (newest first).
-     * The score in the returned DTO reflects the amount of matching tags.
+     * Retrieves personalized posts for a user based on their explicit and implicit (hidden) tags.
+     * The score is calculated as follows:
+     * - Explicit profile tag (isHidden = false): 2.0 points
+     * - Implicit hidden tag (isHidden = true): 0.2 points * counter value
+     * Posts are sorted by total score (descending) and creation date (newest first).
      */
     @Query("""
         SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
@@ -70,11 +72,12 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             i.latitude,
             i.longitude,
             i.thumbUrl,
-            CAST(COUNT(pt) AS double)
+            CAST(SUM(CASE WHEN ut.isHidden = false THEN 2.0 ELSE (0.2 * ut.counter) END) AS double)
         )
         FROM ApplicationUser u
-        JOIN u.preferences pref
-        JOIN pref.postTags pt
+        JOIN u.userTags ut
+        JOIN ut.tag t
+        JOIN t.postTags pt
         JOIN pt.post p
         JOIN p.image i
         WHERE u.username = :username
@@ -83,7 +86,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             AND i.locationAccuracy <> :noneAccuracy
             AND p.createdAt BETWEEN :fromDate AND :toDate
         GROUP BY p.id, i.latitude, i.longitude, i.thumbUrl, p.createdAt
-        ORDER BY COUNT(pt) DESC, p.createdAt DESC
+        ORDER BY SUM(CASE WHEN ut.isHidden = false THEN 2.0 ELSE (0.2 * ut.counter) END) DESC, p.createdAt DESC
         """)
     List<MapPostPinDto> findForYouPostsAsPins(
         @Param("username") String username,

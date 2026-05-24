@@ -120,14 +120,16 @@ public class PostServiceImpl implements PostService {
         post.setImage(imageMetadata);
 
         List<String> startingTags = new ArrayList<>();
-        if (locationResult != null && locationResult.name() != null) {
-            Tag locTag = tagService.getOrCreateTag(locationResult.name(), TagType.LOCATION);
-            PostTag locPostTag = new PostTag();
-            locPostTag.setTag(locTag);
-            locPostTag.setGenerated(true);
-            post.addPostTag(locPostTag);
+        if (locationResult != null && locationResult.locationNames() != null && !locationResult.locationNames().isEmpty()) {
+            for (String locName : locationResult.locationNames()) {
+                Tag locTag = tagService.getOrCreateTag(locName, TagType.LOCATION);
+                PostTag locPostTag = new PostTag();
+                locPostTag.setTag(locTag);
+                locPostTag.setGenerated(true);
+                post.addPostTag(locPostTag);
 
-            startingTags.add(locationResult.name());
+                startingTags.add(locName);
+            }
         }
 
         Post savedPost = postRepository.save(post);
