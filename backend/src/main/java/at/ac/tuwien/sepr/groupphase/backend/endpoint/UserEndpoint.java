@@ -185,4 +185,21 @@ public class UserEndpoint {
         LOGGER.info("GET /api/v1/users/{}/map-pins", username);
         return userService.getProfileMapPins(username);
     }
+
+    @Secured("ROLE_ADMIN")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PatchMapping("/{username}/ban")
+    public void banUser(@PathVariable("username") String username) throws ConflictException {
+        LOGGER.info("Ban /api/v1/users/{}/ban", username);
+        userService.setBanOfUser(username, true);
+    }
+
+    @Secured("ROLE_ADMIN")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PatchMapping("/{username}/unban")
+    public void unbanUser(@PathVariable("username") String username) throws ConflictException {
+        LOGGER.info("Unban /api/v1/users/{}/unban", username);
+        userService.setBanOfUser(username, false);
+    }
+
 }

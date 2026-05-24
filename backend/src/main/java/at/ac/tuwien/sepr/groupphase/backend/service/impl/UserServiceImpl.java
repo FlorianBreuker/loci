@@ -413,4 +413,18 @@ public class UserServiceImpl implements UserService {
             .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
         return postRepository.findMapPinsByUsername(username, LocationAccuracy.HIDDEN);
     }
+
+    @Override
+    @Transactional
+    public void setBanOfUser(String username, boolean banned) throws ConflictException {
+        LOGGER.trace("setBanOfUser({}) to {}", username, banned);
+        ApplicationUser user = userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
+
+        if (banned && user.getIsAdmin()) {
+            throw new ConflictException("Conflict", List.of("Admin users cannot be banned."));
+        }
+
+        user.setIsBanned(banned);
+    }
 }
