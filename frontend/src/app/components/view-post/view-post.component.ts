@@ -186,17 +186,31 @@ export class ViewPostComponent implements OnDestroy {
       .subscribe((confirmed) => {
         if (confirmed) {
           const postId = this.postId();
-          this.service.delete(postId).subscribe({
-            next: () => {
-              this.notification.open('Post deleted successfully.', {
-                label: 'Deleted:',
-                appearance: 'positive',
-                autoClose: 3000
-              }).subscribe();
-              this.service.postDeleted$.next(this.postId());
-              this.closeDialog();
-            }
-          });
+          if (this.authService.getUserRole() === 'ADMIN') {
+            this.service.deleteAsAdmin(postId).subscribe({
+              next: () => {
+                this.notification.open('Post deleted successfully.', {
+                  label: 'Deleted:',
+                  appearance: 'positive',
+                  autoClose: 3000
+                }).subscribe();
+                this.service.postDeleted$.next(this.postId());
+                this.closeDialog();
+              }
+            });
+          } else {
+            this.service.delete(postId).subscribe({
+              next: () => {
+                this.notification.open('Post deleted successfully.', {
+                  label: 'Deleted:',
+                  appearance: 'positive',
+                  autoClose: 3000
+                }).subscribe();
+                this.service.postDeleted$.next(this.postId());
+                this.closeDialog();
+              }
+            });
+          }
         }
       });
   }
@@ -271,4 +285,11 @@ export class ViewPostComponent implements OnDestroy {
   }
 
   protected readonly LocationAccuracy = LocationAccuracy;
+
+  protected canManagePost(): boolean {
+    const postValue = this.post.value();
+
+    return !!postValue &&
+      (this.currentUsername === postValue.username || this.authService.getUserRole() === 'ADMIN');
+  }
 }

@@ -115,7 +115,8 @@ public class PostEndpoint {
     @Secured("ROLE_ADMIN")
     @DeleteMapping("/admin/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deletePost(@PathVariable Long id) {
+    public void deletePost(@PathVariable("id") Long id) throws NotFoundException {
+        LOGGER.info("DELETE /api/v1/posts/admin/{}", id);
         postService.deletePostAsAdmin(id);
     }
 }

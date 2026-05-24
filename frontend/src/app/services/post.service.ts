@@ -52,6 +52,10 @@ export class PostService {
     return this.httpClient.delete<void>(`${this.postBaseUri}/${id}`);
   }
 
+  deleteAsAdmin(id: number): Observable<void> {
+    return this.httpClient.delete<void>(`${this.postBaseUri}/admin/${id}`);
+  }
+
   /**
    * Loads specific post from the backend
    *

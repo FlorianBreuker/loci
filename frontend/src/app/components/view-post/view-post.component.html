@@ -26,7 +26,7 @@
         size="l"
       />
 
-      @if (currentUsername === post.value()?.username) {
+      @if (canManagePost()) {
         <button
           size="s"
           class="align-self-center"
@@ -41,14 +41,16 @@
         </button>
         <ng-template #options>
           <tui-data-list size="l">
-            <button tuiOption type="button" (click)="onEditPost()">
-              <tui-icon icon="@tui.pencil"/>
-              Edit
-            </button>
-            <button tuiOption type="button" (click)="onDeletePost()" class="deleteButton">
-              <tui-icon icon="@tui.trash"/>
-              Delete
-            </button>
+            @if (currentUsername === post.value()?.username) {
+              <button tuiOption type="button" (click)="onEditPost()">
+                <tui-icon icon="@tui.pencil"/>
+                Edit
+              </button>
+            }
+              <button tuiOption type="button" (click)="onDeletePost()" class="deleteButton">
+                <tui-icon icon="@tui.trash"/>
+                Delete
+              </button>
           </tui-data-list>
         </ng-template>
       }
