@@ -29,6 +29,12 @@ public interface TestData {
         }
     };
 
+    String[] TEST_LOCATIONS = {"test-location-1",
+        "test-location-2"};
+
+    String[] TEST_PREFERENCES = {"test-preference-1",
+        "test-preference-2"};
+
     String DEFAULT_USER_EMAIL = "default@email.com";
     String DEFAULT_USER_USERNAME = "default";
     List<String> USER_ROLES = new ArrayList<>() {
@@ -37,7 +43,7 @@ public interface TestData {
         }
     };
 
-    String TEST_POST_CONTENT = "This is a beautiful test post!";
+    String TEST_POST_CONTENT = "This is a beautiful test post! ~zuhause #fortnite";
     String TEST_POST_ADVERTISER = "Test Advertiser Inc.";
 
     // EXIF & Location Constants

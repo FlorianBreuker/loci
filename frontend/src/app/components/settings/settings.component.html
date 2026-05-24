@@ -1,20 +1,21 @@
-<div class="settings-wrapper">
+<div class="settings-wrapper rounded-4">
   <div
-    class="update"
+    class="update p-4"
     appearance="floating"
     tuiCardLarge
     tuiForm="m"
   >
-    <div class="settings-page">
-      <h2 class="settings-title">Settings</h2>
+    <div class="p-2">
+      <h2 class="mb-4">Settings</h2>
 
-      <div class="settings-grid">
+      <div class="row g-5 align-items-start">
         <!-- Left column -->
-        <section class="left-column">
-          <h3>Avatar</h3>
+        <section class="col-12 col-lg-6 pe-lg-5 d-flex flex-column gap-3">
+          <h3 class="m-0">Avatar</h3>
+
           <!-- Avatar Upload -->
-          <div class="avatar-row">
-            <div class="col-9">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="flex-grow-1">
               <label tuiInputFiles>
                 <input
                   accept="image/*"
@@ -25,20 +26,23 @@
                 />
               </label>
             </div>
+
             @if (avatarPreviewUrl) {
-              <div class="col-2">
-                <div style="position: relative; display: inline-block;">
+              <div class="flex-shrink-0">
+                <div class="position-relative d-inline-block">
                   <div tuiAvatar size="l">
                     <picture>
-                      <source [srcset]="avatarPreviewUrl"/>
-                      <img alt="Avatar" [src]="avatarPreviewUrl"/>
+                      <source [srcset]="avatarPreviewUrl" />
+                      <img alt="Avatar" [src]="avatarPreviewUrl" />
                     </picture>
                   </div>
+
                   <button
                     size="xs"
                     tuiButtonX
+                    class="position-absolute avatar-remove-button"
+                    type="button"
                     (click)="removeAvatar()"
-                    style="position: absolute; top: -15px; right: -15px; z-index: 10;"
                   >
                     Close
                   </button>
@@ -47,8 +51,8 @@
             }
           </div>
 
+          <!-- Display name change -->
           <tui-textfield>
-            <!-- Display name change -->
             <label tuiLabel>Display Name</label>
             <input
               [formControl]="profileForm.controls.displayName"
@@ -57,8 +61,8 @@
             />
           </tui-textfield>
 
-          <tui-textfield [style.margin-block-end.rem]="1">
-            <!-- Biography change -->
+          <!-- Biography change -->
+          <tui-textfield class="mb-2">
             <label tuiLabel>Biography</label>
             <textarea
               placeholder="{{ profile.biography }}"
@@ -70,18 +74,72 @@
             ></textarea>
           </tui-textfield>
 
+          <!-- Preferences -->
+          <header tuiHeader class="mt-3">
+            <h3 class="m-0">Preferences</h3>
+          </header>
+
+          <h5 class="m-0">Genres</h5>
+
+          <tui-textfield
+            multi
+            tuiChevron
+            [tuiTextfieldCleaner]="false"
+          >
+            <input
+              tuiInputChip
+              placeholder="Select genres"
+              [formControl]="profileForm.controls.preferences"
+              (blur)="sanitizePreferences()"
+            />
+
+            <tui-input-chip *tuiItem />
+
+            <tui-data-list-wrapper
+              *tuiDropdown
+              tuiMultiSelectGroup
+              [items]="availablePreferences | tuiFilterByInput"
+            />
+          </tui-textfield>
+
+          <h5 class="m-0 mt-2">Locations</h5>
+
+          <tui-textfield
+            multi
+            tuiChevron
+            [tuiTextfieldCleaner]="false"
+          >
+            <input
+              tuiInputChip
+              placeholder="Select locations"
+              [formControl]="profileForm.controls.locations"
+              (blur)="sanitizeLocations()"
+            />
+
+            <tui-input-chip *tuiItem />
+
+            <tui-data-list-wrapper
+              *tuiDropdown
+              tuiMultiSelectGroup
+              [items]="availableLocations | tuiFilterByInput"
+            />
+          </tui-textfield>
+
           <button
             size="m"
             tuiButton
             type="button"
-            class="primary-action"
+            class="mt-3 align-self-start"
             (click)="saveProfile()"
             [disabled]="profileForm.invalid"
           >
             Save
           </button>
+        </section>
 
-          <h3 class="section-title">Change password</h3>
+        <!-- Right column -->
+        <section class="col-12 col-lg-6 ps-lg-5 d-flex flex-column gap-3 settings-divider">
+          <h3 class="m-0">Change password</h3>
 
           <!-- Password change -->
           <tui-textfield>
@@ -92,8 +150,9 @@
               type="password"
               tuiInput
             />
-            <tui-icon tuiPassword/>
+            <tui-icon tuiPassword />
           </tui-textfield>
+
           <!-- New password -->
           <tui-textfield>
             <label tuiLabel>Password</label>
@@ -103,7 +162,7 @@
               type="password"
               tuiInput
             />
-            <tui-icon tuiPassword/>
+            <tui-icon tuiPassword />
           </tui-textfield>
 
           <!-- Confirm password -->
@@ -115,14 +174,14 @@
               type="password"
               tuiInput
             />
-            <tui-icon tuiPassword/>
+            <tui-icon tuiPassword />
           </tui-textfield>
 
           <button
             size="m"
             tuiButton
             type="button"
-            class="primary-action password-action"
+            class="mt-1 align-self-start"
             (click)="changePassword()"
             [disabled]="passwordForm.invalid"
           >
@@ -130,37 +189,19 @@
           </button>
 
           <!-- Account delete button -->
-          <div class="delete-section">
-            <h2>Delete Account</h2>
+          <div class="mt-5 pt-4 settings-section-divider">
+            <h2 class="mb-3">Delete Account</h2>
+
             <button
               tuiButton
               type="button"
               appearance="accent"
               size="m"
-              class="delete-button"
               (click)="deleteProfile()"
             >
               Delete
             </button>
           </div>
-        </section>
-
-        <!-- Right column -->
-        <section class="right-column">
-          <header tuiHeader>
-            <h3>Preferences</h3>
-          </header>
-          <label tuiLabel class="preferences">Genres</label>
-          <tui-filter
-            [formControl]="profileForm.controls.preferences"
-            [items]="availablePreferences"
-          />
-
-          <label tuiLabel class="preferences">Locations</label>
-          <tui-filter
-            [formControl]="profileForm.controls.locations"
-            [items]="availableLocations"
-          />
         </section>
       </div>
     </div>

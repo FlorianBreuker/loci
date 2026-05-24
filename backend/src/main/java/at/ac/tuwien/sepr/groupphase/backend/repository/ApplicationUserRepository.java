@@ -57,8 +57,8 @@ public interface ApplicationUserRepository extends JpaRepository<ApplicationUser
      * no in-memory filtering is performed.
      *
      * @param username the username of the target user (case-insensitive)
-     * @return list of {@link ApplicationUser} entities representing the target user's followers;
-     *         empty list if the user has no followers
+     *     @return list of {@link ApplicationUser} entities representing the target user's followers;
+     *     empty list if the user has no followers
      */
     @Query("SELECT f FROM ApplicationUser u JOIN u.followers f WHERE LOWER(u.username) = LOWER(:username)")
     List<ApplicationUser> findFollowersByUsername(@Param("username") String username);
@@ -69,9 +69,16 @@ public interface ApplicationUserRepository extends JpaRepository<ApplicationUser
      * no in-memory filtering is performed.
      *
      * @param username the username of the target user (case-insensitive)
-     * @return list of {@link ApplicationUser} entities representing the accounts the target
-     *         user follows; empty list if the user follows nobody
+     *     @return list of {@link ApplicationUser} entities representing the accounts the target
+     *     user follows; empty list if the user follows nobody
      */
     @Query("SELECT f FROM ApplicationUser u JOIN u.following f WHERE LOWER(u.username) = LOWER(:username)")
     List<ApplicationUser> findFollowingByUsername(@Param("username") String username);
+
+    @Query("""
+            SELECT DISTINCT u
+            FROM ApplicationUser u
+            LEFT JOIN FETCH u.following
+            """)
+    List<ApplicationUser> findAllWithFollowing();
 }

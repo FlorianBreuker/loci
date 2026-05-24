@@ -1,4 +1,4 @@
-import { LocationAccuracy } from "./LocationAccuracy.enum";
+import {LocationAccuracy} from "./LocationAccuracy.enum";
 
 export interface PostSummary {
   id: number;
@@ -11,16 +11,20 @@ export interface PostSummary {
 export interface PostDetailed {
   id: number;
   camera?: string;
-  aperture?: string;
-  shutterSpeed?: string;
-  focalLength?: string;
-  iso?: string;
-  latitude?: string;
-  longitude?: string;
-  accuracy?: LocationAccuracy;
+  aperture?: number;
+  shutterSpeed?: number;
+  focalLength?: number;
+  iso?: number;
+  latitude?: number;
+  longitude?: number;
+  locationAccuracy?: LocationAccuracy;
   content?: string;
   imageCreatedAt?: Date;
   imageUrl: string;
+
+  username: string;
+  displayName: string;
+  avatarUrl: string;
 }
 
 export interface PostCreate {
@@ -36,3 +40,18 @@ export interface PostCreate {
   imageCreatedAt?: Date;
   image: File;
 }
+
+export interface PostEdit {
+  camera?: string;
+  aperture?: string;
+  shutterSpeed?: string;
+  focalLength?: string;
+  iso?: string;
+  latitude?: string;
+  longitude?: string;
+  locationAccuracy?: LocationAccuracy;
+  content?: string;
+  imageCreatedAt?: Date;
+}
+
+

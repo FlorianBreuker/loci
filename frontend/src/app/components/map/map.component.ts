@@ -126,6 +126,7 @@ export class MapComponent implements OnInit {
         const childMarkers = cluster.getAllChildMarkers();
         const firstMarkerOptions = childMarkers[0].options as CustomPinMarkerOptions;
         const clusterImageUrl = firstMarkerOptions.customData.thumbUrl;
+        const count = childMarkers.length;
 
         const totalClusterLikes = childMarkers.reduce((sum, marker) => {
           const options = marker.options as CustomPinMarkerOptions;
@@ -133,12 +134,22 @@ export class MapComponent implements OnInit {
         }, 0);
 
         const size = this.calculateMarkerSize(totalClusterLikes);
+        const badgeCount = count > 99 ? '99+' : count;
 
-        return L.icon({
-          iconUrl: clusterImageUrl,
+        return L.divIcon({
+          html: `
+            <div class="position-relative rounded-circle" style="width:${size}px; height:${size}px; border: 3px solid var(--tui-background-elevation-1); box-sizing: border-box; cursor: pointer;">
+              <img
+                src="${clusterImageUrl}"
+                class="custom-cluster-img w-100 h-100"
+              />
+              <span class="badge rounded-pill position-absolute" style="top:-6px; right:-6px; font-size:0.65rem; pointer-events:none; background-color: var(--tui-background-elevation-1)">
+                ${badgeCount}
+              </span>
+            </div>`,
           iconSize: [size, size],
           iconAnchor: [size / 2, size / 2],
-          className: 'custom-cluster-img',
+          className: '',
         });
       },
     });

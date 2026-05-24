@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, shareReplay } from 'rxjs/operators';
 import { Globals } from '../global/globals';
 import { UserProfileDto, UserOverviewDto } from '../dtos/user-profile';
-import { Password } from '../dtos/user';
+import { Password, UserPreferencesLocations } from '../dtos/user';
 import { PostMapPinDto } from '../dtos/post-map-pin';
 
 @Injectable({
@@ -13,8 +13,10 @@ import { PostMapPinDto } from '../dtos/post-map-pin';
 export class UserService {
   private readonly http = inject(HttpClient);
   private readonly globals = inject(Globals);
+  private tags$?: Observable<UserPreferencesLocations>;
 
   private readonly userBaseUri: string = this.globals.backendUri + '/users';
+  private readonly tagBaseUri: string = this.globals.backendUri + '/tags';
 
   /**
    * Sign up a new user.
@@ -32,6 +34,13 @@ export class UserService {
     ).pipe(
       catchError(() => of(null))
     );
+  }
+
+  /**
+   * Fetch the preferences and locations of the user.
+   */
+  getPreferencesLocations(): Observable<UserPreferencesLocations> {
+    return this.http.get<UserPreferencesLocations>(`${this.userBaseUri}/profile/preferences`);
   }
 
   /**
@@ -96,5 +105,18 @@ export class UserService {
     return this.http.get<UserOverviewDto[]>(
       `${this.userBaseUri}/${encodeURIComponent(username)}/following`
     );
+  }
+
+  /**
+   * retrieves all tags from backend
+   */
+  getTags(): Observable<UserPreferencesLocations> {
+    if (!this.tags$) {
+      this.tags$ = this.http
+        .get<UserPreferencesLocations>(`${this.tagBaseUri}/options`)
+        .pipe(shareReplay(1));
+    }
+
+    return this.tags$;
   }
 }

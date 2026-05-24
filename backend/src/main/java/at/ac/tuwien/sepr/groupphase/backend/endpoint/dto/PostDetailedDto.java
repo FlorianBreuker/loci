@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 public record PostDetailedDto(
     Long id,
@@ -29,5 +30,14 @@ public record PostDetailedDto(
 
     OffsetDateTime imageCreatedAt,
 
-    String imageUrl) {
+    String imageUrl,
+
+    String username,
+
+    String displayName,
+
+    String avatarUrl,
+
+    List<String> tags
+) {
 }

@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NetworkUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
@@ -43,7 +44,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -156,13 +156,17 @@ public class UserServiceImpl implements UserService {
         ApplicationUser newUser = userMapper.userCreateToEntity(userCreateDto);
 
         List<Tag> userTags = new ArrayList<>();
-        userTags.addAll(Arrays.stream(userCreateDto.locations())
-            .map(location -> tagService.getOrCreateTag(location, TagType.LOCATION))
-            .toList());
+        if (userCreateDto.locations() != null) {
+            for (String location : userCreateDto.locations()) {
+                userTags.add(tagService.getOrCreateTag(location, TagType.LOCATION));
+            }
+        }
 
-        userTags.addAll(Arrays.stream(userCreateDto.preferences())
-            .map(preference -> tagService.getOrCreateTag(preference, TagType.CONTENT))
-            .toList());
+        if (userCreateDto.preferences() != null) {
+            for (String preference : userCreateDto.preferences()) {
+                userTags.add(tagService.getOrCreateTag(preference, TagType.CONTENT));
+            }
+        }
 
         newUser.setPreferences(userTags);
 
@@ -197,9 +201,6 @@ public class UserServiceImpl implements UserService {
                 p.getContent(),
                 p.getCreatedAt(),
                 p.getImage().getMediumUrl(),
-                p.getPostTags().stream()
-                    .map(pt -> pt.getTag().getName())
-                    .collect(Collectors.toList()),
                 p.getImage().getLatitude(),
                 p.getImage().getLongitude()
             ))
@@ -220,6 +221,17 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    public PreferencesLocationDto getPreferencesLocations(String username) {
+        LOGGER.debug("getPreferencesLocations({})", username);
+
+        ApplicationUser user = findApplicationUserByUsername(username);
+
+        return userMapper.userEntityToPreferencesLocationsDto(user);
+    }
+
+    // Created with AI-support
+    @Override
+    @Transactional
     public void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto)
         throws ValidationException, ConflictException {
         LOGGER.debug("changePassword({})", username);
@@ -233,8 +245,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) {
+    public UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) throws ValidationException {
         LOGGER.debug("updateProfile({})", username);
+        LOGGER.debug("Data({})", userProfileUpdateDto);
+        userValidator.validateForUpdate(userProfileUpdateDto);
         ApplicationUser user = findApplicationUserByUsername(username);
 
         if (userProfileUpdateDto.displayName() != null) {
@@ -250,6 +264,24 @@ public class UserServiceImpl implements UserService {
         if (userProfileUpdateDto.biography() != null) {
             String biography = userProfileUpdateDto.biography().trim();
             user.setBiography(biography);
+        }
+
+        List<Tag> userTags = new ArrayList<>();
+        if (userProfileUpdateDto.locations() != null) {
+            for (String location : userProfileUpdateDto.locations()) {
+                userTags.add(tagService.getOrCreateTag(location, TagType.LOCATION));
+            }
+        }
+
+        if (userProfileUpdateDto.preferences() != null) {
+            for (String preference : userProfileUpdateDto.preferences()) {
+                userTags.add(tagService.getOrCreateTag(preference, TagType.CONTENT));
+            }
+        }
+
+        LOGGER.debug("updateProfile usertags({})", userTags);
+        if (userProfileUpdateDto.locations() != null && userProfileUpdateDto.preferences() != null) {
+            user.setPreferences(userTags);
         }
 
         userRepository.save(user);

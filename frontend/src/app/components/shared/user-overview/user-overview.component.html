@@ -1,19 +1,21 @@
 <div [tuiCell]="size" class="p-0">
-    <div tuiAvatar>
-        <picture>
-            <source [srcset]="avatarUrl"/>
-            <img alt="Avatar" [src]="avatarUrl"/>
-        </picture>
+  <div tuiAvatar>
+    <picture>
+      <source [srcset]="avatarUrl"/>
+      <img alt="Avatar" [src]="avatarUrl"/>
+    </picture>
+  </div>
+  <div tuiTitle>
+    {{ displayName }}
+    <div tuiSubtitle>
+      <a
+        tuiLink
+        (click)="navigateToProfile()"
+        [style.text-decoration]="'none'"
+        [style.cursor]="'pointer'"
+      >
+        &#64;{{ username }}
+      </a>
     </div>
-    <div tuiTitle>
-        {{ displayName }}
-        <div tuiSubtitle>
-            <a
-                tuiLink
-                [style.text-decoration]="'none'"
-            >
-                @{{ username }}
-            </a>
-        </div>
-    </div>
+  </div>
 </div>

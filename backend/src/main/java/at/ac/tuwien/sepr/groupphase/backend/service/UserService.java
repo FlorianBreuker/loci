@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NetworkUserDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
@@ -82,6 +83,15 @@ public interface UserService extends UserDetailsService {
     UserProfileDetailDto getUserProfile(String currentUsername, String targetUsername) throws NotFoundException;
 
     /**
+     * Get the public preferences and locations of an authenticated user.
+     *
+     * @param username he authenticated username
+     * @return the public UserProfileDetailDto containing counts and recent posts
+     * @throws NotFoundException if no user with that username exists
+     */
+    PreferencesLocationDto getPreferencesLocations(String username) throws NotFoundException;
+
+    /**
      * Change the password of an authenticated user.
      *
      * @param username              the authenticated username
@@ -99,7 +109,7 @@ public interface UserService extends UserDetailsService {
      * @param userProfileUpdateDto profile update data
      * @return updated user profile
      */
-    UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto);
+    UserProfileDto updateProfile(String username, UserProfileUpdateDto userProfileUpdateDto) throws ValidationException;
 
     /**
      * Deletes a user by their username.

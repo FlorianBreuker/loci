@@ -4,7 +4,6 @@ import {SignInComponent} from './components/sign-in/sign-in.component';
 import {MessageComponent} from './components/message/message.component';
 import {HomeComponent} from './components/home/home.component';
 import {LayoutComponent} from './components/layout/layout.component';
-import {UploadComponent} from './components/upload/upload.component';
 import {AuthLayoutComponent} from './components/auth-layout/auth-layout.component';
 import {SignUpComponent} from './components/sign-up/sign-up.component';
 import {ProfileComponent} from './components/profile/profile.component';
@@ -12,8 +11,9 @@ import {ProfileComponent} from './components/profile/profile.component';
 import {AuthGuard} from './guards/auth.guard';
 import {rootRedirectGuard} from './guards/root-redirect.guard';
 import {MapComponent} from "./components/map/map.component";
-import { tuiGenerateDialogableRoute } from '@taiga-ui/kit';
-import { ViewPostComponent } from './components/view-post/view-post.component';
+import {tuiGenerateDialogableRoute} from '@taiga-ui/kit';
+import {ViewPostComponent} from './components/view-post/view-post.component';
+import {CreateEditComponent} from "./components/create-edit/create-edit.component";
 
 export const routes: Routes = [
   {
@@ -36,7 +36,7 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
     children: [
       {path: 'feed', component: HomeComponent},
-      {path: 'upload', component: UploadComponent},
+      {path: 'upload', component: CreateEditComponent},
       {path: 'message', component: MessageComponent},
       {path: 'map', component: MapComponent},
       {
@@ -44,9 +44,10 @@ export const routes: Routes = [
         canActivate: [AuthGuard],
         component: ProfileComponent,
       },
-      tuiGenerateDialogableRoute(ViewPostComponent,{
+      tuiGenerateDialogableRoute(ViewPostComponent, {
         path: 'view/:postId',
-        outlet: 'dialog'
+        outlet: 'dialog',
+        appearance: 'view-post-modal',
       })
     ]
   },

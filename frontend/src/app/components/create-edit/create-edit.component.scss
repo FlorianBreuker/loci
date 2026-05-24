@@ -1,17 +1,17 @@
 :host {
-    display: block;
-    min-inline-size: 25rem;
+  display: block;
+  min-inline-size: 25rem;
 }
 
 .types {
-    color: var(--tui-text-secondary);
-    font-size: 0.6875rem;
+  color: var(--tui-text-secondary);
+  font-size: 0.6875rem;
 }
 
 form {
   display: flex;
   flex-direction: column;
-  min-height: 800px;
+  min-height: clamp(500px, 70vh, 800px);
 
   [tuiCardLarge] {
     flex: 1;
