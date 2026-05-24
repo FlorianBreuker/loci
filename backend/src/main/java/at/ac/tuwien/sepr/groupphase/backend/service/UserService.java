@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NetworkUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
@@ -72,10 +73,10 @@ public interface UserService extends UserDetailsService {
     UserProfileDto create(UserCreateDto userCreateDto) throws ValidationException, ConflictException;
 
     /**
-     * Get the public profile of a user by their username (US4 & US37).
+     * Get the public profile of a user by their username (US4 and US37).
      *
      * @param currentUsername the username of the currently authenticated user
-     * @param targetUsername the username to look up
+     * @param targetUsername  the username to look up
      * @return the public UserProfileDetailDto containing counts, recent posts, and follow status
      * @throws NotFoundException if no user with that username exists
      */
@@ -96,9 +97,10 @@ public interface UserService extends UserDetailsService {
      * @param username              the authenticated username
      * @param userPasswordChangeDto current and new password
      * @throws ValidationException if validation fails
-     * @throws ConflictException if update conflicts with current user state
+     * @throws ConflictException   if update conflicts with current user state
      */
-    void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto) throws ValidationException, ConflictException;
+    void changePassword(String username, UserPasswordChangeDto userPasswordChangeDto)
+        throws ValidationException, ConflictException;
 
     /**
      * Update display name and/or avatar of an authenticated user.
@@ -120,7 +122,7 @@ public interface UserService extends UserDetailsService {
      * Follow another user (US37).
      *
      * @param currentUsername the authenticated user who is following
-     * @param targetUsername the user to be followed
+     * @param targetUsername  the user to be followed
      * @throws NotFoundException if target user doesn't exist
      * @throws ConflictException if already following or trying to follow oneself
      */
@@ -130,9 +132,9 @@ public interface UserService extends UserDetailsService {
      * Unfollow another user (US37).
      *
      * @param currentUsername the authenticated user who is unfollowing
-     * @param targetUsername the user to be unfollowed
+     * @param targetUsername  the user to be unfollowed
      * @throws NotFoundException if target user doesn't exist
-     * @throws ConflictException if not following
+     * @throws ConflictException if not currently following
      */
     void unfollowUser(String currentUsername, String targetUsername) throws NotFoundException, ConflictException;
 
@@ -146,4 +148,24 @@ public interface UserService extends UserDetailsService {
      * @throws NotFoundException if no user with the given username exists
      */
     List<MapPostPinDto> getProfileMapPins(String username);
+
+    /**
+     * Retrieves the list of users who follow the specified user (US38).
+     * Returns an empty list if the user has no followers.
+     *
+     * @param username the username of the target user (case-insensitive)
+     * @return ordered list of {@link NetworkUserDto} representing each follower
+     * @throws NotFoundException if no user with the given username exists
+     */
+    List<NetworkUserDto> getFollowers(String username) throws NotFoundException;
+
+    /**
+     * Retrieves the list of users that the specified user follows (US38).
+     * Returns an empty list if the user follows nobody.
+     *
+     * @param username the username of the target user (case-insensitive)
+     * @return ordered list of {@link NetworkUserDto} representing each followed account
+     * @throws NotFoundException if no user with the given username exists
+     */
+    List<NetworkUserDto> getFollowing(String username) throws NotFoundException;
 }

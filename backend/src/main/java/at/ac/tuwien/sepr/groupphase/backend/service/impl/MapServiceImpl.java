@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapQueryDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.MapService;
@@ -39,7 +40,13 @@ public class MapServiceImpl implements MapService {
     public List<MapPostPinDto> getForYouPosts(String username, MapQueryDto query) throws ValidationException {
         mapValidator.validateMapQuery(query);
         Pageable limit = PageRequest.of(0, 500);
-        return postRepository.findAllPostsAsPins(query.from(), query.to(), limit);
+        return postRepository.findForYouPostsAsPins(
+            username,
+            query.from(),
+            query.to(),
+            LocationAccuracy.HIDDEN,
+            limit
+        );
     }
 
     @Override

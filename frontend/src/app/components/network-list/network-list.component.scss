@@ -1,0 +1,53 @@
+.network-list {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  &__state {
+    text-align: center;
+    padding: 3rem 0;
+    opacity: 0.5;
+
+    &--empty {
+      font-style: italic;
+    }
+  }
+
+  &__items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__item {
+    border-radius: 0.75rem;
+    overflow: hidden;
+
+    &:hover {
+      background: var(--tui-background-neutral-1-hover);
+    }
+  }
+
+  &__link {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    text-decoration: none;
+    color: inherit;
+  }
+}

@@ -249,7 +249,7 @@ public class PostServiceImpl implements PostService {
     }
 
     private void applyLocationTag(Post post, LocationResult locationResult) throws ValidationException {
-        if (locationResult == null || locationResult.name() == null) {
+        if (locationResult == null || locationResult.locationNames() == null) {
             return;
         }
 
@@ -259,11 +259,15 @@ public class PostServiceImpl implements PostService {
             );
         }
 
-        Tag locTag = tagService.getOrCreateTag(locationResult.name().replace(" ", "-"), TagType.LOCATION);
-        PostTag locPostTag = new PostTag();
-        locPostTag.setTag(locTag);
-        locPostTag.setGenerated(true);
-        post.addPostTag(locPostTag);
+        if (!locationResult.locationNames().isEmpty()) {
+            for (String locName : locationResult.locationNames()) {
+                Tag locTag = tagService.getOrCreateTag(locName.replace(" ", "-"), TagType.LOCATION);
+                PostTag locPostTag = new PostTag();
+                locPostTag.setTag(locTag);
+                locPostTag.setGenerated(true);
+                post.addPostTag(locPostTag);
+            }
+        }
     }
 
     private void applyManualTags(Post post, String content) throws ValidationException {
