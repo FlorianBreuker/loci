@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -35,9 +36,9 @@ public class UserMapper {
 
     public UserProfileDto userEntityToUserProfileDto(ApplicationUser applicationUser) {
         List<TagDetailDto> userPreferences = new ArrayList<>();
-        for (Tag tag : applicationUser.getPreferences()
+        for (UserTag userTag : applicationUser.getUserTags()
         ) {
-            userPreferences.add(new TagDetailDto(tag.getName(), tag.getType()));
+            userPreferences.add(new TagDetailDto(userTag.getTag().getName(), userTag.getTag().getType()));
         }
 
 

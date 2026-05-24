@@ -8,6 +8,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
 import java.time.OffsetDateTime;
@@ -30,6 +32,12 @@ public class UserTag {
     @Column(nullable = false)
     private OffsetDateTime lastUpdated;
 
+    @PrePersist
+    @PreUpdate
+    protected void onUpdate() {
+        this.lastUpdated = OffsetDateTime.now();
+    }
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private ApplicationUser user;
@@ -40,12 +48,16 @@ public class UserTag {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof UserTag that)) return false;
-        return Objects.equals(id, that.id) &&
-            Objects.equals(isHidden, that.isHidden) &&
-            Objects.equals(user, that.user) &&
-            Objects.equals(tag, that.tag);
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof UserTag that)) {
+            return false;
+        }
+        return Objects.equals(id, that.id)
+            && Objects.equals(isHidden, that.isHidden)
+            && Objects.equals(user, that.user)
+            && Objects.equals(tag, that.tag);
     }
 
     @Override

@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PostTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
@@ -178,7 +179,13 @@ public class DataGenerator {
             List<Tag> randomTags = existingTags.stream()
                 .limit(15)
                 .toList();
-            user.setPreferences(randomTags);
+
+            for (Tag tag : randomTags) {
+                UserTag userTag = new UserTag();
+                userTag.setUser(user);
+                userTag.setTag(tag);
+                user.addUserTag(userTag);
+            }
 
             LOGGER.debug("Saving non-admin user: {}", user.getUsername());
             userRepository.save(user);
@@ -215,19 +222,10 @@ public class DataGenerator {
 
             int numberOfTags = random.nextInt(8) + 4;
 
-            //gaurantee matching tags
-            List<Tag> tagsForThisPost = new ArrayList<>();
-            if (user1 != null && i < 15 && !user1.getPreferences().isEmpty()) {
-                List<Tag> user1Prefs = new ArrayList<>(user1.getPreferences());
-                Collections.shuffle(user1Prefs, random);
 
-                int guaranteedMatches = (i % 5) + 1;
-                tagsForThisPost.addAll(user1Prefs.stream().limit(guaranteedMatches).toList());
-            }
-
-            //random tags
             List<Tag> shuffledTags = new ArrayList<>(existingTags);
             Collections.shuffle(shuffledTags, random);
+            List<Tag> tagsForThisPost = new ArrayList<>();
 
             for (Tag tag : shuffledTags) {
                 if (tagsForThisPost.size() >= numberOfTags) {

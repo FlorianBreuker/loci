@@ -27,9 +27,6 @@ public class Tag {
     @Column(nullable = false)
     private TagType type;
 
-    @ManyToMany(mappedBy = "preferences")
-    private List<ApplicationUser> preferredBy = new ArrayList<>();
-
     @OneToMany(mappedBy = "tag", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<UserTag> userTags = new ArrayList<>();
 
@@ -70,14 +67,6 @@ public class Tag {
 
     public void setType(TagType type) {
         this.type = type;
-    }
-
-    public List<ApplicationUser> getPreferredBy() {
-        return preferredBy;
-    }
-
-    public void setPreferredBy(List<ApplicationUser> preferredBy) {
-        this.preferredBy = preferredBy;
     }
 
     public List<PostTag> getPostTags() {
