@@ -1,0 +1,30 @@
+<div class="p-4">
+  <div class="mb-4">
+    <h2 class="m-0 fs-4">{{ title }}</h2>
+  </div>
+
+  @if (loading$ | async) {
+    <div class="text-center p-4 text-muted">Loading…</div>
+  } @else if ((users$ | async)?.length === 0) {
+    <div class="text-center p-4 text-muted">
+      No {{ title | lowercase }} yet.
+    </div>
+  } @else {
+    <div class="d-flex flex-column gap-3">
+      @for (user of users$ | async; track user.username) {
+        <div (click)="goToProfile(user.username)"
+             class="text-body d-block p-2 rounded tui-space_bottom-2"
+             style="cursor: pointer; transition: background-color 0.2s;"
+             onmouseover="this.style.backgroundColor='rgba(255,255,255,0.05)'"
+             onmouseout="this.style.backgroundColor='transparent'">
+          <app-user-overview
+            [username]="user.username"
+            [displayName]="user.displayName"
+            [avatarUrl]="user.avatarUrl"
+            size="l">
+          </app-user-overview>
+        </div>
+      }
+    </div>
+  }
+</div>
