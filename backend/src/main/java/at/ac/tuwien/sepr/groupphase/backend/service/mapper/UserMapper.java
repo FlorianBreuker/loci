@@ -61,9 +61,9 @@ public class UserMapper {
 
     public UserProfileDto userEntityToUserProfileDto(ApplicationUser applicationUser) {
         List<TagDetailDto> userPreferences = new ArrayList<>();
-        for (Tag tag : applicationUser.getPreferences()
+        for (UserTag userTag : applicationUser.getUserTags()
         ) {
-            userPreferences.add(new TagDetailDto(tag.getName(), tag.getType()));
+            userPreferences.add(new TagDetailDto(userTag.getTag().getName(), userTag.getTag().getType()));
         }
 
 

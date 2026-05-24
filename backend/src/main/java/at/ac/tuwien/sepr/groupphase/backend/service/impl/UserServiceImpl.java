@@ -13,7 +13,9 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Notification;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
+import at.ac.tuwien.sepr.groupphase.backend.entity.PostTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
@@ -167,7 +169,14 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        newUser.setPreferences(userTags);
+        List<UserTag> tempUserTags = new ArrayList<>();
+        for (Tag tag : userTags) {
+            UserTag userTag = new UserTag();
+            userTag.setUser(newUser);
+            userTag.setTag(tag);
+            tempUserTags.add(userTag);
+        }
+        newUser.setUserTags(tempUserTags);
 
         if (userCreateDto.avatar() != null && !userCreateDto.avatar().isEmpty()) {
             ImgBbResponse response = imgBbRepository.save(userCreateDto.avatar());
@@ -317,7 +326,7 @@ public class UserServiceImpl implements UserService {
         }
 
         user.getLikedPosts().clear();
-        user.getPreferences().clear();
+        user.getUserTags().clear();
 
         userRepository.delete(user);
     }

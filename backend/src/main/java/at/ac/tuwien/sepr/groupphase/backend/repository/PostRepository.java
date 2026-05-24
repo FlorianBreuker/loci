@@ -81,6 +81,43 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     List<FeedPostDto> findFollowedFeedByRecency(@Param("username") String username);
 
     /**
+     * Retrieves personalized posts for a user based on their explicit and implicit (hidden) tags.
+     * The score is calculated as follows:
+     * - Explicit profile tag (isHidden = false): 2.0 points
+     * - Implicit hidden tag (isHidden = true): 0.2 points * counter value
+     * Posts are sorted by total score (descending) and creation date (newest first).
+     */
+    @Query("""
+        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
+            p.id,
+            i.latitude,
+            i.longitude,
+            i.thumbUrl,
+            CAST(SUM(CASE WHEN ut.isHidden = false THEN 2.0 ELSE (0.2 * ut.counter) END) AS double)
+        )
+        FROM ApplicationUser u
+        JOIN u.userTags ut
+        JOIN ut.tag t
+        JOIN t.postTags pt
+        JOIN pt.post p
+        JOIN p.image i
+        WHERE u.username = :username
+            AND i.latitude IS NOT NULL
+            AND i.longitude IS NOT NULL
+            AND i.locationAccuracy <> :noneAccuracy
+            AND p.createdAt BETWEEN :fromDate AND :toDate
+        GROUP BY p.id, i.latitude, i.longitude, i.thumbUrl, p.createdAt
+        ORDER BY SUM(CASE WHEN ut.isHidden = false THEN 2.0 ELSE (0.2 * ut.counter) END) DESC, p.createdAt DESC
+        """)
+    List<MapPostPinDto> findForYouPostsAsPins(
+        @Param("username") String username,
+        @Param("fromDate") OffsetDateTime fromDate,
+        @Param("toDate") OffsetDateTime toDate,
+        @Param("noneAccuracy") LocationAccuracy noneAccuracy,
+        Pageable pageable
+    );
+
+    /**
      * Finds a post by their id.
      * * @param id the id to search for
      *

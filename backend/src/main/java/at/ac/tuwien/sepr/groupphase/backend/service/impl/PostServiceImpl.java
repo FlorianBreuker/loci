@@ -259,12 +259,16 @@ public class PostServiceImpl implements PostService {
             );
         }
 
-        Tag locTag = tagService.getOrCreateTag(locationResult.name().replace(" ", "-"), TagType.LOCATION);
-        PostTag locPostTag = new PostTag();
-        locPostTag.setTag(locTag);
-        locPostTag.setGenerated(true);
-        post.addPostTag(locPostTag);
-    }
+        List<String> startingTags = new ArrayList<>();
+        if (locationResult != null && locationResult.locationNames() != null && !locationResult.locationNames().isEmpty()) {
+            for (String locName : locationResult.locationNames()) {
+                Tag locTag = tagService.getOrCreateTag(locName, TagType.LOCATION);
+                PostTag locPostTag = new PostTag();
+                locPostTag.setTag(locTag);
+                locPostTag.setGenerated(true);
+                post.addPostTag(locPostTag);
+            }
+        }
 
     private void applyManualTags(Post post, String content) throws ValidationException {
         if (post.getPostTags() != null) {
