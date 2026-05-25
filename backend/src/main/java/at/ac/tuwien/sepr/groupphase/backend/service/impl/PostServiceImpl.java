@@ -29,6 +29,9 @@ import at.ac.tuwien.sepr.groupphase.backend.service.validator.PostValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -205,9 +208,11 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<FeedPostDto> getFollowedFeed(String username) {
-        LOGGER.debug("getFollowedFeed({})", username);
-        return postRepository.findFollowedFeedByRecency(username);
+    public Slice<FeedPostDto> getFollowedFeed(String username, int page, int size) throws ValidationException {
+        LOGGER.debug("getFollowedFeed({}, page={}, size={})", username, page, size);
+        postValidator.validateFeedPagination(page, size);
+        Pageable pageable = PageRequest.of(page, size);
+        return postRepository.findFollowedFeedByRecency(username, pageable);
     }
 
     private LocationResult applyLocationPrivacy(Double exactLat, Double exactLon, LocationAccuracy accuracy, Image imageMetadata, boolean fetchLocationDetails) {

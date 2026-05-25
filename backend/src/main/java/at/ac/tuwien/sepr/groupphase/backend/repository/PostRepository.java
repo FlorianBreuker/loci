@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -65,7 +66,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                 p.id,
                 p.content,
                 p.createdAt,
-                i.mediumUrl,
+                COALESCE(i.thumbUrl, i.mediumUrl, i.imageUrl),
                 a.username,
                 a.displayName,
                 a.avatarUrl
@@ -78,7 +79,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             WHERE LOWER(u.username) = LOWER(:username)
             ORDER BY p.createdAt DESC
         """)
-    List<FeedPostDto> findFollowedFeedByRecency(@Param("username") String username);
+    Slice<FeedPostDto> findFollowedFeedByRecency(@Param("username") String username, Pageable pageable);
 
     /**
      * Retrieves personalized posts for a user based on their explicit and implicit (hidden) tags.
