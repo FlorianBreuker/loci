@@ -131,12 +131,12 @@
     </ng-template>
 
     @if (post.value()?.content) {
-      <p
+      <app-tag-renderer
+        [text]="post.value()?.content"
         class="px-1 text-body text overflow-y-auto"
         style="white-space: pre-line; min-height: fit-content; max-height: 200px;"
       >
-        {{ post.value()?.content }}
-      </p>
+      </app-tag-renderer>
     }
 
   <hr class="border-secondary my-1"/>
@@ -156,6 +156,18 @@
         No comments yet.
       </p>
     }
+  </div>
+
+  <div class="d-flex align-items-center gap-2 small">
+    <input
+        tuiLike
+        type="checkbox"
+        [ngModel]="likeStatus.value()?.likedByCurrentUser ?? false"
+        (ngModelChange)="onToggleLike()"
+        tuiLike="var(--tui-status-negative)"
+        size="s"
+    />
+    <span class="text-secondary small">{{ likeStatus.value()?.likeCount ?? 0 }} likes</span>
   </div>
 
   <hr class="border-secondary my-1"/>

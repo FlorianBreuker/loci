@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {Observable, Subject} from 'rxjs';
 import {HttpClient} from '@angular/common/http';
 import {Globals} from '../global/globals';
-import {PostDetailed, PostEdit, PostSummary} from '../dtos/post';
+import {LikeStatus, PostDetailed, PostEdit, PostSummary} from '../dtos/post';
 import {PostFeed} from '../dtos/post-feed';
 
 @Injectable({
@@ -71,5 +71,13 @@ export class PostService {
    */
   getFollowedFeed(): Observable<PostFeed[]> {
     return this.httpClient.get<PostFeed[]>(`${this.postBaseUri}/feed`);
+  }
+
+  getLikeStatus(postId: number): Observable<LikeStatus> {
+    return this.httpClient.get<LikeStatus>(`${this.postBaseUri}/${postId}/like`);
+  }
+
+  toggleLike(postId: number): Observable<LikeStatus> {
+    return this.httpClient.post<LikeStatus>(`${this.postBaseUri}/${postId}/like`, {});
   }
 }

@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CommentThreadDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LikeStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
@@ -110,6 +111,21 @@ public class PostEndpoint {
     public List<PostDetailedDto> getAllPosts() {
         LOGGER.info("GET /api/v1/posts/all");
         return postService.getAll();
+    }
+
+    @Secured("ROLE_USER")
+    @GetMapping("/{id}/like")
+    public LikeStatusDto getLikeStatus(@PathVariable("id") Long id, @AuthenticationPrincipal String username) throws NotFoundException {
+        LOGGER.info("GET /api/v1/posts/{}/like for user: {}", id, username);
+        return postService.getLikeStatus(id, username);
+    }
+
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    @PostMapping("/{id}/like")
+    public LikeStatusDto toggleLike(@PathVariable("id") Long id, @AuthenticationPrincipal String username) throws NotFoundException {
+        LOGGER.info("POST /api/v1/posts/{}/like for user: {}", id, username);
+        return postService.toggleLike(id, username);
     }
 
     @Secured("ROLE_ADMIN")

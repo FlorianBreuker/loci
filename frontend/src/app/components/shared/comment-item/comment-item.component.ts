@@ -3,11 +3,12 @@ import { CommentThread } from '../../../dtos/comment';
 import { UserOverviewComponent } from '../user-overview/user-overview.component';
 import { TuiButton, TuiHint} from '@taiga-ui/core';
 import { CommonModule } from '@angular/common';
+import { TagRendererComponent } from '../tag-renderer/tag-renderer.component';
 import {AuthService} from '../../../services/auth.service';
 
 @Component({
   selector: 'app-comment-item',
-  imports: [CommonModule, UserOverviewComponent, TuiButton, TuiHint],
+  imports: [CommonModule, UserOverviewComponent, TuiButton, TuiHint, TagRendererComponent],
   templateUrl: './comment-item.component.html',
   styleUrl: './comment-item.component.scss',
 })

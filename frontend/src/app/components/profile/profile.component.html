@@ -14,9 +14,7 @@
             {{ profile.displayName }}
           </div>
 
-          <div class="fw-semibold small">
-            {{ profile.biography }}
-          </div>
+          <app-tag-renderer class="fw-semibold small" [text]="profile.biography"></app-tag-renderer>
 
           <div class="d-flex gap-4 mt-3 small fw-semibold">
             <span><b>{{ profile.postCount }}</b> Posts</span>
