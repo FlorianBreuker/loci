@@ -66,7 +66,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                 p.id,
                 p.content,
                 p.createdAt,
-                COALESCE(i.thumbUrl, i.mediumUrl, i.imageUrl),
+                COALESCE(i.mediumUrl, i.imageUrl, i.thumbUrl),
                 a.username,
                 a.displayName,
                 a.avatarUrl
