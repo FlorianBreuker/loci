@@ -63,6 +63,9 @@ public class MapEndpointTest implements TestData {
     @Autowired
     private SecurityProperties securityProperties;
 
+    @Autowired
+    private at.ac.tuwien.sepr.groupphase.backend.repository.TagRepository tagRepository;
+
     @BeforeEach
     public void setup() {
         postRepository.deleteAll();
@@ -249,5 +252,73 @@ public class MapEndpointTest implements TestData {
 
         MockHttpServletResponse response = mvcResult.getResponse();
         assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    public void givenUserWithTags_whenFetchForYouMap_thenPostsAreSortedByMatchScore() throws Exception {
+        at.ac.tuwien.sepr.groupphase.backend.entity.Tag natureTag = new at.ac.tuwien.sepr.groupphase.backend.entity.Tag();
+        natureTag.setName("nature");
+        natureTag.setType(at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType.CONTENT);
+        tagRepository.save(natureTag);
+
+        at.ac.tuwien.sepr.groupphase.backend.entity.Tag cityTag = new at.ac.tuwien.sepr.groupphase.backend.entity.Tag();
+        cityTag.setName("city");
+        cityTag.setType(at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType.CONTENT);
+        tagRepository.save(cityTag);
+
+        ApplicationUser user = userRepository.findByUsernameIgnoreCase(DEFAULT_USER_USERNAME).orElseThrow();
+        at.ac.tuwien.sepr.groupphase.backend.entity.UserTag explicitTag = new at.ac.tuwien.sepr.groupphase.backend.entity.UserTag();
+        explicitTag.setTag(natureTag);
+        explicitTag.setUser(user);
+        explicitTag.setHidden(false);
+        explicitTag.setCounter(5);
+        user.getUserTags().add(explicitTag);
+        userRepository.save(user);
+
+        Image img1 = new Image();
+        img1.setThumbUrl("http://imgbb.com/1"); img1.setMediumUrl("http://imgbb.com/1"); img1.setImageUrl("http://imgbb.com/1");
+        img1.setLatitude(48.2); img1.setLongitude(16.3); img1.setLocationAccuracy(at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy.PRECISE);
+
+        Post post1 = new Post();
+        post1.setAuthor(user); post1.setContent("Nature post"); post1.setCreatedAt(OffsetDateTime.now()); post1.setImage(img1);
+
+        at.ac.tuwien.sepr.groupphase.backend.entity.PostTag pt1 = new at.ac.tuwien.sepr.groupphase.backend.entity.PostTag();
+        pt1.setTag(natureTag); pt1.setGenerated(false);
+        post1.addPostTag(pt1);
+        postRepository.save(post1);
+
+        Image img2 = new Image();
+        img2.setThumbUrl("http://imgbb.com/2"); img2.setMediumUrl("http://imgbb.com/2"); img2.setImageUrl("http://imgbb.com/2");
+        img2.setLatitude(48.3); img2.setLongitude(16.4); img2.setLocationAccuracy(at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy.PRECISE);
+
+        Post post2 = new Post();
+        post2.setAuthor(user); post2.setContent("City post"); post2.setCreatedAt(OffsetDateTime.now()); post2.setImage(img2);
+
+        at.ac.tuwien.sepr.groupphase.backend.entity.PostTag pt2 = new at.ac.tuwien.sepr.groupphase.backend.entity.PostTag();
+        pt2.setTag(cityTag); pt2.setGenerated(false);
+        post2.addPostTag(pt2);
+        postRepository.save(post2);
+
+        String fromDate = OffsetDateTime.now().minusDays(1).toString();
+        String toDate = OffsetDateTime.now().plusDays(1).toString();
+
+        MvcResult mvcResult = this.mockMvc.perform(MockMvcRequestBuilders.get(MAP_BASE_URI + "/foryou")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES))
+                .param("from", fromDate)
+                .param("to", toDate)
+                .accept(MediaType.APPLICATION_JSON)
+            )
+            .andReturn();
+
+        MockHttpServletResponse response = mvcResult.getResponse();
+        assertEquals(HttpStatus.OK.value(), response.getStatus());
+
+        List<MapPostPinDto> responsePins = jsonMapper.readValue(response.getContentAsString(), new tools.jackson.core.type.TypeReference<>() {});
+
+
+        assertEquals(1, responsePins.size(), "Only the post matching the user's tags should be returned");
+        assertEquals(post1.getId(), responsePins.getFirst().postId());
+        assertEquals(2.0, responsePins.getFirst().score(), "An explicit profile tag match should result in a score of 2.0");
     }
 }
