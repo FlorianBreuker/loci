@@ -9,11 +9,9 @@ import {
   inject, NgZone,
 } from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import * as L from 'leaflet';
-import 'leaflet.markercluster';
 import {UserService} from '../../services/user.service';
 import {PostMapPinDto} from '../../dtos/post-map-pin';
-import {MAP_CONFIG} from "../map.config";
+import {MAP_CONFIG, Leaflet as L} from "../map.config";
 import {DialogUrlService} from "../../services/dialog-url.service";
 import {Router} from "@angular/router";
 
