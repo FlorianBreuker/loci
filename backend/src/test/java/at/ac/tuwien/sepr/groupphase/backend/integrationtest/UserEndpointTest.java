@@ -312,11 +312,11 @@ public class UserEndpointTest implements TestData {
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
 
-        ApplicationUser user = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
-
         assertEquals(HttpStatus.CONFLICT.value(), response.getStatus());
         assertTrue(response.getContentAsString().contains("Validation of user password change failed"));
         assertTrue(response.getContentAsString().contains("New password must be different from current password"));
+
+        ApplicationUser user = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
         assertTrue(passwordEncoder.matches(CURRENT_PASSWORD, user.getPassword()));
     }
 
