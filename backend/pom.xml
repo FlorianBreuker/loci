@@ -5,9 +5,9 @@
 
     <groupId>at.ac.tuwien.sepr.groupphase</groupId>
     <artifactId>backend</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
-    <name>backend</name>
-    <description>SE PR group phase backend template</description>
+    <version>1.0.0-RC1</version>
+    <name>loci</name>
+    <description>Loci is a web-based platform for discovering and sharing geotagged photos on an interactive map. Images are automatically enriched with EXIF metadata and displayed as location-based content.</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
