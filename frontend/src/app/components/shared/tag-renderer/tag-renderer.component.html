@@ -1,0 +1,17 @@
+<div>
+  @for (fragment of fragments(); track $index) {
+    @if (fragment.isTag) {
+      <div
+        tuiBadge
+        size="m"
+        (click)="onChipClick(fragment.text)"
+        [appearance]="getChipAppearance(fragment.text)"
+        class="mx-1 align-middle fw-medium"
+        style="cursor: var(--tui-cursor, pointer);">
+        {{ fragment.text }}
+      </div>
+    } @else {
+      <span>{{ fragment.text }}</span>
+    }
+  }
+</div>

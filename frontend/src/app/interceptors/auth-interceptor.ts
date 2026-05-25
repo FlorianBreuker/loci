@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import {HttpEvent, HttpHandler, HttpInterceptor, HttpRequest} from '@angular/common/http';
 import {AuthService} from '../services/auth.service';
 import {Observable} from 'rxjs';
 import {Globals} from '../global/globals';
@@ -12,9 +12,17 @@ export class AuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const authUri = this.globals.backendUri + '/authentication';
-
-    // Do not intercept authentication requests
+    const signUpUri = this.globals.backendUri + '/users';
+    
     if (req.url === authUri) {
+      return next.handle(req);
+    }
+
+    if (req.url === signUpUri && req.method === 'POST') {
+      return next.handle(req);
+    }
+
+    if (req.url.includes('/tags/options')) {
       return next.handle(req);
     }
 

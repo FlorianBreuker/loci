@@ -1,3 +1,153 @@
-.jumbotron {
-  background: none
+//Created with AI-Support
+:host {
+  display: block;
+  width: 100%;
+}
+
+.feed-page {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1.5rem 0 5rem;
+}
+
+.feed-card {
+  width: 100%;
+  background: transparent;
+}
+
+.feed-page-header {
+  margin: 0 0 1rem;
+  display: block;
+}
+
+.feed-title-row {
+  width: 100%;
+}
+
+.feed-header-actions {
+  justify-content: flex-end;
+}
+
+.feed-title-row h2 {
+  margin: 0;
+  min-width: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.feed-title-row [tuiSubtitle] {
+  margin-top: 0.25rem;
+  display: block;
+}
+
+.posts {
+}
+
+.post-card {
+  display: grid;
+  row-gap: 1rem;
+  column-gap: 0.5rem;
+  width: 100%;
+  justify-self: center;
+  padding: 0.875rem;
+  background: #2f3238;
+  border-radius: 0.75rem;
+}
+
+.post-head {
+  margin-bottom: 0.125rem;
+}
+
+.post-open-trigger {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  row-gap: 1rem;
+  border-radius: 0.5rem;
+  transition: opacity 0.15s ease;
+}
+
+.post-open-trigger:hover {
+  opacity: 0.96;
+}
+
+.post-open-trigger:focus-visible {
+  outline: 2px solid var(--tui-border-accent-1);
+  outline-offset: 3px;
+}
+
+.image-link img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  display: block;
+}
+
+.image-link {
+  display: block;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.post-content {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.post-meta {
+  margin-top: 0.25rem;
+}
+
+.post-body {
+  padding-inline: 0.125rem;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.loading {
+  min-height: 8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-next-page {
+  min-height: 3rem;
+}
+
+.feed-bottom-sentinel {
+  block-size: 1px;
+}
+
+.state {
+  color: var(--tui-text-secondary);
+  background: var(--tui-background-neutral-1);
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  line-height: 1.35;
+}
+
+.refresh-btn {
+  min-inline-size: 2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  opacity: 0.8;
+}
+
+.refresh-btn:hover {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .feed-page {
+    padding-inline: 0;
+  }
 }

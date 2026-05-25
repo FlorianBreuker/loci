@@ -1,0 +1,36 @@
+#map {
+  height: 100vh;
+  width: 100vw;
+  margin: 0;
+  padding: 0;
+}
+
+:host {
+  display: block;
+}
+
+::ng-deep .custom-cluster-img,
+::ng-deep .custom-marker-img {
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  object-fit: cover;
+  background-color: white;
+  transition: all 0.2s ease;
+}
+
+.cluster-pin-wrapper {
+  position: relative;
+  border-radius: 50%;
+  border: 3px solid var(--tui-status-neutral);
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.cluster-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 0.65rem;
+  pointer-events: none;
+}

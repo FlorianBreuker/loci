@@ -1,0 +1,35 @@
+/* Created with AI-support */
+
+:host {
+  display: block;
+}
+
+.settings-wrapper {
+  background-color: #292929;
+}
+
+.update[tuiCardLarge] {
+  background: transparent !important;
+}
+
+.settings-divider {
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.settings-section-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.avatar-remove-button {
+  top: -15px;
+  right: -15px;
+  z-index: 10;
+}
+
+@media (max-width: 991.98px) {
+  .settings-divider {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: 2rem;
+  }
+}

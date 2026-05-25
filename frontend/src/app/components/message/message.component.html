@@ -8,7 +8,7 @@
 }
 
 
-<div class="mt-4 container">
+<div class="container pt-4">
 
   <div class="row p-2 mb-4">
     @if (isAdmin()) {
@@ -87,7 +87,7 @@
 
   <div class="row">
 
-    @for (message of message; track message) {
+    @for (message of message(); track message) {
       <div class="col-xl-3 col-lg-4 p-2">
         <div class="card">
           <div class="card-body">
@@ -122,8 +122,6 @@
         </div>
       </div>
     }
-
   </div>
-
 </div>
 

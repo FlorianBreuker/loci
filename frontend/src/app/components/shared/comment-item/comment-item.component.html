@@ -1,0 +1,52 @@
+<div class="d-flex flex-column gap-1">
+  <div class="d-flex align-items-center justify-content-between">
+    <div class="text-truncate" style="max-width: 70%;">
+      <app-user-overview
+        [username]="comment.authorUsername"
+        [displayName]="comment.authorDisplayName"
+        [avatarUrl]="comment.authorAvatarUrl"
+        size="s"
+      />
+    </div>
+    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+      @if (currentUsername === comment.authorUsername) {
+        <span [tuiHint]="'Delete comment'">
+          <button
+            size="xs"
+            appearance="flat"
+            iconStart="@tui.trash"
+            tuiIconButton
+            type="button"
+            (click)="delete.emit(comment)"
+          ></button>
+        </span>
+      }
+      <span [tuiHint]="'Reply'">
+        <button
+          size="xs"
+          appearance="flat"
+          iconStart="@tui.corner-down-right"
+          tuiIconButton
+          type="button"
+          (click)="reply.emit(comment)"
+        ></button>
+      </span>
+    </div>
+  </div>
+
+  <app-tag-renderer class="mb-0 ps-1 text-body small text" [text]="comment.content"></app-tag-renderer>
+  <span class="ps-1 text-secondary" style="font-size: 0.7rem;">{{ comment.createdAt | date:'MMM d, y, h:mm a' }}</span>
+
+  @if (comment.replies?.length) {
+    <div class="d-flex flex-column gap-2 ps-3 border-start border-secondary ms-1 mt-1">
+      @for (r of comment.replies; track r.id) {
+        <app-comment-item
+          [comment]="r"
+          [currentUsername]="currentUsername"
+          (reply)="reply.emit($event)"
+          (delete)="delete.emit($event)"
+        />
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,210 @@
+@if (post.isLoading()) {
+  <app-loading-full/>
+}
+
+<div class="row">
+  <div class="col-12 col-lg-9">
+    <div
+      class="bg-black rounded-4 overflow-hidden d-flex align-items-center justify-content-center"
+      style="height: clamp(500px, 80vh, 1000px);"
+    >
+      <img
+        [src]="post.value()?.imageUrl"
+        class="mw-100 mh-100"
+        style="object-fit: contain;"
+        alt="Preview"
+      />
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-3 d-flex flex-column gap-3 overflow-hidden" style="height: min(1000px, 80vh);">
+    <div class="d-flex align-items-start justify-content-between">
+      <app-user-overview
+        username={{post.value()?.username}}
+        displayName={{post.value()?.displayName}}
+        avatarUrl={{post.value()?.avatarUrl}}
+        size="l"
+      />
+
+      @if (currentUsername === post.value()?.username) {
+        <button
+          size="s"
+          class="align-self-center"
+          appearance="flat"
+          iconStart="@tui.ellipsis-vertical"
+          tuiIconButton
+          type="button"
+          [tuiAppearanceState]="openOptions ? 'hover' : null"
+          [(tuiDropdownOpen)]="openOptions"
+          [tuiDropdown]="options"
+        >
+        </button>
+        <ng-template #options>
+          <tui-data-list size="l">
+            <button tuiOption type="button" (click)="onEditPost()">
+              <tui-icon icon="@tui.pencil"/>
+              Edit
+            </button>
+            <button tuiOption type="button" (click)="onDeletePost()" class="deleteButton">
+              <tui-icon icon="@tui.trash"/>
+              Delete
+            </button>
+          </tui-data-list>
+        </ng-template>
+      }
+    </div>
+
+    @if (this.post.value()?.locationAccuracy !== LocationAccuracy.HIDDEN) {
+      <div
+        class="bg-black rounded-4 overflow-hidden"
+        style="height: 200px; min-width: 200px; min-height: fit-content;"
+      >
+        <div #viewPostMap style="height: 200px; width: 100%;"></div>
+      </div>
+    } @else {
+      <div class="text-center text-white-50 py-5 rounded-4">
+        Location is hidden.
+      </div>
+    }
+
+    <div class="d-flex align-items-center justify-content-between gap-2 px-1">
+      <div class="d-flex align-items-center gap-2">
+        <tui-icon icon="@tui.calendar" class="text-secondary" tuiTooltip="Created at"/>
+        <span>{{ post.value()?.createdAt | date:'mediumDate' }}</span>
+      </div>
+
+      <button
+        size="m"
+        appearance="flat"
+        iconStart="@tui.info"
+        tuiIconButton
+        type="button"
+        [tuiAppearanceState]="openInfo ? 'hover' : null"
+        [(tuiDropdownOpen)]="openInfo"
+        [tuiDropdown]="info"
+      >
+      </button>
+    </div>
+    <ng-template #info>
+      <div class="p-3">
+        <div class="row row-cols-1 g-2" style="max-width: 200px !important;">
+          @if (post.value()?.camera) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.camera" class="text-secondary" tuiTooltip="Camera"/>
+              <span>{{ post.value()?.camera }}</span>
+            </div>
+          }
+          @if (post.value()?.focalLength) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.focus" class="text-secondary" tuiTooltip="Focal length"/>
+              <span>{{ post.value()?.focalLength }}mm</span>
+            </div>
+          }
+          @if (post.value()?.aperture) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.aperture" class="text-secondary" tuiTooltip="Aperture"/>
+              <span>f/{{ post.value()?.aperture }}</span>
+            </div>
+          }
+          @if (post.value()?.iso) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.sun" class="text-secondary" tuiTooltip="ISO"/>
+              <span>ISO {{ post.value()?.iso }}</span>
+            </div>
+          }
+          @if (post.value()?.shutterSpeed) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.timer" class="text-secondary" tuiTooltip="Shutter speed"/>
+              <span>1/{{ post.value()?.shutterSpeed }}s</span>
+            </div>
+          }
+          @if (post.value()?.imageCreatedAt) {
+            <div class="col d-flex align-items-center gap-2">
+              <tui-icon icon="@tui.calendar" class="text-secondary" tuiTooltip="Created at"/>
+              <span>{{ post.value()?.imageCreatedAt | date:'medium' }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </ng-template>
+
+    @if (post.value()?.content) {
+      <app-tag-renderer
+        [text]="post.value()?.content"
+        class="px-1 text-body text overflow-y-auto"
+        style="white-space: pre-line; min-height: fit-content; max-height: 200px;"
+      >
+      </app-tag-renderer>
+    }
+
+  <hr class="border-secondary my-1"/>
+
+  <div class="d-flex flex-column gap-3 flex-grow-1 overflow-y-auto" style="min-height: 0;">
+    @for (comment of comments(); track comment.id) {
+      <div class="px-1">
+        <app-comment-item
+          [comment]="comment"
+          [currentUsername]="currentUsername"
+          (reply)="onReply($event)"
+          (delete)="onDeleteComment($event)"
+        />
+      </div>
+    } @empty {
+      <p class="text-center text-secondary mb-0 small">
+        No comments yet.
+      </p>
+    }
+  </div>
+
+  <div class="d-flex align-items-center gap-2 small">
+    <input
+        tuiLike
+        type="checkbox"
+        [ngModel]="likeStatus.value()?.likedByCurrentUser ?? false"
+        (ngModelChange)="onToggleLike()"
+        tuiLike="var(--tui-status-negative)"
+        size="s"
+    />
+    <span class="text-secondary small">{{ likeStatus.value()?.likeCount ?? 0 }} likes</span>
+  </div>
+
+  <hr class="border-secondary my-1"/>
+
+  @if (replyingTo) {
+    <div class="d-flex align-items-center gap-2 px-1 text-secondary small">
+      <tui-icon icon="@tui.corner-down-right"/>
+      <span class="text-truncate">Replying to <strong>@{{ replyingTo.authorUsername }}</strong></span>
+      <button
+        class="ms-auto"
+        appearance="flat"
+        size="xs"
+        tuiIconButton
+        iconStart="@tui.x"
+        type="button"
+        (click)="onCancelReply()"
+      ></button>
+    </div>
+  }
+
+  <div class="d-flex align-items-center gap-2">
+    <tui-textfield class="w-100" tuiTextfieldSize="m" [tuiTextfieldCleaner]="false">
+        <textarea
+            placeholder="Comment..."
+            tuiTextarea
+            [(ngModel)]="newComment"
+            maxlength="500"
+        ></textarea>
+    </tui-textfield>
+    <button
+      size="m"
+      appearance="primary"
+      iconStart="@tui.send"
+      tuiIconButton
+      type="button"
+      [disabled]="!newComment.trim()"
+      (click)="onSubmitComment()"
+    >
+    </button>
+  </div>
+</div>
+</div>

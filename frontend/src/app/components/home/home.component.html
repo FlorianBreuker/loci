@@ -1,15 +1,78 @@
-<div class="jumbotron mt-5">
-  <h1 class="display-4">Welcome to the SE PR group phase!</h1>
-  <hr class="my-4">
-  @if (!authService.isLoggedIn()) {
-    <a class="btn btn-primary btn-lg" routerLink="/login" role="button">Login</a>
-  }
-  @if (authService.isLoggedIn()) {
-    <div>
-      <p>Check out the latest message from the SE PR group phase.</p>
-      <p class="lead">
-        <a class="btn btn-primary btn-lg" routerLink="/message" role="button">Message</a>
-      </p>
+<div class="content-container feed-page w-100 px-3">
+  <header class="feed-page-header" tuiHeader>
+    <div class="feed-title-row d-flex align-items-start justify-content-between gap-3">
+      <h2 tuiTitle>
+        Feed
+        <span tuiSubtitle>Newest posts from accounts you follow</span>
+      </h2>
+      <div class="feed-header-actions d-flex align-items-center gap-2">
+        <button
+          (click)="reloadFeed()"
+          appearance="flat"
+          aria-label="Refresh feed"
+          class="refresh-btn"
+          size="s"
+          tuiButton
+          type="button">
+          <tui-icon icon="@tui.refresh-cw"/>
+        </button>
+      </div>
     </div>
-  }
+  </header>
+
+  <section class="feed-card">
+    @if (loadingFeed() && feedPosts().length === 0) {
+      <div class="loading">
+        <tui-loader size="l"/>
+      </div>
+    } @else if (feedError()) {
+      <div class="state" tuiCell="m">{{ feedError() }}</div>
+    } @else if (feedPosts().length === 0) {
+      @if (followingCount() === 0) {
+        <div class="state" tuiCell="m">You are not following anyone yet. Follow accounts to build your feed.</div>
+      } @else {
+        <div class="state" tuiCell="m">No posts from the accounts you follow yet.</div>
+      }
+    } @else {
+      <section class="posts d-grid gap-3">
+        @for (post of feedPosts(); track post.id) {
+          <article appearance="floating" class="post-card" tuiCardLarge>
+            <header class="post-head">
+              <app-user-overview
+                [avatarUrl]="post.authorAvatarUrl || ''"
+                [displayName]="post.authorDisplayName || post.authorUsername"
+                [username]="post.authorUsername"
+                size="s"
+              />
+            </header>
+            <div
+              class="post-open-trigger"
+              role="button"
+              tabindex="0"
+              (click)="openPost(post.id)"
+              (keydown.enter)="openPost(post.id)"
+              (keydown.space)="openPost(post.id); $event.preventDefault()">
+              <div class="image-link">
+                <img [src]="post.imageUrl" alt="Feed post image"/>
+              </div>
+              <div class="post-body" tuiCell="m">
+                <div tuiTitle>
+                  <app-tag-renderer [text]="post.content" class="post-body"></app-tag-renderer>
+                  <div class="post-meta" tuiSubtitle>
+                    {{ formatDateLabel(post.createdAt) }} | {{ formatTime(post.createdAt) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+      @if (loadingFeed() && feedPosts().length > 0) {
+        <div class="loading loading-next-page">
+          <tui-loader size="m"/>
+        </div>
+      }
+    }
+    <div #feedBottomSentinel class="feed-bottom-sentinel" aria-hidden="true"></div>
+  </section>
 </div>

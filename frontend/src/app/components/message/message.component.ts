@@ -1,33 +1,35 @@
-import {ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild, ViewChildren} from '@angular/core';
+import {ChangeDetectorRef, Component, OnInit, signal, TemplateRef, ViewChild, ViewChildren} from '@angular/core';
 import {MessageService} from '../../services/message.service';
 import {Message} from '../../dtos/message';
 import {NgbModal, NgbPaginationConfig} from '@ng-bootstrap/ng-bootstrap';
-import {UntypedFormBuilder, NgForm} from '@angular/forms';
+import {UntypedFormBuilder, NgForm, FormsModule} from '@angular/forms';
 import {AuthService} from '../../services/auth.service';
+import {DatePipe, NgClass} from "@angular/common";
 
 @Component({
-    selector: 'app-message',
-    templateUrl: './message.component.html',
-    styleUrls: ['./message.component.scss'],
-    standalone: false
+  selector: 'app-message',
+  templateUrl: './message.component.html',
+  styleUrls: ['./message.component.scss'],
+  imports: [
+    FormsModule,
+    DatePipe,
+    NgClass
+  ],
+  standalone: true
 })
 export class MessageComponent implements OnInit {
 
   error = false;
   errorMessage = '';
-  // After first submission attempt, form validation will start
   submitted = false;
   currentMessage: Message = {
     title: '',
     summary: '',
     text: '',
   };
-  message: Message[] = [];
+  message = signal<Message[]>([]);
 
   constructor(private messageService: MessageService,
-              private ngbPaginationConfig: NgbPaginationConfig,
-              private formBuilder: UntypedFormBuilder,
-              private cd: ChangeDetectorRef,
               private authService: AuthService,
               private modalService: NgbModal) {
   }
@@ -112,7 +114,7 @@ export class MessageComponent implements OnInit {
   private loadMessage() {
     this.messageService.getMessage().subscribe({
       next: (message: Message[]) => {
-        this.message = message;
+        this.message.set(message);
       },
       error: error => {
         this.defaultServiceErrorHandling(error);

@@ -2,3 +2,50 @@
 body {
   background-color: whitesmoke;
 }
+
+tui-dialog:has(.settings-wrapper) {
+  inline-size: min(92vw, 1200px) !important;
+  max-inline-size: min(92vw, 1200px) !important;
+}
+
+.leaflet-control-zoom a {
+  background-color: var(--tui-background-base) !important;
+  color: var(--tui-background-accent-opposite) !important;
+  border-color: var(--tui-background-elevation-1) !important;
+
+  &:hover {
+    background-color: var(--tui-background-neutral-1-hover) !important;
+  }
+}
+
+[data-appearance~='view-post-modal'] {
+  overflow: visible !important;
+  border-radius: 2rem;
+  padding: 2rem;
+
+  @media (min-width: 768px) {
+    max-width: 1600px !important;
+    width: 90vw !important;
+    height: auto !important;
+    max-height: 95vh !important;
+  }
+
+  [tuibuttonx] {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+  }
+}
+
+[data-appearance~='post-edit-modal'] {
+  overflow: visible !important;
+  border-radius: 2rem;
+  padding: 2rem;
+
+  @media (min-width: 768px) {
+    max-width: 1600px !important;
+    width: 90vw !important;
+    height: auto !important;
+    max-height: 95vh !important;
+  }
+}

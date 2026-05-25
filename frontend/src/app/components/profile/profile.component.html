@@ -1,0 +1,101 @@
+@if (profile$ | async; as profile) {
+  <div class="container py-5 text-white">
+    <div class="profile-inner mx-auto">
+      <div class="position-relative d-flex align-items-center gap-4 gap-md-5 mb-5">
+        <div tuiAvatar size="xl" class="profile-avatar flex-shrink-0">
+          <picture>
+            <source [srcset]="profile.avatarUrl"/>
+            <img alt="Avatar" [src]="profile.avatarUrl"/>
+          </picture>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+          <div class="fw-bold">
+            {{ profile.displayName }}
+          </div>
+
+          <app-tag-renderer class="fw-semibold small" [text]="profile.biography"></app-tag-renderer>
+
+          <div class="d-flex gap-4 mt-3 small fw-semibold">
+            <span><b>{{ profile.postCount }}</b> Posts</span>
+            <span style="cursor: pointer;" (click)="openNetworkList(profile.username, 'followers')"><b>{{ profile.followerCount }}</b> Followers</span>
+            <span style="cursor: pointer;" (click)="openNetworkList(profile.username, 'following')"><b>{{ profile.followingCount }}</b> Following</span>
+          </div>
+        </div>
+
+        @if (isOwnProfile(profile)) {
+          <button
+            class="settings-gear position-absolute top-0 btn btn-link text-white p-0 text-decoration-none"
+            type="button"
+            (click)="openSettings()"
+            aria-label="Open settings"
+          >
+            ⚙
+          </button>
+        } @else {
+          <button
+            tuiButton
+            type="button"
+            size="m"
+            [appearance]="profile.isFollowing ? 'secondary' : 'primary'"
+            [loading]="(isFollowingLoading$ | async) || false"
+            (click)="toggleFollow()">
+            {{ profile.isFollowing ? 'Unfollow' : 'Follow' }}
+          </button>
+        }
+      </div>
+
+      <div class="d-flex justify-content-center mb-4">
+        <tui-tabs [(activeItemIndex)]="activeTab">
+          <button tuiTab class="d-inline-flex align-items-center">
+            <tui-icon icon="@tui.image" class="me-2"/>
+            Posts
+          </button>
+
+          <button tuiTab class="d-inline-flex align-items-center">
+            <tui-icon icon="@tui.map" class="me-2"/>
+            Map
+          </button>
+
+          <button tuiTab class="d-inline-flex align-items-center">
+            <tui-icon icon="@tui.bookmark" class="me-2"/>
+            Collections
+          </button>
+        </tui-tabs>
+      </div>
+
+      <div class="tab-content">
+        @switch (activeTab) {
+          @case (0) {
+            <div class="posts-grid">
+              @for (p of profile.recentPosts; track p.imageUrl) {
+                <a
+                  class="post d-block overflow-hidden bg-secondary"
+                  [routerLink]="dialogUrl.getPostDialogUrl(p.id)"
+                >
+                  <img
+                    class="w-100 h-100 object-fit-cover"
+                    [src]="p.imageUrl"
+                    alt="post preview"
+                  />
+                </a>
+              }
+            </div>
+          }
+          @case (1) {
+            <app-profile-map [username]="profile.username"/>
+          }
+          @case (2) {
+            <div class="text-center text-white-50 py-5">
+              Collections content coming soon.
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="text-center text-white-50 py-5">
+    Profile not found.
+  </div>
+}
