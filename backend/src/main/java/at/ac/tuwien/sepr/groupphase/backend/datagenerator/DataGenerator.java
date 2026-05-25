@@ -10,10 +10,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.CollectionRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.CommentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImageRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.NotificationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostTagRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TagRepository;
@@ -44,9 +41,6 @@ public class DataGenerator {
     private static final Random random = new Random(187L);
 
     private final ApplicationUserRepository userRepository;
-    private final CollectionRepository collectionRepository;
-    private final CommentRepository commentRepository;
-    private final NotificationRepository notificationRepository;
     private final PostRepository postRepository;
     private final TagRepository tagRepository;
     private final PasswordEncoder passwordEncoder;
@@ -56,18 +50,12 @@ public class DataGenerator {
 
     public DataGenerator(
         ApplicationUserRepository userRepository,
-        CollectionRepository collectionRepository,
-        CommentRepository commentRepository,
         ImageRepository imageRepository,
-        NotificationRepository notificationRepository,
         PostRepository postRepository,
         PostTagRepository postTagRepository,
         TagRepository tagRepository,
         PasswordEncoder passwordEncoder, TagService tagService) {
         this.userRepository = userRepository;
-        this.collectionRepository = collectionRepository;
-        this.commentRepository = commentRepository;
-        this.notificationRepository = notificationRepository;
         this.postRepository = postRepository;
         this.tagRepository = tagRepository;
         this.passwordEncoder = passwordEncoder;

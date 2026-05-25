@@ -82,8 +82,7 @@ public class NominatimLocationServiceImpl implements LocationService {
                     return new LocationResult(locationNames, minLat, maxLat, minLon, maxLon);
                 }
             }
-        } catch (
-            Exception e) {
+        } catch (Exception e) {
             LOGGER.error("Failed to reverse geocode coordinates with Nominatim", e);
         }
         return null;

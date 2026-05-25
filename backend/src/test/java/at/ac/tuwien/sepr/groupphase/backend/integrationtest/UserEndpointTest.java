@@ -6,7 +6,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserPasswordChangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
-import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbData;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbImage;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
@@ -160,11 +159,11 @@ public class UserEndpointTest implements TestData {
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
 
-        ApplicationUser user = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
-
         assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
         assertTrue(response.getContentAsString().contains("Validation of user password change failed"));
         assertTrue(response.getContentAsString().contains("Current password is incorrect"));
+
+        ApplicationUser user = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
         assertTrue(passwordEncoder.matches(CURRENT_PASSWORD, user.getPassword()));
     }
 

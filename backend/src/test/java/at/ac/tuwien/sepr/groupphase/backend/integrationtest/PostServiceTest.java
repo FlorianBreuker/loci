@@ -14,7 +14,6 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PostService;
 import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.access.AccessDeniedException;
@@ -32,7 +31,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 
 @ExtendWith(SpringExtension.class)
@@ -135,7 +139,7 @@ public class PostServiceTest implements TestData {
     }
 
     @Test
-    public void givenImageLargerThan32MB_whenCreatePost_thenThrowsValidationException() {
+    public void givenImageLargerThan32Mb_whenCreatePost_thenThrowsValidationException() {
         byte[] largeImageData = new byte[33 * 1024 * 1024];
         MockMultipartFile largeMockFile = new MockMultipartFile(
             "image",
