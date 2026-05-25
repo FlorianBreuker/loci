@@ -65,4 +65,15 @@ public interface PostService {
      * @throws AccessDeniedException if the caller is not the posts author
      */
     void deletePost(Long id, String username) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Toggles a like on a post for the specified user and updates
+     * the user's hidden recommendation tags.
+     *
+     * @param postId the ID of the post to like/unlike
+     * @param username the user performing the action
+     * @return the total amount of likes the post has after the operation
+     * @throws NotFoundException if user or post does not exist
+     */
+    int toggleLike(Long postId, String username) throws NotFoundException;
 }

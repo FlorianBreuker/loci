@@ -96,4 +96,12 @@ public class PostEndpoint {
         LOGGER.info("GET /api/v1/posts/all");
         return postService.getAll();
     }
+
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    @PostMapping("/{id}/like")
+    public int toggleLike(@PathVariable("id") Long id, @AuthenticationPrincipal String username) throws NotFoundException {
+        LOGGER.info("POST /api/v1/posts/{}/like for user: {}", id, username);
+        return postService.toggleLike(id, username);
+    }
 }
