@@ -32,7 +32,8 @@ public class MapServiceImpl implements MapService {
         return postRepository.findFriendsPostsAsPins(
             username,
             query.from(),
-            query.to()
+            query.to(),
+            LocationAccuracy.HIDDEN
         );
     }
 
