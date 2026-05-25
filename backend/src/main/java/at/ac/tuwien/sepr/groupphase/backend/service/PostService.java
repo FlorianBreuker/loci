@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.post.PostEditDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import org.springframework.data.domain.Slice;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.access.AccessDeniedException;
 
@@ -55,7 +56,7 @@ public interface PostService {
      * @param username authenticated username
      * @return followed-account feed entries
      */
-    List<FeedPostDto> getFollowedFeed(String username);
+    Slice<FeedPostDto> getFollowedFeed(String username, int page, int size) throws ValidationException;
 
     /**
      * Deletes a post by id.

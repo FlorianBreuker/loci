@@ -179,6 +179,19 @@ public class DataGenerator {
     private List<ApplicationUser> generateUsers(List<Tag> existingTags) {
         List<ApplicationUser> persistedUsers = new ArrayList<>();
 
+        String[] biographies = {
+            "@User3. Just a passionate photographer capturing the beauty of everyday life. 📸✨",
+            "Travel enthusiast, coffee lover, and amateur chef. Always looking for the next adventure! 🌍☕",
+            "Digital artist and designer based in ~Vienna. I love experimenting with colors and light.",
+            "Exploring the world one city at a time. Minimalist & architecture nerd. 🏢",
+            "Nature and ~Bali lover. You'll usually find me hiking in the mountains or walking my dog in ~London.",
+            "Documenting my journey through #street-photography. Canon EOS R5 user.",
+            "Foodie, #tech geek, and aspiring full-stack developer. Let's connect! 💻",
+            "Finding art in the ordinary. Capturing moments that tell a story.",
+            "I write code by day and take photos by night. #Cyberpunk aesthetics enthusiast. ~Berlin",
+            "Living life to the fullest. Here to share my favorite moments and discover new inspirations."
+        };
+
         if (!userRepository.findAll().isEmpty()) {
             LOGGER.debug("Users already generated");
             return persistedUsers;
@@ -197,6 +210,7 @@ public class DataGenerator {
             user.setPassword(defaultEncodedPassword);
             user.setIsAdmin(true);
             user.setIsBanned(false);
+            user.setBiography(biographies[random.nextInt(biographies.length)]);
             user.setMemberSince(LocalDateTime.now());
 
             LOGGER.debug("Saving admin user: {}", user.getUsername());
@@ -224,6 +238,7 @@ public class DataGenerator {
             user.setPassword(defaultEncodedPassword);
             user.setIsAdmin(false);
             user.setIsBanned(false);
+            user.setBiography(biographies[random.nextInt(biographies.length)]);
             user.setMemberSince(LocalDateTime.now());
             for (ApplicationUser persistedUser : persistedUsers) {
                 user.addFollowing(persistedUser);
@@ -234,15 +249,26 @@ public class DataGenerator {
                 .limit(10)
                 .toList();
 
-            List<UserTag> userTags = new ArrayList<>();
             for (Tag tag : randomTags) {
                 UserTag userTag = new UserTag();
                 userTag.setTag(tag);
                 userTag.setUser(user);
                 userTag.setHidden(false);
-                userTags.add(userTag);
+                user.addUserTag(userTag);
             }
-            user.setUserTags(userTags);
+
+            Collections.shuffle(existingTags, random);
+            List<Tag> randomHiddenTags = existingTags.stream()
+                .limit(10)
+                .toList();
+
+            for (Tag tag : randomHiddenTags) {
+                UserTag userTag = new UserTag();
+                userTag.setTag(tag);
+                userTag.setUser(user);
+                userTag.setHidden(true);
+                user.addUserTag(userTag);
+            }
 
             LOGGER.debug("Saving non-admin user: {}", user.getUsername());
             userRepository.save(user);
@@ -468,7 +494,26 @@ public class DataGenerator {
             "Amazing shot!", "Love the colors here.", "Where was this taken?",
             "Stunning!", "Great composition.", "Inspiring work.", "Beautiful!",
             "Looks so peaceful.", "Nice perspective.", "Well done.", "Wow, incredible!",
-            "What camera did you use?", "Love this vibe."
+            "What camera did you use?",
+
+            "Incredible lighting! 📸",
+            "Such a mood.",
+            "This is my new wallpaper.",
+            "Can't stop looking at this.",
+
+            "Hey @user1, you need to see this!",
+            "Reminds me of our trip @user2",
+            "@admin is this allowed? Just kidding, great pic!",
+
+            "I need to visit ~Paris soon.",
+            "Nothing beats the sunsets in ~London.",
+            "Is this near ~Ludesch?",
+
+            "Absolutely perfect #Nature",
+            "Speechless... #Photography #Art",
+
+            "Take me back to ~Bali @user5 #vacation",
+            "Best #StreetPhotography I've seen today! ~Berlin"
         };
 
         for (Post post : posts) {

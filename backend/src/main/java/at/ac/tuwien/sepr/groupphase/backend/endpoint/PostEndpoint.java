@@ -18,6 +18,7 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.Authentication;
@@ -91,10 +92,13 @@ public class PostEndpoint {
 
     @Secured("ROLE_USER")
     @GetMapping("/feed")
-    public List<FeedPostDto> getFeed(Authentication authentication) {
-        String username = authentication.getName();
-        LOGGER.info("GET /api/v1/posts/feed for user {}", username);
-        return postService.getFollowedFeed(username);
+    public Slice<FeedPostDto> getFeed(
+        @AuthenticationPrincipal String username,
+        @RequestParam(name = "page", defaultValue = "0") int page,
+        @RequestParam(name = "size", defaultValue = "10") int size
+    ) throws ValidationException {
+        LOGGER.info("GET /api/v1/posts/feed for user {} (page={}, size={})", username, page, size);
+        return postService.getFollowedFeed(username, page, size);
     }
 
     @PermitAll

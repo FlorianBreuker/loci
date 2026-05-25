@@ -4,6 +4,7 @@ import {HttpClient} from '@angular/common/http';
 import {Globals} from '../global/globals';
 import {LikeStatus, PostDetailed, PostEdit, PostSummary} from '../dtos/post';
 import {PostFeed} from '../dtos/post-feed';
+import {PageResponse} from '../dtos/page-response';
 
 @Injectable({
   providedIn: 'root'
@@ -69,8 +70,8 @@ export class PostService {
   /**
    * Load feed entries from followed users, newest first.
    */
-  getFollowedFeed(): Observable<PostFeed[]> {
-    return this.httpClient.get<PostFeed[]>(`${this.postBaseUri}/feed`);
+  getFollowedFeed(page: number, size: number): Observable<PageResponse<PostFeed>> {
+    return this.httpClient.get<PageResponse<PostFeed>>(`${this.postBaseUri}/feed?page=${page}&size=${size}`);
   }
 
   getLikeStatus(postId: number): Observable<LikeStatus> {
