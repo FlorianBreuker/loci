@@ -18,21 +18,29 @@ import {map} from 'rxjs';
 import {UserOverviewComponent} from '../shared/user-overview/user-overview.component';
 import {MAP_CONFIG} from '../map.config';
 import * as L from 'leaflet';
-import {TuiButton, TuiDataList, TuiDialogService, TuiDropdown, TuiDropdownOpen, TuiIcon, TuiNotificationService} from '@taiga-ui/core';
+import {
+  TuiButton,
+  TuiDataList,
+  TuiDialogService,
+  TuiDropdown,
+  TuiDropdownOpen,
+  TuiIcon,
+  TuiNotificationService
+} from '@taiga-ui/core';
 import {DatePipe, Location} from '@angular/common';
 import {TUI_CONFIRM, TuiConfirmData, TuiTextarea, TuiTooltip} from '@taiga-ui/kit';
 import {AuthService} from '../../services/auth.service';
 import {LocationAccuracy} from '../../dtos/LocationAccuracy.enum';
 import {PolymorpheusComponent} from "@taiga-ui/polymorpheus";
 import {CreateEditComponent} from "../create-edit/create-edit.component";
-import { CommentCreate, CommentDetail, CommentThread } from '../../dtos/comment';
-import { CommentItemComponent } from '../shared/comment-item/comment-item.component';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CommentService } from '../../services/comment.service';
+import {CommentCreate, CommentDetail, CommentThread} from '../../dtos/comment';
+import {CommentItemComponent} from '../shared/comment-item/comment-item.component';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import {CommentService} from '../../services/comment.service';
 
 @Component({
   selector: 'app-view-post',
-  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip, CommentItemComponent, FormsModule, TuiTextarea, ReactiveFormsModule ],
+  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip, CommentItemComponent, FormsModule, TuiTextarea, ReactiveFormsModule],
   templateUrl: './view-post.component.html',
   styleUrl: './view-post.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -251,13 +259,23 @@ export class ViewPostComponent implements OnDestroy {
       })
       .subscribe((confirmed) => {
         if (confirmed) {
-          this.commentService.delete(comment.id).subscribe({
-            next: () => {
-              this.commentService.getByPost(this.postId()).subscribe({
-                next: (threads) => this.comments.set(threads),
-              });
-            },
-          });
+          if (this.authService.getUserRole() === 'ADMIN') {
+            this.commentService.deleteAsAdmin(comment.id).subscribe({
+              next: () => {
+                this.commentService.getByPost(this.postId()).subscribe({
+                  next: (threads) => this.comments.set(threads),
+                });
+              },
+            });
+          } else {
+            this.commentService.delete(comment.id).subscribe({
+              next: () => {
+                this.commentService.getByPost(this.postId()).subscribe({
+                  next: (threads) => this.comments.set(threads),
+                });
+              },
+            });
+          }
         }
       });
   }
