@@ -1,12 +1,14 @@
 import {AfterViewInit, Component, ElementRef, OnDestroy, OnInit, signal, ViewChild} from '@angular/core';
 import {TuiButton, TuiCell, TuiIcon, TuiLoader, TuiTitle} from '@taiga-ui/core';
 import {TuiCardLarge, TuiHeader} from '@taiga-ui/layout';
+import {Router} from '@angular/router';
 import {PostFeed} from '../../dtos/post-feed';
 import {AuthService} from '../../services/auth.service';
 import {DateTimeFormatService} from '../../services/date-time-format.service';
 import {PostService} from '../../services/post.service';
 import {UserService} from '../../services/user.service';
 import {UserOverviewComponent} from '../shared/user-overview/user-overview.component';
+import {DialogUrlService} from '../../services/dialog-url.service';
 
 @Component({
   selector: 'app-home',
@@ -37,7 +39,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     private authService: AuthService,
     private dateTimeFormatService: DateTimeFormatService,
     private userService: UserService,
-    private postService: PostService
+    private postService: PostService,
+    public dialogUrl: DialogUrlService,
+    private router: Router
   ) {
   }
 
@@ -121,6 +125,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   formatTime(createdAt: string): string {
     return this.dateTimeFormatService.formatTime(createdAt);
+  }
+
+  openPost(postId: number): void {
+    const url = this.dialogUrl.getPostDialogUrl(postId.toString());
+    this.router.navigateByUrl(url);
   }
 
   private reloadProfile(): void {

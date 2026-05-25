@@ -66,6 +66,16 @@
   display: block;
 }
 
+.image-link {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
 .post-content {
   margin: 0;
   white-space: pre-wrap;
@@ -77,6 +87,13 @@
 
 .post-body {
   padding-inline: 0.125rem;
+  text-decoration: none;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
 }
 
 .loading {

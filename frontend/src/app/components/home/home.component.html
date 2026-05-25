@@ -45,17 +45,17 @@
                 size="s"
               />
             </header>
-            <div class="image-link">
-              <img [src]="post.imageUrl" alt="Feed post image" loading="lazy" decoding="async"/>
-            </div>
-            <div class="post-body" tuiCell="m">
+            <button class="image-link image-trigger" type="button" (click)="openPost(post.id)">
+              <img [src]="post.imageUrl" alt="Feed post image" loading="lazy" decoding="async" fetchpriority="low"/>
+            </button>
+            <button class="post-body post-trigger" type="button" (click)="openPost(post.id)" tuiCell="m">
               <div class="post-content" tuiTitle>
                 {{ post.content }}
                 <div class="post-meta" tuiSubtitle>
                   {{ formatDateLabel(post.createdAt) }} | {{ formatTime(post.createdAt) }}
                 </div>
               </div>
-            </div>
+            </button>
           </article>
         }
       </section>
