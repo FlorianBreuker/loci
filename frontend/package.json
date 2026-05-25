@@ -1,6 +1,6 @@
 {
-  "name": "sepr-group-phase",
-  "version": "0.0.0",
+  "name": "loci",
+  "version": "1.0.0-rc1",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
