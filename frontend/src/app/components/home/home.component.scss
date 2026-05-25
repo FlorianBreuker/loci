@@ -7,12 +7,12 @@
 .feed-page {
   max-width: 32rem;
   margin: 0 auto;
-  padding: 1.5rem 0.75rem 5rem;
+  padding: 1.5rem 0 5rem;
 }
 
 .feed-card {
   width: 100%;
-  padding: 0;
+  background: transparent;
 }
 
 .feed-page-header {
@@ -21,16 +21,10 @@
 }
 
 .feed-title-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.75rem;
   width: 100%;
 }
 
 .feed-header-actions {
-  display: flex;
-  align-items: center;
   justify-content: flex-end;
 }
 
@@ -47,8 +41,6 @@
 }
 
 .posts {
-  display: grid;
-  gap: 1rem;
 }
 
 .post-card {
@@ -57,12 +49,36 @@
   column-gap: 0.5rem;
   width: 100%;
   justify-self: center;
-  background: var(--tui-background-elevation-1);
+  padding: 0.875rem;
+  background: #2f3238;
   border-radius: 0.75rem;
 }
 
 .post-head {
   margin-bottom: 0.125rem;
+}
+
+.post-open-trigger {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  row-gap: 1rem;
+  border-radius: 0.5rem;
+  transition: opacity 0.15s ease;
+}
+
+.post-open-trigger:hover {
+  opacity: 0.96;
+}
+
+.post-open-trigger:focus-visible {
+  outline: 2px solid var(--tui-border-accent-1);
+  outline-offset: 3px;
 }
 
 .image-link img {
@@ -71,6 +87,12 @@
   object-fit: cover;
   border-radius: 0.5rem;
   display: block;
+}
+
+.image-link {
+  display: block;
+  border-radius: 0.5rem;
+  overflow: hidden;
 }
 
 .post-content {
@@ -84,6 +106,9 @@
 
 .post-body {
   padding-inline: 0.125rem;
+  text-decoration: none;
+  color: inherit;
+  display: block;
 }
 
 .loading {
@@ -91,6 +116,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.loading-next-page {
+  min-height: 3rem;
+}
+
+.feed-bottom-sentinel {
+  block-size: 1px;
 }
 
 .state {
@@ -115,6 +148,6 @@
 
 @media (max-width: 768px) {
   .feed-page {
-    padding-inline: 0.75rem;
+    padding-inline: 0;
   }
 }

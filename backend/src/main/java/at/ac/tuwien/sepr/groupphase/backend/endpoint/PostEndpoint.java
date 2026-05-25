@@ -18,6 +18,7 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.Authentication;
@@ -63,7 +64,6 @@ public class PostEndpoint {
     }
 
     @Secured("ROLE_USER")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PatchMapping("/{id}")
     public PostSummaryDto edit(@PathVariable("id") Long id, @Valid @RequestBody PostEditDto postEditDto, @AuthenticationPrincipal String username)
         throws ValidationException, ConflictException {
@@ -91,10 +91,13 @@ public class PostEndpoint {
 
     @Secured("ROLE_USER")
     @GetMapping("/feed")
-    public List<FeedPostDto> getFeed(Authentication authentication) {
-        String username = authentication.getName();
-        LOGGER.info("GET /api/v1/posts/feed for user {}", username);
-        return postService.getFollowedFeed(username);
+    public Slice<FeedPostDto> getFeed(
+        @AuthenticationPrincipal String username,
+        @RequestParam(name = "page", defaultValue = "0") int page,
+        @RequestParam(name = "size", defaultValue = "10") int size
+    ) throws ValidationException {
+        LOGGER.info("GET /api/v1/posts/feed for user {} (page={}, size={})", username, page, size);
+        return postService.getFollowedFeed(username, page, size);
     }
 
     @PermitAll
@@ -104,13 +107,6 @@ public class PostEndpoint {
         throws ValidationException {
 
         return commentService.getCommentsByPost(id, depth);
-    }
-
-    @Secured("ROLE_ADMIN")
-    @GetMapping("/all")
-    public List<PostDetailedDto> getAllPosts() {
-        LOGGER.info("GET /api/v1/posts/all");
-        return postService.getAll();
     }
 
     @Secured("ROLE_USER")
@@ -126,5 +122,12 @@ public class PostEndpoint {
     public LikeStatusDto toggleLike(@PathVariable("id") Long id, @AuthenticationPrincipal String username) throws NotFoundException {
         LOGGER.info("POST /api/v1/posts/{}/like for user: {}", id, username);
         return postService.toggleLike(id, username);
+    }
+
+    @Secured("ROLE_ADMIN")
+    @GetMapping("/all")
+    public List<PostDetailedDto> getAllPosts() {
+        LOGGER.info("GET /api/v1/posts/all");
+        return postService.getAll();
     }
 }
