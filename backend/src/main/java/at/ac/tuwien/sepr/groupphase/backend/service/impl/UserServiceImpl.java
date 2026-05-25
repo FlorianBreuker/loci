@@ -14,7 +14,6 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Notification;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
-import at.ac.tuwien.sepr.groupphase.backend.entity.PostTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;

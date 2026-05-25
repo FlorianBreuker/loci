@@ -33,7 +33,7 @@ import {AuthService} from '../../services/auth.service';
 import {LocationAccuracy} from '../../dtos/LocationAccuracy.enum';
 import {PolymorpheusComponent} from "@taiga-ui/polymorpheus";
 import {CreateEditComponent} from "../create-edit/create-edit.component";
-import {CommentCreate, CommentDetail, CommentThread} from '../../dtos/comment';
+import {CommentCreate, CommentThread} from '../../dtos/comment';
 import {CommentItemComponent} from '../shared/comment-item/comment-item.component';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {CommentService} from '../../services/comment.service';
