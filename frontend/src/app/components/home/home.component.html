@@ -45,19 +45,25 @@
                 size="s"
               />
             </header>
-            <button class="post-open-trigger" type="button" (click)="openPost(post.id)">
+            <div
+              class="post-open-trigger"
+              role="button"
+              tabindex="0"
+              (click)="openPost(post.id)"
+              (keydown.enter)="openPost(post.id)"
+              (keydown.space)="openPost(post.id); $event.preventDefault()">
               <div class="image-link">
-                <img [src]="post.imageUrl" alt="Feed post image" loading="lazy" decoding="async" fetchpriority="low"/>
+                <img [src]="post.imageUrl" alt="Feed post image"/>
               </div>
               <div class="post-body" tuiCell="m">
-                <div class="post-content" tuiTitle>
-                  {{ post.content }}
+                <div tuiTitle>
+                  <app-tag-renderer [text]="post.content" class="post-body"></app-tag-renderer>
                   <div class="post-meta" tuiSubtitle>
                     {{ formatDateLabel(post.createdAt) }} | {{ formatTime(post.createdAt) }}
                   </div>
                 </div>
               </div>
-            </button>
+            </div>
           </article>
         }
       </section>

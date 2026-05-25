@@ -9,13 +9,14 @@ import {PostService} from '../../services/post.service';
 import {UserService} from '../../services/user.service';
 import {UserOverviewComponent} from '../shared/user-overview/user-overview.component';
 import {DialogUrlService} from '../../services/dialog-url.service';
+import {TagRendererComponent} from '../shared/tag-renderer/tag-renderer.component';
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
   standalone: true,
-  imports: [TuiButton, TuiCell, TuiIcon, TuiLoader, TuiTitle, TuiCardLarge, TuiHeader, UserOverviewComponent]
+  imports: [TuiButton, TuiCell, TuiIcon, TuiLoader, TuiTitle, TuiCardLarge, TuiHeader, UserOverviewComponent, TagRendererComponent]
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private static readonly SCROLL_BOTTOM_THRESHOLD_PX = 300;

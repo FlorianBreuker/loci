@@ -98,6 +98,10 @@ public class PostServiceImpl implements PostService {
         Post post = postMapper.postCreateDtoToEntity(dto);
         post.setAuthor(author);
 
+        if (dto.content() != null && !dto.content().isBlank()) {
+            applyManualTags(post, dto.content());
+        }
+
         Image imageMetadata = postMapper.postCreateDtoToImageEntity(dto);
 
         ImgBbResponse imgBbResponse = imgBbRepository.save(dto.image());
