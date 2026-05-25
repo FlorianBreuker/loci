@@ -19,26 +19,32 @@ import java.util.Optional;
 public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query("""
-            SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
-                p.id,
-                i.latitude,
-                i.longitude,
-                i.thumbUrl,
-                CAST(SIZE(p.likedBy) AS double)
-            )
-            FROM ApplicationUser u
-            JOIN u.following f
-            JOIN f.posts p
-            LEFT JOIN p.image i
-            WHERE u.username = :username
-                AND i.latitude IS NOT NULL
-                AND i.longitude IS NOT NULL
-                AND p.createdAt BETWEEN :fromDate AND :toDate
+        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
+            p.id,
+            i.latitude,
+            i.longitude,
+            i.thumbUrl,
+            COALESCE(CAST(SUM(CASE WHEN ut.isHidden = false THEN 2.0 ELSE (0.2 * ut.counter) END) AS double), 0.0)
+        )
+        FROM ApplicationUser u
+        JOIN u.following f
+        JOIN f.posts p
+        JOIN p.image i
+        LEFT JOIN u.userTags ut
+        LEFT JOIN ut.tag t
+        LEFT JOIN t.postTags pt ON pt.post = p
+        WHERE u.username = :username
+            AND i.latitude IS NOT NULL
+            AND i.longitude IS NOT NULL
+            AND i.locationAccuracy <> :noneAccuracy
+            AND p.createdAt BETWEEN :fromDate AND :toDate
+        GROUP BY p.id, i.latitude, i.longitude, i.thumbUrl, p.createdAt
         """)
     List<MapPostPinDto> findFriendsPostsAsPins(
         @Param("username") String username,
         @Param("fromDate") OffsetDateTime fromDate,
-        @Param("toDate") OffsetDateTime toDate
+        @Param("toDate") OffsetDateTime toDate,
+        @Param("noneAccuracy") LocationAccuracy noneAccuracy
     );
 
     @Query("""
