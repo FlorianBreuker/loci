@@ -224,6 +224,7 @@ public class UserServiceImpl implements UserService {
             targetUser.getFollowers().size(),
             targetUser.getFollowing().size(),
             isFollowing,
+            targetUser.getIsBanned(),
             recentPosts
         );
     }

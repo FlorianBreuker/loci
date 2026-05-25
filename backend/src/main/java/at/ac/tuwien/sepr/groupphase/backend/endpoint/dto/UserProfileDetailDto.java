@@ -26,6 +26,7 @@ public record UserProfileDetailDto(
     int followerCount,
     int followingCount,
     Boolean isFollowing,
+    Boolean isBanned,
     List<PostSummaryDto> recentPosts
 ) {
 }
