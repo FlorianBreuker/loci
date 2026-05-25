@@ -55,4 +55,7 @@ export interface PostEdit {
   imageCreatedAt?: Date;
 }
 
-
+export interface LikeStatus {
+  likeCount: number;
+  likedByCurrentUser: boolean;
+}
