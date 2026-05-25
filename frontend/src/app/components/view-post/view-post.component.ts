@@ -29,10 +29,11 @@ import { CommentCreate, CommentThread } from '../../dtos/comment';
 import { CommentItemComponent } from '../shared/comment-item/comment-item.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommentService } from '../../services/comment.service';
+import { TagRendererComponent } from '../shared/tag-renderer/tag-renderer.component';
 
 @Component({
   selector: 'app-view-post',
-  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip, CommentItemComponent, FormsModule, TuiTextarea, ReactiveFormsModule, TuiLike ],
+  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip, CommentItemComponent, FormsModule, TuiTextarea, ReactiveFormsModule, TuiLike, TagRendererComponent],
   templateUrl: './view-post.component.html',
   styleUrl: './view-post.component.scss',
   encapsulation: ViewEncapsulation.None,

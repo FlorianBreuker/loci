@@ -14,13 +14,14 @@ import {DialogUrlService} from '../../services/dialog-url.service';
 import {ProfileMapComponent} from "../profile-map/profile-map.component";
 import {PostService} from '../../services/post.service';
 import {NetworkListComponent} from '../network-list/network-list.component';
+import { TagRendererComponent } from '../shared/tag-renderer/tag-renderer.component';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
   imports: [AsyncPipe, TuiAvatar, TuiTabs,
     TuiButton, TuiButtonLoading, RouterLink,
-    ProfileMapComponent, TuiIcon],
+    ProfileMapComponent, TuiIcon, TagRendererComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

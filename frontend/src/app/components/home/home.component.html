@@ -49,8 +49,8 @@
               <img [src]="post.imageUrl" alt="Feed post image"/>
             </div>
             <div class="post-body" tuiCell="m">
-              <div class="post-content" tuiTitle>
-                {{ post.content }}
+              <div tuiTitle>
+                <app-tag-renderer [text]="post.content" class="post-body"></app-tag-renderer>
                 <div class="post-meta" tuiSubtitle>
                   {{ formatDateLabel(post.createdAt) }} | {{ formatTime(post.createdAt) }}
                 </div>
