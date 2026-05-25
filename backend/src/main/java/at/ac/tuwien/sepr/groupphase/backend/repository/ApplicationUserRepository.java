@@ -81,4 +81,7 @@ public interface ApplicationUserRepository extends JpaRepository<ApplicationUser
             LEFT JOIN FETCH u.following
             """)
     List<ApplicationUser> findAllWithFollowing();
+
+    @Query("SELECT DISTINCT u FROM ApplicationUser u LEFT JOIN FETCH u.likedPosts")
+    List<ApplicationUser> findAllWithLikedPosts();
 }

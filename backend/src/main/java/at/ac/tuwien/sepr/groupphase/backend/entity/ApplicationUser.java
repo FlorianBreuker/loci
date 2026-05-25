@@ -14,8 +14,10 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -61,10 +63,10 @@ public class ApplicationUser {
         joinColumns = @JoinColumn(name = "follower_id"),
         inverseJoinColumns = @JoinColumn(name = "followed_id")
     )
-    private List<ApplicationUser> following = new ArrayList<>();
+    private Set<ApplicationUser> following = new HashSet<>();
 
     @ManyToMany(mappedBy = "following")
-    private List<ApplicationUser> followers = new ArrayList<>();
+    private Set<ApplicationUser> followers = new HashSet<>();
 
     @OneToMany(mappedBy = "creator", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Collection> collections = new ArrayList<>();
@@ -92,9 +94,11 @@ public class ApplicationUser {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<UserTag> userTags = new ArrayList<>();
 
-    public void addFollowing(ApplicationUser user) {
-        this.following.add(user);
-        user.getFollowers().add(this);
+    public void addFollowing(ApplicationUser userToFollow) {
+        if (userToFollow != null && !this.following.contains(userToFollow)) {
+            this.following.add(userToFollow);
+            userToFollow.getFollowers().add(this);
+        }
     }
 
     public void removeFollowing(ApplicationUser user) {
@@ -190,19 +194,19 @@ public class ApplicationUser {
         this.isBanned = isBanned;
     }
 
-    public List<ApplicationUser> getFollowing() {
+    public Set<ApplicationUser> getFollowing() {
         return following;
     }
 
-    public void setFollowing(List<ApplicationUser> following) {
+    public void setFollowing(Set<ApplicationUser> following) {
         this.following = following;
     }
 
-    public List<ApplicationUser> getFollowers() {
+    public Set<ApplicationUser> getFollowers() {
         return followers;
     }
 
-    public void setFollowers(List<ApplicationUser> followers) {
+    public void setFollowers(Set<ApplicationUser> followers) {
         this.followers = followers;
     }
 
@@ -278,15 +282,21 @@ public class ApplicationUser {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof ApplicationUser that)) {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        return Objects.equals(username, that.username)
-            && Objects.equals(email, that.email);
+        ApplicationUser that = (ApplicationUser) o;
+        if (this.getId() != null && that.getId() != null) {
+            return this.getId().equals(that.getId());
+        }
+        return this.getUsername() != null && this.getUsername().equalsIgnoreCase(that.getUsername());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(username);
+        if (this.getId() != null) {
+            return this.getId().hashCode();
+        }
+        return this.getUsername() != null ? this.getUsername().toLowerCase().hashCode() : 0;
     }
 }
