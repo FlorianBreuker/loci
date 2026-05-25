@@ -158,6 +158,9 @@ export class ProfileComponent {
               autoClose: 3000,
             }).subscribe();
             profile.isBanned = true;
+            this.router.navigateByUrl('/', {skipLocationChange: true}).then(() => {
+              this.router.navigate(['/profile', profile.username]);
+            });
           },
         });
       }
@@ -173,6 +176,9 @@ export class ProfileComponent {
           autoClose: 3000,
         }).subscribe();
         profile.isBanned = false;
+        this.router.navigateByUrl('/', {skipLocationChange: true}).then(() => {
+          this.router.navigate(['/profile', profile.username]);
+        });
       },
     });
   }
