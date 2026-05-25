@@ -7,12 +7,12 @@
 .feed-page {
   max-width: 32rem;
   margin: 0 auto;
-  padding: 1.5rem 0.75rem 5rem;
+  padding: 1.5rem 0 5rem;
 }
 
 .feed-card {
   width: 100%;
-  padding: 0;
+  background: transparent;
 }
 
 .feed-page-header {
@@ -21,16 +21,10 @@
 }
 
 .feed-title-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.75rem;
   width: 100%;
 }
 
 .feed-header-actions {
-  display: flex;
-  align-items: center;
   justify-content: flex-end;
 }
 
@@ -47,8 +41,6 @@
 }
 
 .posts {
-  display: grid;
-  gap: 1rem;
 }
 
 .post-card {
@@ -115,6 +107,6 @@
 
 @media (max-width: 768px) {
   .feed-page {
-    padding-inline: 0.75rem;
+    padding-inline: 0;
   }
 }

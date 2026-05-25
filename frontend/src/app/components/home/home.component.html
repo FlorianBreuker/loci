@@ -1,11 +1,11 @@
-<div class="content-container feed-page">
+<div class="content-container feed-page w-100 px-3">
   <header class="feed-page-header" tuiHeader>
-    <div class="feed-title-row">
+    <div class="feed-title-row d-flex align-items-start justify-content-between gap-3">
       <h2 tuiTitle>
         Feed
         <span tuiSubtitle>Newest posts from accounts you follow</span>
       </h2>
-      <div class="feed-header-actions">
+      <div class="feed-header-actions d-flex align-items-center gap-2">
         <button
           (click)="reloadFeed()"
           appearance="flat"
@@ -21,7 +21,7 @@
   </header>
 
   <section class="feed-card">
-    @if (loadingFeed()) {
+    @if (loadingFeed() && feedPosts().length === 0) {
       <div class="loading">
         <tui-loader size="l"/>
       </div>
@@ -34,7 +34,7 @@
         <div class="state" tuiCell="m">No posts from the accounts you follow yet.</div>
       }
     } @else {
-      <section class="posts">
+      <section class="posts d-grid gap-3">
         @for (post of feedPosts(); track post.id) {
           <article appearance="floating" class="post-card" tuiCardLarge>
             <header class="post-head">
@@ -46,7 +46,7 @@
               />
             </header>
             <div class="image-link">
-              <img [src]="post.imageUrl" alt="Feed post image"/>
+              <img [src]="post.imageUrl" alt="Feed post image" loading="lazy" decoding="async"/>
             </div>
             <div class="post-body" tuiCell="m">
               <div class="post-content" tuiTitle>
