@@ -66,6 +66,19 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
+  display: grid;
+  row-gap: 1rem;
+  border-radius: 0.5rem;
+  transition: opacity 0.15s ease;
+}
+
+.post-open-trigger:hover {
+  opacity: 0.96;
+}
+
+.post-open-trigger:focus-visible {
+  outline: 2px solid var(--tui-border-accent-1);
+  outline-offset: 3px;
 }
 
 .image-link img {
@@ -78,6 +91,8 @@
 
 .image-link {
   display: block;
+  border-radius: 0.5rem;
+  overflow: hidden;
 }
 
 .post-content {
@@ -93,6 +108,7 @@
   padding-inline: 0.125rem;
   text-decoration: none;
   color: inherit;
+  display: block;
 }
 
 .loading {
