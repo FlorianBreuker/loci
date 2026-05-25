@@ -156,6 +156,18 @@
     }
   </div>
 
+  <div class="d-flex align-items-center gap-2 small">
+    <input
+        tuiLike
+        type="checkbox"
+        [ngModel]="likeStatus.value()?.likedByCurrentUser ?? false"
+        (ngModelChange)="onToggleLike()"
+        tuiLike="var(--tui-status-negative)"
+        size="s"
+    />
+    <span class="text-secondary small">{{ likeStatus.value()?.likeCount ?? 0 }} likes</span>
+  </div>
+
   <hr class="border-secondary my-1"/>
 
   @if (replyingTo) {

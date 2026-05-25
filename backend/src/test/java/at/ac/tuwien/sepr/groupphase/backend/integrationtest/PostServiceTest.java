@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LikeStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
@@ -12,6 +13,8 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.PostService;
+import jakarta.persistence.EntityManager;
+import jakarta.transaction.Transactional;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.access.AccessDeniedException;
@@ -25,6 +28,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 
@@ -45,6 +49,12 @@ public class PostServiceTest implements TestData {
     @Autowired
     private ApplicationUserRepository userRepository;
 
+    @Autowired
+    private EntityManager entityManager;
+
+    @Autowired
+    private TransactionTemplate transactionTemplate;
+
     @MockitoBean
     private ImgBbRepository imgBbRepository;
 
@@ -53,6 +63,10 @@ public class PostServiceTest implements TestData {
 
     @BeforeEach
     public void setup() {
+        transactionTemplate.execute(status -> {
+            entityManager.createNativeQuery("DELETE FROM user_likes_post").executeUpdate();
+            return null;
+        });
         postRepository.deleteAll();
         userRepository.deleteAll();
         userRepository.flush();
@@ -183,6 +197,31 @@ public class PostServiceTest implements TestData {
             () -> assertEquals(TEST_FOCAL_LENGTH, savedPost.getImage().getFocalLength()),
             () -> assertEquals(TEST_CAMERA, savedPost.getImage().getCamera()),
             () -> assertEquals(TEST_LOCATION_ACCURACY, savedPost.getImage().getLocationAccuracy())
+        );
+    }
+
+    @Test
+    public void givenExistingPost_whenToggleLike_thenLikeCountIncreasesAndStatusReflectsLike() throws ValidationException, NotFoundException {
+        PostSummaryDto created = postService.createPost(postCreateDto, testUser.getUsername());
+
+        LikeStatusDto status = postService.toggleLike(created.id(), testUser.getUsername());
+
+        assertAll(
+            () -> assertEquals(1, status.likeCount()),
+            () -> assertTrue(status.likedByCurrentUser())
+        );
+    }
+
+    @Test
+    public void givenAlreadyLikedPost_whenToggleLikeAgain_thenLikeIsRemovedAndCountDecreases() throws ValidationException, NotFoundException {
+        PostSummaryDto created = postService.createPost(postCreateDto, testUser.getUsername());
+
+        postService.toggleLike(created.id(), testUser.getUsername());
+        LikeStatusDto status = postService.toggleLike(created.id(), testUser.getUsername());
+
+        assertAll(
+            () -> assertEquals(0, status.likeCount()),
+            () -> assertFalse(status.likedByCurrentUser())
         );
     }
 }

@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LikeStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationResult;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
@@ -36,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -332,8 +334,22 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public LikeStatusDto getLikeStatus(Long postId, String username) throws NotFoundException {
+        LOGGER.debug("getLikeStatus for post {} by user {}", postId, username);
+
+        ApplicationUser user = userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException("User not found"));
+        Post post = postRepository.findById(postId)
+            .orElseThrow(() -> new NotFoundException("Post not found"));
+
+        boolean liked = user.getLikedPosts().contains(post);
+        return new LikeStatusDto(post.getLikedBy().size(), liked);
+    }
+
+    @Override
     @Transactional
-    public int toggleLike(Long postId, String username) throws NotFoundException {
+    public LikeStatusDto toggleLike(Long postId, String username) throws NotFoundException {
         LOGGER.debug("Toggling like for post {} by user {}", postId, username);
 
         ApplicationUser user = userRepository.findByUsernameIgnoreCase(username)
@@ -347,7 +363,7 @@ public class PostServiceImpl implements PostService {
             user.getLikedPosts().remove(post);
             post.getLikedBy().remove(user);
             userRepository.save(user);
-            return post.getLikedBy().size();
+            return new LikeStatusDto(post.getLikedBy().size(), false);
         }
 
         user.getLikedPosts().add(post);
@@ -384,7 +400,7 @@ public class PostServiceImpl implements PostService {
                     UserTag weakestTag = userTags.stream()
                         .filter(UserTag::getHidden)
                         .min(Comparator.comparingInt(UserTag::getCounter)
-                            .thenComparing(UserTag::getLastUpdated))
+                        .thenComparing(UserTag::getLastUpdated, Comparator.nullsLast(Comparator.naturalOrder())))
                         .orElse(null);
 
                     if (weakestTag != null) {
@@ -398,6 +414,7 @@ public class PostServiceImpl implements PostService {
                             newUt.setUser(user);
                             newUt.setHidden(true);
                             newUt.setCounter(1);
+                            newUt.setLastUpdated(OffsetDateTime.now());
                             userTags.add(newUt);
                         }
                     }
@@ -406,7 +423,7 @@ public class PostServiceImpl implements PostService {
         }
 
         userRepository.save(user);
-        return post.getLikedBy().size();
+        boolean nowLiked = user.getLikedPosts().contains(post);
+        return new LikeStatusDto(post.getLikedBy().size(), nowLiked);
     }
-
 }

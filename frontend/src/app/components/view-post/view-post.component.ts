@@ -12,7 +12,7 @@ import {
 import {ActivatedRoute, ParamMap, Router} from '@angular/router';
 import {PostService} from '../../services/post.service';
 import {rxResource, toSignal} from '@angular/core/rxjs-interop';
-import {PostDetailed} from '../../dtos/post';
+import {LikeStatus, PostDetailed} from '../../dtos/post';
 import {LoadingFullComponent} from '../loading-full/loading-full.component';
 import {map} from 'rxjs';
 import {UserOverviewComponent} from '../shared/user-overview/user-overview.component';
@@ -20,19 +20,19 @@ import {MAP_CONFIG} from '../map.config';
 import * as L from 'leaflet';
 import {TuiButton, TuiDataList, TuiDialogService, TuiDropdown, TuiDropdownOpen, TuiIcon, TuiNotificationService} from '@taiga-ui/core';
 import {DatePipe, Location} from '@angular/common';
-import {TUI_CONFIRM, TuiConfirmData, TuiTextarea, TuiTooltip} from '@taiga-ui/kit';
+import {TUI_CONFIRM, TuiConfirmData, TuiLike, TuiTextarea, TuiTooltip} from '@taiga-ui/kit';
 import {AuthService} from '../../services/auth.service';
 import {LocationAccuracy} from '../../dtos/LocationAccuracy.enum';
 import {PolymorpheusComponent} from "@taiga-ui/polymorpheus";
 import {CreateEditComponent} from "../create-edit/create-edit.component";
-import { CommentCreate, CommentDetail, CommentThread } from '../../dtos/comment';
+import { CommentCreate, CommentThread } from '../../dtos/comment';
 import { CommentItemComponent } from '../shared/comment-item/comment-item.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommentService } from '../../services/comment.service';
 
 @Component({
   selector: 'app-view-post',
-  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip, CommentItemComponent, FormsModule, TuiTextarea, ReactiveFormsModule ],
+  imports: [LoadingFullComponent, UserOverviewComponent, TuiButton, TuiDropdownOpen, TuiDropdown, TuiDataList, TuiIcon, DatePipe, TuiTooltip, CommentItemComponent, FormsModule, TuiTextarea, ReactiveFormsModule, TuiLike ],
   templateUrl: './view-post.component.html',
   styleUrl: './view-post.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -51,6 +51,9 @@ export class ViewPostComponent implements OnDestroy {
   comments = signal<CommentThread[]>([]);
   newComment = '';
   replyingTo: CommentThread | null = null;
+
+  isLiked = false;
+  likeCount = 0;
 
   private map?: L.Map;
   private marker?: L.Marker;
@@ -90,6 +93,11 @@ export class ViewPostComponent implements OnDestroy {
     ),
     {initialValue: 0}
   );
+
+  likeStatus = rxResource<LikeStatus, { id: number }>({
+    params: () => ({ id: this.postId() }),
+    stream: ({ params }) => this.service.getLikeStatus(params.id),
+  });
 
   post = rxResource<PostDetailed, { id: number }>({
     params: () => ({id: this.postId()}),
@@ -246,6 +254,13 @@ export class ViewPostComponent implements OnDestroy {
           });
         }
       });
+  }
+
+  onToggleLike(): void {
+    this.service.toggleLike(this.postId()).subscribe({
+      next: () => this.likeStatus.reload(),
+      error: () => {},
+    });
   }
 
   onReply(comment: CommentThread): void {
