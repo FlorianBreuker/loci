@@ -4,9 +4,9 @@ import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {UserService} from '../../services/user.service';
 import {UserProfileDto} from '../../dtos/user-profile';
-import {TuiAvatar, TuiButtonLoading, TuiTabs} from '@taiga-ui/kit';
+import {TUI_CONFIRM, TuiAvatar, TuiButtonLoading, TuiConfirmData, TuiTabs} from '@taiga-ui/kit';
 import {BehaviorSubject, EMPTY, switchMap, tap} from 'rxjs';
-import {TuiButton, TuiDialogService, TuiIcon} from '@taiga-ui/core';
+import {TuiButton, TuiDialogService, TuiIcon, TuiNotificationService} from '@taiga-ui/core';
 import {PolymorpheusComponent} from '@taiga-ui/polymorpheus';
 import {SettingsComponent} from '../settings/settings.component';
 import {AuthService} from '../../services/auth.service';
@@ -42,7 +42,7 @@ export class ProfileComponent {
   activeTab = 0;
   currentUsername = this.authService.getUserName();
 
-  constructor() {
+  constructor(private notification: TuiNotificationService) {
     this.route.paramMap
       .pipe(
         switchMap(params => {
@@ -127,6 +127,51 @@ export class ProfileComponent {
       error: () => {
         this.isFollowingLoading$.next(false);
       }
+    });
+  }
+
+  protected isAdmin(): boolean {
+    return (this.authService.getUserRole() === 'ADMIN');
+  }
+
+  banProfile(profile: UserProfileDto) {
+    const data: TuiConfirmData = {
+      content: 'Are you sure you want to ban ' + profile.username + "?",
+      yes: 'Ban',
+      no: 'Cancel',
+    };
+
+    this.dialogs
+      .open<boolean>(TUI_CONFIRM, {
+        label: 'Ban User?',
+        size: 's',
+        data,
+      }).subscribe((confirmed) => {
+      if (confirmed) {
+        this.userService.banUser(profile.username).subscribe({
+          next: () => {
+            this.notification.open('User banned successfully.', {
+              label: 'Banned:',
+              appearance: 'positive',
+              autoClose: 3000,
+            }).subscribe();
+            profile.isBanned = true;
+          },
+        });
+      }
+    });
+  }
+
+  unbanProfile(profile: UserProfileDto) {
+    this.userService.unbanUser(profile.username).subscribe({
+      next: () => {
+        this.notification.open('User unbanned successfully.', {
+          label: 'Unbanned:',
+          appearance: 'positive',
+          autoClose: 3000,
+        }).subscribe();
+        profile.isBanned = false;
+      },
     });
   }
 }

@@ -119,4 +119,13 @@ export class UserService {
 
     return this.tags$;
   }
+
+  banUser(username: string): Observable<any> {
+    return this.http.patch(`${this.userBaseUri}/${username}/ban`, null);
+  }
+
+  unbanUser(username: string): Observable<any> {
+    return this.http.patch(`${this.userBaseUri}/${username}/unban`, null);
+  }
+
 }

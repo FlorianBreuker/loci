@@ -20,8 +20,10 @@
 
           <div class="d-flex gap-4 mt-3 small fw-semibold">
             <span><b>{{ profile.postCount }}</b> Posts</span>
-            <span style="cursor: pointer;" (click)="openNetworkList(profile.username, 'followers')"><b>{{ profile.followerCount }}</b> Followers</span>
-            <span style="cursor: pointer;" (click)="openNetworkList(profile.username, 'following')"><b>{{ profile.followingCount }}</b> Following</span>
+            <span style="cursor: pointer;"
+                  (click)="openNetworkList(profile.username, 'followers')"><b>{{ profile.followerCount }}</b> Followers</span>
+            <span style="cursor: pointer;"
+                  (click)="openNetworkList(profile.username, 'following')"><b>{{ profile.followingCount }}</b> Following</span>
           </div>
         </div>
 
@@ -44,6 +46,29 @@
             (click)="toggleFollow()">
             {{ profile.isFollowing ? 'Unfollow' : 'Follow' }}
           </button>
+          @if (isAdmin()) {
+            @if (profile.isBanned) {
+              <button
+                tuiButton
+                type="button"
+                appearance="secondary"
+                size="m"
+                (click)="unbanProfile(profile)"
+              >
+                Unban User
+              </button>
+            } @else {
+              <button
+                tuiButton
+                type="button"
+                appearance="accent"
+                size="m"
+                (click)="banProfile(profile)"
+              >
+                Ban User
+              </button>
+            }
+          }
         }
       </div>
 
@@ -66,34 +91,41 @@
         </tui-tabs>
       </div>
 
-      <div class="tab-content">
-        @switch (activeTab) {
-          @case (0) {
-            <div class="posts-grid">
-              @for (p of profile.recentPosts; track p.imageUrl) {
-                <a
-                  class="post d-block overflow-hidden bg-secondary"
-                  [routerLink]="dialogUrl.getPostDialogUrl(p.id)"
-                >
-                  <img
-                    class="w-100 h-100 object-fit-cover"
-                    [src]="p.imageUrl"
-                    alt="post preview"
-                  />
-                </a>
-              }
-            </div>
+      @if (profile.isBanned) {
+        <div class="fw-bold">
+          <p style="font-size: 32px;">The user has been banned</p>
+        </div>
+
+      } @else {
+        <div class="tab-content">
+          @switch (activeTab) {
+            @case (0) {
+              <div class="posts-grid">
+                @for (p of profile.recentPosts; track p.imageUrl) {
+                  <a
+                    class="post d-block overflow-hidden bg-secondary"
+                    [routerLink]="dialogUrl.getPostDialogUrl(p.id)"
+                  >
+                    <img
+                      class="w-100 h-100 object-fit-cover"
+                      [src]="p.imageUrl"
+                      alt="post preview"
+                    />
+                  </a>
+                }
+              </div>
+            }
+            @case (1) {
+              <app-profile-map [username]="profile.username"/>
+            }
+            @case (2) {
+              <div class="text-center text-white-50 py-5">
+                Collections content coming soon.
+              </div>
+            }
           }
-          @case (1) {
-            <app-profile-map [username]="profile.username"/>
-          }
-          @case (2) {
-            <div class="text-center text-white-50 py-5">
-              Collections content coming soon.
-            </div>
-          }
-        }
-      </div>
+        </div>
+      }
     </div>
   </div>
 } @else {
