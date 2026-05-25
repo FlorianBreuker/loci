@@ -59,6 +59,12 @@
           </article>
         }
       </section>
+      @if (loadingFeed() && feedPosts().length > 0) {
+        <div class="loading loading-next-page">
+          <tui-loader size="m"/>
+        </div>
+      }
     }
+    <div #feedBottomSentinel class="feed-bottom-sentinel" aria-hidden="true"></div>
   </section>
 </div>

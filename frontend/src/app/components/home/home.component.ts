@@ -1,4 +1,4 @@
-import {Component, OnInit, signal} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, OnDestroy, OnInit, signal, ViewChild} from '@angular/core';
 import {TuiButton, TuiCell, TuiIcon, TuiLoader, TuiTitle} from '@taiga-ui/core';
 import {TuiCardLarge, TuiHeader} from '@taiga-ui/layout';
 import {PostFeed} from '../../dtos/post-feed';
@@ -15,7 +15,9 @@ import {UserOverviewComponent} from '../shared/user-overview/user-overview.compo
   standalone: true,
   imports: [TuiButton, TuiCell, TuiIcon, TuiLoader, TuiTitle, TuiCardLarge, TuiHeader, UserOverviewComponent]
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
+  private static readonly SCROLL_BOTTOM_THRESHOLD_PX = 300;
+  private static readonly MAX_AUTO_PAGES = 10;
 
   userName = signal<string>('');
   displayName = signal<string>('');
@@ -23,6 +25,13 @@ export class HomeComponent implements OnInit {
   feedPosts = signal<PostFeed[]>([]);
   loadingFeed = signal<boolean>(true);
   feedError = signal<string | null>(null);
+  feedPage = signal<number>(0);
+  hasNextPage = signal<boolean>(false);
+  feedPageSize = 10;
+  private bottomObserver?: IntersectionObserver;
+
+  @ViewChild('feedBottomSentinel', {static: true})
+  private feedBottomSentinel?: ElementRef<HTMLDivElement>;
 
   constructor(
     private authService: AuthService,
@@ -38,21 +47,72 @@ export class HomeComponent implements OnInit {
     this.reloadFeed();
   }
 
+  ngAfterViewInit(): void {
+    if (!this.feedBottomSentinel) {
+      return;
+    }
+
+    this.bottomObserver = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            this.loadNextPage();
+          }
+        }
+      },
+      {
+        root: null,
+        rootMargin: `${HomeComponent.SCROLL_BOTTOM_THRESHOLD_PX}px 0px`,
+        threshold: 0
+      }
+    );
+
+    this.bottomObserver.observe(this.feedBottomSentinel.nativeElement);
+  }
+
+  ngOnDestroy(): void {
+    this.bottomObserver?.disconnect();
+  }
+
   reloadFeed(): void {
+    this.feedPosts.set([]);
+    this.feedPage.set(0);
+    this.hasNextPage.set(false);
+    this.loadFeedPage(0, false);
+  }
+
+  private loadFeedPage(page: number, append: boolean): void {
     this.loadingFeed.set(true);
     this.feedError.set(null);
 
-    this.postService.getFollowedFeed().subscribe({
-      next: (posts) => {
-        this.feedPosts.set(posts);
+    this.postService.getFollowedFeed(page, this.feedPageSize).subscribe({
+      next: (response) => {
+        this.feedPosts.set(append ? [...this.feedPosts(), ...response.content] : response.content);
+        this.feedPage.set(response.number);
+        this.hasNextPage.set(!response.last);
         this.loadingFeed.set(false);
       },
       error: () => {
-        this.feedPosts.set([]);
+        if (!append) {
+          this.feedPosts.set([]);
+          this.feedPage.set(0);
+          this.hasNextPage.set(false);
+        }
         this.feedError.set('Feed could not be loaded...');
         this.loadingFeed.set(false);
       }
     });
+  }
+
+  private loadNextPage(): void {
+    if (this.loadingFeed() || !this.hasNextPage()) {
+      return;
+    }
+    if (this.feedPage() + 1 >= HomeComponent.MAX_AUTO_PAGES) {
+      this.hasNextPage.set(false);
+      return;
+    }
+    this.loadFeedPage(this.feedPage() + 1, true);
   }
 
   formatDateLabel(createdAt: string): string {
@@ -66,11 +126,13 @@ export class HomeComponent implements OnInit {
   private reloadProfile(): void {
     this.userService.getUserProfile(this.userName()).subscribe({
       next: (profile) => {
+        this.followingCount.set(profile?.followingCount ?? 0);
         if (profile?.displayName?.trim()) {
           this.displayName.set(profile.displayName);
         }
       },
       error: () => {
+        this.followingCount.set(0);
         // Keep username fallback on profile load error.
       }
     });
