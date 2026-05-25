@@ -129,12 +129,12 @@
     </ng-template>
 
     @if (post.value()?.content) {
-      <p
+      <app-tag-renderer
+        [text]="post.value()?.content"
         class="px-1 text-body text overflow-y-auto"
         style="white-space: pre-line; min-height: fit-content; max-height: 200px;"
       >
-        {{ post.value()?.content }}
-      </p>
+      </app-tag-renderer>
     }
 
   <hr class="border-secondary my-1"/>
