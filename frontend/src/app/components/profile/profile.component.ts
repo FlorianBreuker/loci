@@ -137,7 +137,8 @@ export class ProfileComponent {
 
   banProfile(profile: UserProfileDto) {
     const data: TuiConfirmData = {
-      content: 'Are you sure you want to ban ' + profile.username + "?",
+      content: 'Are you sure you want to ban ' + profile.username + "?<br>" +
+        'This will delete all Posts and Comments of that user.',
       yes: 'Ban',
       no: 'Cancel',
     };
