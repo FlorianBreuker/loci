@@ -1,11 +1,10 @@
 import {Component, inject, NgZone, OnInit, signal} from '@angular/core';
-import * as L from 'leaflet';
-import 'leaflet.markercluster';
 import {PostMapPinDto} from "../../dtos/post-map-pin";
 import {MapService} from "../../services/map.service";
-import {MAP_CONFIG} from "../map.config";
+import {Leaflet as L, MAP_CONFIG} from "../map.config";
+import type { Map, MarkerClusterGroup, Marker, MarkerOptions } from 'leaflet';
 import {TuiChevron, TuiDataListWrapperComponent, TuiSegmented, TuiSelectDirective} from "@taiga-ui/kit";
-import {TuiDropdownOptionsDirective, TuiIcon, TuiTextfield} from "@taiga-ui/core";
+import {TuiIcon, TuiTextfield} from "@taiga-ui/core";
 import {DialogUrlService} from "../../services/dialog-url.service";
 import {Router} from "@angular/router";
 import {FormsModule} from "@angular/forms";
@@ -13,7 +12,7 @@ import {buildMapRequestDto, TimeRangeEnum} from "../../dtos/map";
 
 export type MapViewMode = 'friends' | 'foryou' | 'discover';
 
-interface CustomPinMarkerOptions extends L.MarkerOptions {
+interface CustomPinMarkerOptions extends MarkerOptions {
   customData: {
     thumbUrl: string;
     score: number;
@@ -50,7 +49,7 @@ export class MapComponent implements OnInit {
   query = signal<string>("");
 
   private map!: L.Map;
-  private markerClusterGroup!: L.MarkerClusterGroup;
+  private markerClusterGroup!: MarkerClusterGroup;
 
   ngOnInit(): void {
     this.initMap();
@@ -119,7 +118,7 @@ export class MapComponent implements OnInit {
     this.map.addLayer(this.markerClusterGroup);
   }
 
-  private createMarkerClusterGroup(): L.MarkerClusterGroup {
+  private createMarkerClusterGroup(): MarkerClusterGroup {
     return L.markerClusterGroup({
       chunkedLoading: true,
       iconCreateFunction: (cluster) => {
@@ -155,7 +154,7 @@ export class MapComponent implements OnInit {
     });
   }
 
-  private createPinMarker(pin: PostMapPinDto): L.Marker {
+  private createPinMarker(pin: PostMapPinDto): Marker {
     const size = this.calculateMarkerSize(pin.score);
 
     const markerOptions: CustomPinMarkerOptions = {
@@ -176,7 +175,7 @@ export class MapComponent implements OnInit {
     return marker;
   }
 
-  private attachClickEventToMarker(marker: L.Marker, pin: PostMapPinDto): void {
+  private attachClickEventToMarker(marker: Marker, pin: PostMapPinDto): void {
     marker.on('click', () => {
       this.ngZone.run(() => {
         const url = this.dialogUrlService.getPostDialogUrl(pin.postId.toString());
