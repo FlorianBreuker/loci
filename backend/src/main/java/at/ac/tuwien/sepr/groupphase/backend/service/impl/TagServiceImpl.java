@@ -6,14 +6,19 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TagRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TagService;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PostTagRepository;
+
 import at.ac.tuwien.sepr.groupphase.backend.service.validator.TagValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.PageRequest;
+
+import java.time.OffsetDateTime;
 
 import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,20 +27,23 @@ public class TagServiceImpl implements TagService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TagRepository tagRepository;
+    private final PostTagRepository postTagRepository;
     private final TagValidator tagValidator;
 
-    public TagServiceImpl(TagRepository tagRepository, TagValidator tagValidator) {
+    public TagServiceImpl(TagRepository tagRepository, PostTagRepository postTagRepository, TagValidator tagValidator) {
         this.tagRepository = tagRepository;
+        this.postTagRepository = postTagRepository;
         this.tagValidator = tagValidator;
     }
 
     @Override
     @Transactional
     public Tag getOrCreateTag(String tagName, TagType type) throws ValidationException {
-        tagValidator.validateForCreate(tagName);
         if (tagName == null) {
             return null;
         }
+        tagValidator.validateForCreate(tagName);
+
         Tag tag;
 
         String sanitizedName = tagName.trim().toLowerCase();
@@ -54,18 +62,14 @@ public class TagServiceImpl implements TagService {
 
     @Override
     @Transactional(readOnly = true)
-    public PreferencesLocationDto getOptions() {
-        List<String> preferences = new ArrayList<>();
-        List<String> locations = new ArrayList<>();
+    public PreferencesLocationDto getOptions(int days, int limit) {
+        OffsetDateTime from = OffsetDateTime.now().minusDays(days);
 
-        for (Tag tag : tagRepository.findAll()
-        ) {
-            if (tag.getType() == TagType.CONTENT) {
-                preferences.add(tag.getName());
-            } else if (tag.getType() == TagType.LOCATION) {
-                locations.add(tag.getName());
-            }
-        }
+        List<String> preferences = postTagRepository.findMostUsedContentTagsSince(
+            from, TagType.CONTENT, PageRequest.of(0, limit));
+        List<String> locations = postTagRepository.findMostUsedContentTagsSince(
+            from, TagType.LOCATION, PageRequest.of(0, limit));
+
         LOGGER.debug("userPreferences({})", preferences);
         LOGGER.debug("userLocations({})", locations);
         return new PreferencesLocationDto(

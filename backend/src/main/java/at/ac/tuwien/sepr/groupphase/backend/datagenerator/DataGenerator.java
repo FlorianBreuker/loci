@@ -104,74 +104,32 @@ public class DataGenerator {
         LOGGER.debug("Generating tag entries...");
 
         List<String> genres = List.of(
-            "Landscape", "Portrait", "StreetPhotography", "Wildlife",
-            "Macro", "Astro", "Architecture", "Fashion", "Sports", "Documentary",
-            "StillLife", "Wedding", "Event", "Food", "Underwater", "FineArt",
-            "Minimalist", "Surrealism", "Abstract", "LongExposure");
-        List<String> light = List.of(
-            "GoldenHour", "BlueHour", "Sunset", "Sunrise", "Night", "HighKey",
-            "LowKey", "Silhouette", "Backlit", "NaturalLight", "StudioLight", "Flash",
-            "Neon", "Overcast", "Moody");
-        List<String> subject = List.of(
-            "Animals", "Birds", "Insects", "Flowers", "Trees", "People",
-            "Children", "Travel", "Transport", "Cars", "Aviation", "Trains", "Music",
-            "Concert", "Festival", "Texture", "Patterns", "Geometry", "Symmetry", "Reflection");
-        List<String> format = List.of(
-            "BlackAndWhite", "Sepia", "Analog", "Film", "Digital", "Drone",
-            "GoPro", "35mm", "MediumFormat", "Vintage", "Cinematic", "Panoramic", "Bokeh", "Candid", "Action");
-        //TODO fragen wie das mit den locations gehandhabt werden soll
-        List<String> europeLocations = List.of(
-            "AmalfiCoast", "Amsterdam", "Athens", "Barcelona", "Berlin", "Brussels",
-            "Budapest", "CanaryIslands", "CinqueTerre", "Cologne", "Copenhagen", "Dolomites",
-            "Dubrovnik", "Dublin", "Edinburgh", "FaroeIslands", "Florence", "Frankfurt",
-            "Granada", "Hamburg", "Ibiza", "Iceland", "Krakow", "LakeComo",
-            "Lisbon", "Ljubljana", "London", "Lyon", "Madeira", "Madrid",
-            "Mallorca", "Marseille", "Milan", "Munich", "Mykonos", "Nice",
-            "Normandy", "NorwegianFjords", "Oslo", "Paris", "Porto", "Prague",
-            "Provence", "Reykjavik", "Rome", "Salzburg", "Santorini", "ScottishHighlands",
-            "Seville", "Split", "Stockholm", "SwissAlps", "Tuscany", "Valencia",
-            "Venice", "Vienna", "Warsaw", "Zurich"
+            "animal", "architecture", "astrophotography",
+            "blackandwhite", "cityscape", "documentary",
+            "event", "fashion", "food", "landscape",
+            "macro", "nature", "night", "portrait",
+            "product", "sports", "streetphotography",
+            "travel", "urban", "wildlife"
         );
-
-        List<String> northAmericaLocations = List.of(
-            "Banff", "Boston", "Chicago", "GrandCanyon", "Havana", "LosAngeles",
-            "MexicoCity", "Miami", "Montreal", "NewYork", "RockyMountains", "SanFrancisco",
-            "Seattle", "Toronto", "Vancouver", "WashingtonDC", "Yellowstone", "Yosemite"
+        List<String> continents = List.of(
+            "africa", "antarctica", "asia",
+            "europe", "northamerica", "oceania",
+            "southamerica"
         );
-
-        List<String> southAmericaLocations = List.of(
-            "Bogota", "BuenosAires", "Cartagena", "Cusco", "Lima", "MachuPicchu",
-            "Patagonia", "RioDeJaneiro", "Santiago"
-        );
-
-        List<String> asiaLocations = List.of(
-            "Bali", "Bangkok", "Beijing", "Busan", "ChiangMai", "Delhi",
-            "Doha", "Dubai", "Hanoi", "HoChiMinhCity", "HongKong", "Istanbul",
-            "Jakarta", "Jerusalem", "KualaLumpur", "Kyoto", "Manila", "Mumbai",
-            "Osaka", "Petra", "Seoul", "Shanghai", "Singapore", "Taipei",
-            "Tokyo"
-        );
-
-        List<String> africaLocations = List.of(
-            "Cairo", "CapeTown", "Casablanca", "Johannesburg", "Marrakesh", "Nairobi",
-            "SaharaDesert", "Serengeti", "Zanzibar"
-        );
-
-        List<String> oceaniaLocations = List.of(
-            "Auckland", "Melbourne", "Queenstown", "Sydney", "Wellington"
+        List<String> countries = List.of(
+            "austria", "france", "italy",
+            "germany", "spain", "portugal",
+            "greece", "switzerland", "unitedkingdom",
+            "iceland", "norway", "japan",
+            "southkorea", "thailand", "indonesia",
+            "unitedstates", "canada", "mexico",
+            "brazil", "australia"
         );
         // Adding genres to the DataBase
         persistedTags.addAll(persistListOfTags(genres, TagType.CONTENT));
-        persistedTags.addAll(persistListOfTags(light, TagType.CONTENT));
-        persistedTags.addAll(persistListOfTags(subject, TagType.CONTENT));
-        persistedTags.addAll(persistListOfTags(format, TagType.CONTENT));
         // Adding locations to the DataBase
-        persistedTags.addAll(persistListOfTags(europeLocations, TagType.LOCATION));
-        persistedTags.addAll(persistListOfTags(northAmericaLocations, TagType.LOCATION));
-        persistedTags.addAll(persistListOfTags(southAmericaLocations, TagType.LOCATION));
-        persistedTags.addAll(persistListOfTags(asiaLocations, TagType.LOCATION));
-        persistedTags.addAll(persistListOfTags(africaLocations, TagType.LOCATION));
-        persistedTags.addAll(persistListOfTags(oceaniaLocations, TagType.LOCATION));
+        persistedTags.addAll(persistListOfTags(continents, TagType.LOCATION));
+        persistedTags.addAll(persistListOfTags(countries, TagType.LOCATION));
 
         return persistedTags;
     }
@@ -287,7 +245,7 @@ public class DataGenerator {
         boolean changed = false;
         for (int i = 0; i < users.size(); i++) {
             ApplicationUser current = users.get(i);
-            
+
             ApplicationUser target = users.get((i + 1) % users.size());
             boolean alreadyFollowingTarget = current.getFollowing().stream()
                 .anyMatch(f -> f.getUsername().equalsIgnoreCase(target.getUsername()));

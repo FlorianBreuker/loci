@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.invoke.MethodHandles;
@@ -26,8 +27,10 @@ public class TagEndpoint {
 
     @PermitAll
     @GetMapping("/options")
-    public PreferencesLocationDto getProfileOptions() {
+    public PreferencesLocationDto getProfileOptions(
+        @RequestParam(name = "days", defaultValue = "30") int days,
+        @RequestParam(name = "limit", defaultValue = "20") int limit) {
         LOGGER.trace("GET Tags");
-        return tagService.getOptions();
+        return tagService.getOptions(days, limit);
     }
 }
