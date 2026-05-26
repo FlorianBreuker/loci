@@ -63,6 +63,7 @@ public class UserServiceImpl implements UserService {
     private final UserValidator userValidator;
     private final TagService tagService;
     private final PostRepository postRepository;
+    private final CommentRepository commentRepository;
 
     @Autowired
     public UserServiceImpl(
@@ -73,7 +74,7 @@ public class UserServiceImpl implements UserService {
         UserMapper userMapper,
         UserValidator userValidator,
         TagService tagService,
-        PostRepository postRepository) {
+        PostRepository postRepository, CommentRepository commentRepository) {
         this.userRepository = userRepository;
         this.imgBbRepository = imgBbRepository;
         this.passwordEncoder = passwordEncoder;
@@ -82,6 +83,7 @@ public class UserServiceImpl implements UserService {
         this.userValidator = userValidator;
         this.tagService = tagService;
         this.postRepository = postRepository;
+        this.commentRepository = commentRepository;
     }
 
     @Override
@@ -225,6 +227,7 @@ public class UserServiceImpl implements UserService {
             targetUser.getFollowers().size(),
             targetUser.getFollowing().size(),
             isFollowing,
+            targetUser.getIsBanned(),
             recentPosts
         );
     }
