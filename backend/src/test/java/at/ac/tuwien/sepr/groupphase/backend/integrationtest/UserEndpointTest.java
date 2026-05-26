@@ -718,4 +718,28 @@ public class UserEndpointTest implements TestData {
         assertTrue(response.getContentAsString().contains("Preferences contains unknown tag"));
         assertTrue(response.getContentAsString().contains("unknown-test-preference"));
     }
+
+    @Test
+    public void givenAdmin_whenBanUser_then204AndUserIsBanned() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/" + USERNAME + "/ban")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER_USERNAME, ADMIN_ROLES)))
+            .andReturn();
+
+        assertEquals(HttpStatus.NO_CONTENT.value(), mvcResult.getResponse().getStatus());
+
+        ApplicationUser updatedUser = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
+        assertTrue(updatedUser.getIsBanned());
+    }
+
+    @Test
+    public void givenUserRole_whenBanUser_then403AndUserIsNotBanned() throws Exception {
+        MvcResult mvcResult = this.mockMvc.perform(patch(USERS_BASE_URI + "/" + SECOND_USERNAME + "/ban")
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(USERNAME, USER_ROLES)))
+            .andReturn();
+
+        assertEquals(HttpStatus.FORBIDDEN.value(), mvcResult.getResponse().getStatus());
+
+        ApplicationUser unchangedUser = applicationUserRepository.findByUsernameIgnoreCase(SECOND_USERNAME).orElseThrow();
+        assertFalse(unchangedUser.getIsBanned());
+    }
 }
