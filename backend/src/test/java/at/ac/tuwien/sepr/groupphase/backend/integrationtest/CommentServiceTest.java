@@ -47,6 +47,7 @@ public class CommentServiceTest implements TestData {
 
     private ApplicationUser testUser;
     private Post testPost;
+    private Comment testComment;
 
     @BeforeEach
     public void setup() {
@@ -67,6 +68,13 @@ public class CommentServiceTest implements TestData {
         post.setCreatedAt(OffsetDateTime.now());
         post.setAuthor(testUser);
         testPost = postRepository.save(post);
+
+        testComment = new Comment();
+        testComment.setContent(TEST_TOP_COMMENT_CONTENT);
+        testComment.setCreatedAt(LocalDateTime.now().minusMinutes(1));
+        testComment.setAuthor(testUser);
+        testPost.addComment(testComment);
+        testComment = commentRepository.save(testComment);
     }
 
     @Test
@@ -113,21 +121,15 @@ public class CommentServiceTest implements TestData {
         );
 
         assertTrue(exception.getMessage().contains("No post found with id"));
-        assertEquals(0, commentRepository.count());
+        assertEquals(1, commentRepository.count());
     }
 
     @Test
     public void givenOwnComment_whenDelete_thenCommentIsDeleted() {
-        Comment comment = new Comment();
-        comment.setContent(TEST_COMMENT_CONTENT);
-        comment.setCreatedAt(LocalDateTime.now());
-        comment.setAuthor(testUser);
-        testPost.addComment(comment);
-        comment = commentRepository.save(comment);
 
-        commentService.delete(testUser.getUsername(), comment.getId());
+        commentService.delete(testUser.getUsername(), testComment.getId());
 
-        assertFalse(commentRepository.existsById(comment.getId()));
+        assertFalse(commentRepository.existsById(testComment.getId()));
     }
 
 
@@ -143,22 +145,17 @@ public class CommentServiceTest implements TestData {
 
     @Test
     public void givenCommentWithReply_whenGetCommentReplies_thenRepliesReturned() throws Exception {
-        Comment parentComment = new Comment();
-        parentComment.setContent(TEST_TOP_COMMENT_CONTENT);
-        parentComment.setCreatedAt(LocalDateTime.now().minusMinutes(1));
-        parentComment.setAuthor(testUser);
-        testPost.addComment(parentComment);
-        parentComment = commentRepository.save(parentComment);
+
 
         Comment replyComment = new Comment();
         replyComment.setContent(TEST_REPLY_COMMENT_CONTENT);
         replyComment.setCreatedAt(LocalDateTime.now());
         replyComment.setAuthor(testUser);
-        parentComment.addReply(replyComment);
+        testComment.addReply(replyComment);
         Comment savedReplyComment = commentRepository.save(replyComment);
 
         List<CommentThreadDto> result =
-            commentService.getCommentReplies(parentComment.getId(), null);
+            commentService.getCommentReplies(testComment.getId(), null);
 
         assertEquals(1, result.size());
         assertEquals(savedReplyComment.getId(), result.getFirst().id());
@@ -173,5 +170,34 @@ public class CommentServiceTest implements TestData {
             NotFoundException.class,
             () -> commentService.getCommentReplies(-1L, null)
         );
+    }
+    @Test
+    public void givenExistingReplyComment_whenDeleteAsAdmin_thenCommentIsDeletedAndRemovedFromParent() {
+        Comment replyComment = new Comment();
+        replyComment.setContent(TEST_REPLY_COMMENT_CONTENT);
+        replyComment.setCreatedAt(LocalDateTime.now());
+        replyComment.setAuthor(testUser);
+        testComment.addReply(replyComment);
+        replyComment = commentRepository.save(replyComment);
+
+        Long replyId = replyComment.getId();
+        Long parentId = testComment.getId();
+
+        commentService.deleteAsAdmin(replyId);
+
+        Comment updatedParent = commentRepository.findById(parentId).orElseThrow();
+
+        assertFalse(commentRepository.existsById(replyId));
+        assertTrue(updatedParent.getReplies().stream().noneMatch(reply -> reply.getId().equals(replyId)));
+    }
+
+    @Test
+    public void givenNonExistingComment_whenDeleteAsAdmin_thenThrowsNotFoundExceptionAndExistingCommentsRemain() {
+        assertThrows(
+            NotFoundException.class,
+            () -> commentService.deleteAsAdmin(-1L)
+        );
+
+        assertTrue(commentRepository.existsById(testComment.getId()));
     }
 }
