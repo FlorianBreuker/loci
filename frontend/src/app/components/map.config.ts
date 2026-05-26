@@ -1,5 +1,7 @@
 import { LatLngTuple, TileLayerOptions } from 'leaflet';
 
+export type MapViewMode = 'friends' | 'foryou' | 'discover';
+
 export const MAP_CONFIG = {
   defaultImagePath: 'https://unpkg.com/leaflet@1.9.4/dist/images/',
 

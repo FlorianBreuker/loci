@@ -8,6 +8,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 public class NominatimLocationServiceImpl implements LocationService {
 
@@ -35,23 +38,35 @@ public class NominatimLocationServiceImpl implements LocationService {
                 .body(NominatimResponseDto.class);
 
             if (response != null) {
-                String name = null;
+                List<String> locationNames = new ArrayList<>();
+
                 if (response.address() != null) {
                     NominatimResponseDto.Address addr = response.address();
-                    if (addr.city() != null) {
-                        name = addr.city();
+
+                    // 1. Extract Most Precise Location
+                    String precise = null;
+                    if (addr.village() != null) {
+                        precise = addr.village();
                     } else if (addr.town() != null) {
-                        name = addr.town();
-                    } else if (addr.village() != null) {
-                        name = addr.village();
+                        precise = addr.town();
+                    } else if (addr.city() != null) {
+                        precise = addr.city();
                     } else if (addr.state() != null) {
-                        name = addr.state();
-                    } else if (addr.country() != null) {
-                        name = addr.country();
+                        precise = addr.state();
+                    }
+
+                    if (precise != null) {
+                        locationNames.add(precise);
+                    }
+
+                    if (addr.city() != null && !locationNames.contains(addr.city())) {
+                        locationNames.add(addr.city());
+                    }
+
+                    if (addr.country() != null && !locationNames.contains(addr.country())) {
+                        locationNames.add(addr.country());
                     }
                 }
-
-
                 Double minLat = null;
                 Double maxLat = null;
                 Double minLon = null;
@@ -63,12 +78,11 @@ public class NominatimLocationServiceImpl implements LocationService {
                     maxLon = Double.parseDouble(response.boundingBox().get(3));
                 }
 
-                if (name != null) {
-                    return new LocationResult(name, minLat, maxLat, minLon, maxLon);
+                if (!locationNames.isEmpty()) {
+                    return new LocationResult(locationNames, minLat, maxLat, minLon, maxLon);
                 }
             }
-        } catch (
-            Exception e) {
+        } catch (Exception e) {
             LOGGER.error("Failed to reverse geocode coordinates with Nominatim", e);
         }
         return null;

@@ -1,10 +1,3 @@
-#map {
-  height: 100vh;
-  width: 100vw;
-  margin: 0;
-  padding: 0;
-}
-
 :host {
   display: block;
 }
@@ -17,4 +10,20 @@
   object-fit: cover;
   background-color: white;
   transition: all 0.2s ease;
+}
+
+.cluster-pin-wrapper {
+  position: relative;
+  border-radius: 50%;
+  border: 3px solid var(--tui-status-neutral);
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.cluster-badge {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  font-size: 0.65rem;
+  pointer-events: none;
 }

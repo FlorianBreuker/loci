@@ -1,11 +1,11 @@
-import {inject, Injectable} from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable, of} from 'rxjs';
-import {catchError, shareReplay} from 'rxjs/operators';
-import {Globals} from '../global/globals';
-import {UserProfileDto} from '../dtos/user-profile';
-import {Password, UserPreferencesLocations} from '../dtos/user';
-import {PostMapPinDto} from '../dtos/post-map-pin';
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, of } from 'rxjs';
+import { catchError, shareReplay } from 'rxjs/operators';
+import { Globals } from '../global/globals';
+import { UserProfileDto, UserOverviewDto } from '../dtos/user-profile';
+import { Password, UserPreferencesLocations } from '../dtos/user';
+import { PostMapPinDto } from '../dtos/post-map-pin';
 
 @Injectable({
   providedIn: 'root',
@@ -27,7 +27,6 @@ export class UserService {
 
   /**
    * Fetch the public profile for a given username.
-   * Replaces the deleted UserApiService.getUserProfile().
    */
   getUserProfile(username: string): Observable<UserProfileDto | null> {
     return this.http.get<UserProfileDto>(
@@ -66,29 +65,45 @@ export class UserService {
   }
 
   /**
-   * Follow a user (US37)
+   * Follow a user (US37).
    */
   followUser(username: string): Observable<any> {
-    // We pass an empty object {} because POST requests typically expect a body,
-    // even if our backend doesn't require one for this specific endpoint.
     return this.http.post(`${this.userBaseUri}/${encodeURIComponent(username)}/follow`, {});
   }
 
   /**
-   * Unfollow a user (US37)
+   * Unfollow a user (US37).
    */
   unfollowUser(username: string): Observable<any> {
     return this.http.delete(`${this.userBaseUri}/${encodeURIComponent(username)}/follow`);
   }
 
   /**
-   * Fetch map pins for a user's profile.
+   * Fetch map pins for a user's profile (US40).
    */
   getProfileMapPins(username: string): Observable<PostMapPinDto[]> {
     return this.http.get<PostMapPinDto[]>(
       `${this.userBaseUri}/${encodeURIComponent(username)}/map-pins`
     ).pipe(
       catchError(() => of([]))
+    );
+  }
+
+  /**
+   * Fetch the list of users who follow the given username (US38).
+   */
+  getFollowers(username: string): Observable<UserOverviewDto[]> {
+    return this.http.get<UserOverviewDto[]>(
+      `${this.userBaseUri}/${encodeURIComponent(username)}/followers`
+    );
+  }
+
+  /**
+   * Fetch the list of users that the given username follows (US38).
+   */
+  getFollowing(username: string): Observable<UserOverviewDto[]> {
+    return this.http.get<UserOverviewDto[]>(
+      `${this.userBaseUri}/${encodeURIComponent(username)}/following`
     );
   }
 

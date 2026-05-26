@@ -69,4 +69,28 @@ public class PostValidator {
             throw new ValidationException("Validation of post for create failed", validationErrors);
         }
     }
+
+    /**
+     * Validates pagination parameters for followed-feed retrieval.
+     *
+     * @param page page index, zero-based
+     * @param size page size
+     * @throws ValidationException if pagination parameters are out of allowed range
+     */
+    public void validateFeedPagination(int page, int size) throws ValidationException {
+        LOGGER.trace("validateFeedPagination(page={}, size={})", page, size);
+        List<String> validationErrors = new ArrayList<>();
+
+        if (page < 0) {
+            validationErrors.add("page must be >= 0");
+        }
+
+        if (size < 1 || size > 100) {
+            validationErrors.add("size must be between 1 and 100");
+        }
+
+        if (!validationErrors.isEmpty()) {
+            throw new ValidationException("Validation of feed pagination failed", validationErrors);
+        }
+    }
 }

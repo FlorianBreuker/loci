@@ -56,9 +56,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @AutoConfigureMockMvc
 public class UserEndpointTest implements TestData {
 
-    private static final String USERS_BASE_URI = BASE_URI + "/users";
-    private static final String AUTH_BASE_URI = BASE_URI + "/authentication";
-    private static final String PROFILE_BASE_URI = USERS_BASE_URI + "/profile";
     private static final String USERNAME = "us6_user";
     private static final String EMAIL = "us6@loci.com";
     private static final String SECOND_USERNAME = "second_user";
@@ -162,11 +159,11 @@ public class UserEndpointTest implements TestData {
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
 
-        ApplicationUser user = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
-
         assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus());
         assertTrue(response.getContentAsString().contains("Validation of user password change failed"));
         assertTrue(response.getContentAsString().contains("Current password is incorrect"));
+
+        ApplicationUser user = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
         assertTrue(passwordEncoder.matches(CURRENT_PASSWORD, user.getPassword()));
     }
 
@@ -315,11 +312,11 @@ public class UserEndpointTest implements TestData {
             .andReturn();
         MockHttpServletResponse response = mvcResult.getResponse();
 
-        ApplicationUser user = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
-
         assertEquals(HttpStatus.CONFLICT.value(), response.getStatus());
         assertTrue(response.getContentAsString().contains("Validation of user password change failed"));
         assertTrue(response.getContentAsString().contains("New password must be different from current password"));
+
+        ApplicationUser user = applicationUserRepository.findByUsernameIgnoreCase(USERNAME).orElseThrow();
         assertTrue(passwordEncoder.matches(CURRENT_PASSWORD, user.getPassword()));
     }
 

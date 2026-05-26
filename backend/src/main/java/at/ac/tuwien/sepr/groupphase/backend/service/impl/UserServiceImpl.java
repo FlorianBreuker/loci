@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NetworkUserDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PreferencesLocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
@@ -14,6 +15,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Notification;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
@@ -167,7 +169,14 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        newUser.setPreferences(userTags);
+        List<UserTag> tempUserTags = new ArrayList<>();
+        for (Tag tag : userTags) {
+            UserTag userTag = new UserTag();
+            userTag.setUser(newUser);
+            userTag.setTag(tag);
+            tempUserTags.add(userTag);
+        }
+        newUser.setUserTags(tempUserTags);
 
         if (userCreateDto.avatar() != null && !userCreateDto.avatar().isEmpty()) {
             ImgBbResponse response = imgBbRepository.save(userCreateDto.avatar());
@@ -265,23 +274,30 @@ public class UserServiceImpl implements UserService {
             user.setBiography(biography);
         }
 
-        List<Tag> userTags = new ArrayList<>();
+        List<Tag> tags = new ArrayList<>();
         if (userProfileUpdateDto.locations() != null) {
             for (String location : userProfileUpdateDto.locations()) {
-                userTags.add(tagService.getOrCreateTag(location, TagType.LOCATION));
+                tags.add(tagService.getOrCreateTag(location, TagType.LOCATION));
             }
         }
 
         if (userProfileUpdateDto.preferences() != null) {
             for (String preference : userProfileUpdateDto.preferences()) {
-                userTags.add(tagService.getOrCreateTag(preference, TagType.CONTENT));
+                tags.add(tagService.getOrCreateTag(preference, TagType.CONTENT));
             }
         }
 
-        LOGGER.debug("updateProfile usertags({})", userTags);
+        LOGGER.debug("updateProfile usertags({})", tags);
+        if (userProfileUpdateDto.locations() != null && userProfileUpdateDto.preferences() != null) {
 
-        user.setPreferences(userTags);
-
+            for (Tag tag : tags) {
+                UserTag userTag = new UserTag();
+                userTag.setTag(tag);
+                userTag.setUser(user);
+                userTag.setHidden(false);
+                user.addUserTag(userTag);
+            }
+        }
 
         userRepository.save(user);
         return userMapper.userEntityToUserProfileDto(user);
@@ -317,12 +333,12 @@ public class UserServiceImpl implements UserService {
         }
 
         user.getLikedPosts().clear();
-        user.getPreferences().clear();
+        user.getUserTags().clear();
 
         userRepository.delete(user);
     }
 
-    // --- US37: Follow / Unfollow Implementations ---
+    // --- US37: Follow / Unfollow ---
 
     @Override
     @Transactional
@@ -366,7 +382,43 @@ public class UserServiceImpl implements UserService {
         userRepository.save(currentUser);
     }
 
-    // --- US40: Map Profile Implementations ---
+    // --- US38: Network Lists ---
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NetworkUserDto> getFollowers(String username) throws NotFoundException {
+        LOGGER.info("getFollowers(username: {})", username);
+        LOGGER.debug("Validating existence of user '{}' before fetching followers", username);
+
+        userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
+
+        List<NetworkUserDto> followers = userRepository.findFollowersByUsername(username).stream()
+            .map(u -> new NetworkUserDto(u.getUsername(), u.getDisplayName(), u.getAvatarUrl()))
+            .collect(Collectors.toList());
+
+        LOGGER.debug("Found {} follower(s) for user '{}'", followers.size(), username);
+        return followers;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NetworkUserDto> getFollowing(String username) throws NotFoundException {
+        LOGGER.info("getFollowing(username: {})", username);
+        LOGGER.debug("Validating existence of user '{}' before fetching following list", username);
+
+        userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
+
+        List<NetworkUserDto> following = userRepository.findFollowingByUsername(username).stream()
+            .map(u -> new NetworkUserDto(u.getUsername(), u.getDisplayName(), u.getAvatarUrl()))
+            .collect(Collectors.toList());
+
+        LOGGER.debug("User '{}' is following {} account(s)", username, following.size());
+        return following;
+    }
+
+    // --- US40: Map Profile ---
 
     @Override
     @Transactional(readOnly = true)

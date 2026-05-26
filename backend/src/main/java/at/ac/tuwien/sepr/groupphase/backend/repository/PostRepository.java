@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,26 +19,35 @@ import java.util.Optional;
 public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query("""
-            SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
-                p.id,
-                i.latitude,
-                i.longitude,
-                i.thumbUrl,
-                CAST(SIZE(p.likedBy) AS double)
+        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
+               p.id,
+               i.latitude,
+               i.longitude,
+               i.thumbUrl,
+               COALESCE((
+                   SELECT CAST(SUM(CASE WHEN ut.isHidden = false THEN 2.0 ELSE (0.2 * ut.counter) END) AS double)
+                   FROM UserTag ut
+                   JOIN ut.tag t
+                   JOIN t.postTags pt
+                   WHERE ut.user = u AND pt.post = p
+               ), 0.0)
             )
             FROM ApplicationUser u
             JOIN u.following f
             JOIN f.posts p
-            LEFT JOIN p.image i
+            JOIN p.image i
             WHERE u.username = :username
-                AND i.latitude IS NOT NULL
-                AND i.longitude IS NOT NULL
-                AND p.createdAt BETWEEN :fromDate AND :toDate
+               AND i.latitude IS NOT NULL
+               AND i.longitude IS NOT NULL
+               AND i.locationAccuracy <> :noneAccuracy
+               AND p.createdAt BETWEEN :fromDate AND :toDate
+            GROUP BY p.id, i.latitude, i.longitude, i.thumbUrl, p.createdAt
         """)
     List<MapPostPinDto> findFriendsPostsAsPins(
         @Param("username") String username,
         @Param("fromDate") OffsetDateTime fromDate,
-        @Param("toDate") OffsetDateTime toDate
+        @Param("toDate") OffsetDateTime toDate,
+        @Param("noneAccuracy") LocationAccuracy noneAccuracy
     );
 
     @Query("""
@@ -65,7 +75,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                 p.id,
                 p.content,
                 p.createdAt,
-                i.mediumUrl,
+                COALESCE(i.mediumUrl, i.imageUrl, i.thumbUrl),
                 a.username,
                 a.displayName,
                 a.avatarUrl
@@ -78,7 +88,44 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             WHERE LOWER(u.username) = LOWER(:username)
             ORDER BY p.createdAt DESC
         """)
-    List<FeedPostDto> findFollowedFeedByRecency(@Param("username") String username);
+    Slice<FeedPostDto> findFollowedFeedByRecency(@Param("username") String username, Pageable pageable);
+
+    /**
+     * Retrieves personalized posts for a user based on their explicit and implicit (hidden) tags.
+     * The score is calculated as follows:
+     * - Explicit profile tag (isHidden = false): 2.0 points
+     * - Implicit hidden tag (isHidden = true): 0.2 points * counter value
+     * Posts are sorted by total score (descending) and creation date (newest first).
+     */
+    @Query("""
+        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
+            p.id,
+            i.latitude,
+            i.longitude,
+            i.thumbUrl,
+            CAST(SUM(CASE WHEN ut.isHidden = false THEN 2.0 ELSE (0.2 * ut.counter) END) AS double)
+        )
+        FROM ApplicationUser u
+        JOIN u.userTags ut
+        JOIN ut.tag t
+        JOIN t.postTags pt
+        JOIN pt.post p
+        JOIN p.image i
+        WHERE u.username = :username
+            AND i.latitude IS NOT NULL
+            AND i.longitude IS NOT NULL
+            AND i.locationAccuracy <> :noneAccuracy
+            AND p.createdAt BETWEEN :fromDate AND :toDate
+        GROUP BY p.id, i.latitude, i.longitude, i.thumbUrl, p.createdAt
+        ORDER BY SUM(CASE WHEN ut.isHidden = false THEN 2.0 ELSE (0.2 * ut.counter) END) DESC, p.createdAt DESC
+        """)
+    List<MapPostPinDto> findForYouPostsAsPins(
+        @Param("username") String username,
+        @Param("fromDate") OffsetDateTime fromDate,
+        @Param("toDate") OffsetDateTime toDate,
+        @Param("noneAccuracy") LocationAccuracy noneAccuracy,
+        Pageable pageable
+    );
 
     /**
      * Finds a post by their id.

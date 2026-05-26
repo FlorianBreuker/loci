@@ -10,10 +10,10 @@ import {ProfileComponent} from './components/profile/profile.component';
 
 import {AuthGuard} from './guards/auth.guard';
 import {rootRedirectGuard} from './guards/root-redirect.guard';
-import {MapComponent} from "./components/map/map.component";
 import {tuiGenerateDialogableRoute} from '@taiga-ui/kit';
 import {ViewPostComponent} from './components/view-post/view-post.component';
 import {CreateEditComponent} from "./components/create-edit/create-edit.component";
+import {MapPageComponent} from "./components/map-page/map-page.component";
 
 export const routes: Routes = [
   {
@@ -38,7 +38,7 @@ export const routes: Routes = [
       {path: 'feed', component: HomeComponent},
       {path: 'upload', component: CreateEditComponent},
       {path: 'message', component: MessageComponent},
-      {path: 'map', component: MapComponent},
+      {path: 'map', component: MapPageComponent},
       {
         path: 'profile/:username',
         canActivate: [AuthGuard],
@@ -50,11 +50,6 @@ export const routes: Routes = [
         appearance: 'view-post-modal',
       })
     ]
-  },
-  {
-    path: 'profile/:username',
-    canActivate: [AuthGuard],
-    component: ProfileComponent,
   },
   {path: '**', redirectTo: ''}
 ];

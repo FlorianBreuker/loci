@@ -21,6 +21,7 @@ export interface PostDetailed {
   content?: string;
   imageCreatedAt?: Date;
   imageUrl: string;
+  createdAt: Date;
 
   username: string;
   displayName: string;
@@ -54,4 +55,7 @@ export interface PostEdit {
   imageCreatedAt?: Date;
 }
 
-
+export interface LikeStatus {
+  likeCount: number;
+  likedByCurrentUser: boolean;
+}

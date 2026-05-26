@@ -4,11 +4,14 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostSummaryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LikeStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.post.PostEditDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import org.springframework.data.domain.Slice;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 
@@ -53,5 +56,36 @@ public interface PostService {
      * @param username authenticated username
      * @return followed-account feed entries
      */
-    List<FeedPostDto> getFollowedFeed(String username);
+    Slice<FeedPostDto> getFollowedFeed(String username, int page, int size) throws ValidationException;
+
+    /**
+     * Deletes a post by id.
+     *
+     * @param id the id of the post to delete
+     * @param username the authenticated user attempting the deletion
+     * @throws NotFoundException if no post exists with the given id
+     * @throws AccessDeniedException if the caller is not the posts author
+     */
+    void deletePost(Long id, String username) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Toggles a like on a post for the specified user and updates
+     * the user's hidden recommendation tags.
+     *
+     * @param postId the ID of the post to like/unlike
+     * @param username the user performing the action
+     * @return the updated like status
+     * @throws NotFoundException if user or post does not exist
+     */
+    LikeStatusDto toggleLike(Long postId, String username) throws NotFoundException;
+
+    /**
+     * Returns the like count and whether the given user has liked the post.
+     *
+     * @param postId the ID of the post
+     * @param username the authenticated user
+     * @return like status DTO
+     * @throws NotFoundException if user or post does not exist
+     */
+    LikeStatusDto getLikeStatus(Long postId, String username) throws NotFoundException;
 }

@@ -19,6 +19,10 @@ public interface TestData {
     String MESSAGE_BASE_URI = BASE_URI + "/messages";
     String POST_BASE_URI = BASE_URI + "/posts";
     String MAP_BASE_URI = BASE_URI + "/maps";
+    String COMMENT_BASE_URI = BASE_URI + "/comments";
+    String USERS_BASE_URI = BASE_URI + "/users";
+    String AUTH_BASE_URI = BASE_URI + "/authentication";
+    String PROFILE_BASE_URI = USERS_BASE_URI + "/profile";
 
     String ADMIN_USER_EMAIL = "admin@email.com";
     String ADMIN_USER_USERNAME = "admin";
@@ -45,6 +49,11 @@ public interface TestData {
 
     String TEST_POST_CONTENT = "This is a beautiful test post! ~zuhause #fortnite";
     String TEST_POST_ADVERTISER = "Test Advertiser Inc.";
+
+    String TEST_COMMENT_CONTENT = "This is a beautiful test comment!";
+    String TEST_TOP_COMMENT_CONTENT = "This is a top level comment!";
+    String TEST_REPLY_COMMENT_CONTENT = "This is a reply comment!";
+    String TEST_NESTED_REPLY_COMMENT = "Nested reply";
 
     // EXIF & Location Constants
     Double TEST_LATITUDE = 48.2082;

@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.FeedPostDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LikeStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationResult;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PostDetailedDto;
@@ -12,6 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PostTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TagGenerationTask;
+import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.imgbb.ImgBbResponse;
@@ -29,16 +31,24 @@ import at.ac.tuwien.sepr.groupphase.backend.service.validator.PostValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class PostServiceImpl implements PostService {
@@ -47,6 +57,9 @@ public class PostServiceImpl implements PostService {
     private static final double MODERATE_PRIVACY_OFFSET = 0.08; //+/- 4.4km
     private static final char LOCATION_TAG_DELIMITER = '~';
     private static final char CONTENT_TAG_DELIMITER = '#';
+    private static final int MAX_HIDDEN_TAGS = 20;
+    private static final int MAX_COUNTER = 5;
+    private static final int TAGS_TO_PROCESS = 5;
 
 
     private final PostRepository postRepository;
@@ -91,6 +104,10 @@ public class PostServiceImpl implements PostService {
         }
 
         post.setAuthor(author);
+
+        if (dto.content() != null && !dto.content().isBlank()) {
+            applyManualTags(post, dto.content());
+        }
 
         Image imageMetadata = postMapper.postCreateDtoToImageEntity(dto);
 
@@ -171,6 +188,21 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
+    public void deletePost(Long id, String username) throws NotFoundException, AccessDeniedException {
+        LOGGER.debug("deletePost({}) by user: {}", id, username);
+
+        Post post = postRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("No post found with ID: " + id));
+
+        if (!post.getAuthor().getUsername().equalsIgnoreCase(username)) {
+            throw new AccessDeniedException("You do not have permission to delete this post.");
+        }
+
+        postRepository.delete(post);
+    }
+
+    @Override
+    @Transactional
     public PostDetailedDto getPost(Long id) throws NotFoundException {
         LOGGER.debug("getPost({})", id);
 
@@ -195,9 +227,11 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<FeedPostDto> getFollowedFeed(String username) {
-        LOGGER.debug("getFollowedFeed({})", username);
-        return postRepository.findFollowedFeedByRecency(username);
+    public Slice<FeedPostDto> getFollowedFeed(String username, int page, int size) throws ValidationException {
+        LOGGER.debug("getFollowedFeed({}, page={}, size={})", username, page, size);
+        postValidator.validateFeedPagination(page, size);
+        Pageable pageable = PageRequest.of(page, size);
+        return postRepository.findFollowedFeedByRecency(username, pageable);
     }
 
     private LocationResult applyLocationPrivacy(Double exactLat, Double exactLon, LocationAccuracy accuracy, Image imageMetadata, boolean fetchLocationDetails) {
@@ -239,7 +273,7 @@ public class PostServiceImpl implements PostService {
     }
 
     private void applyLocationTag(Post post, LocationResult locationResult) throws ValidationException {
-        if (locationResult == null || locationResult.name() == null) {
+        if (locationResult == null || locationResult.locationNames() == null) {
             return;
         }
 
@@ -249,11 +283,15 @@ public class PostServiceImpl implements PostService {
             );
         }
 
-        Tag locTag = tagService.getOrCreateTag(locationResult.name().replace(" ", "-"), TagType.LOCATION);
-        PostTag locPostTag = new PostTag();
-        locPostTag.setTag(locTag);
-        locPostTag.setGenerated(true);
-        post.addPostTag(locPostTag);
+        if (!locationResult.locationNames().isEmpty()) {
+            for (String locName : locationResult.locationNames()) {
+                Tag locTag = tagService.getOrCreateTag(locName.replace(" ", "-"), TagType.LOCATION);
+                PostTag locPostTag = new PostTag();
+                locPostTag.setTag(locTag);
+                locPostTag.setGenerated(true);
+                post.addPostTag(locPostTag);
+            }
+        }
     }
 
     private void applyManualTags(Post post, String content) throws ValidationException {
@@ -296,18 +334,113 @@ public class PostServiceImpl implements PostService {
 
     private List<Tag> retrieveTagsFromCaption(String caption) throws ValidationException {
         List<Tag> tags = new ArrayList<>();
-        String[] splitByWhiteSpace = caption.split(" ");
 
-        for (String s : splitByWhiteSpace) {
-            if (!s.isEmpty()) {
-                if (s.charAt(0) == CONTENT_TAG_DELIMITER) {
-                    tags.add(tagService.getOrCreateTag(s.substring(1), TagType.CONTENT));
-                } else if (s.charAt(0) == LOCATION_TAG_DELIMITER) {
-                    tags.add(tagService.getOrCreateTag(s.substring(1), TagType.LOCATION));
-                }
+        Pattern pattern = Pattern.compile("(?:^|\\s)([#~][^\\s]*[a-zA-Z0-9À-ÿ_])");
+        Matcher matcher = pattern.matcher(caption);
+
+        while (matcher.find()) {
+            String token = matcher.group(1);
+            if (token.charAt(0) == CONTENT_TAG_DELIMITER) {
+                tags.add(tagService.getOrCreateTag(token.substring(1), TagType.CONTENT));
+            } else if (token.charAt(0) == LOCATION_TAG_DELIMITER) {
+                tags.add(tagService.getOrCreateTag(token.substring(1), TagType.LOCATION));
             }
         }
 
         return tags;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public LikeStatusDto getLikeStatus(Long postId, String username) throws NotFoundException {
+        LOGGER.debug("getLikeStatus for post {} by user {}", postId, username);
+
+        ApplicationUser user = userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException("User not found"));
+        Post post = postRepository.findById(postId)
+            .orElseThrow(() -> new NotFoundException("Post not found"));
+
+        boolean liked = user.getLikedPosts().contains(post);
+        return new LikeStatusDto(post.getLikedBy().size(), liked);
+    }
+
+    @Override
+    @Transactional
+    public LikeStatusDto toggleLike(Long postId, String username) throws NotFoundException {
+        LOGGER.debug("Toggling like for post {} by user {}", postId, username);
+
+        ApplicationUser user = userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException("User not found"));
+        Post post = postRepository.findById(postId)
+            .orElseThrow(() -> new NotFoundException("Post not found"));
+
+        boolean isAlreadyLiked = user.getLikedPosts().contains(post);
+
+        if (isAlreadyLiked) {
+            user.getLikedPosts().remove(post);
+            post.getLikedBy().remove(user);
+            userRepository.save(user);
+            return new LikeStatusDto(post.getLikedBy().size(), false);
+        }
+
+        user.getLikedPosts().add(post);
+        post.getLikedBy().add(user);
+
+        List<Tag> topPostTags = post.getPostTags().stream()
+            .limit(TAGS_TO_PROCESS)
+            .map(PostTag::getTag)
+            .toList();
+
+        List<UserTag> userTags = user.getUserTags();
+
+        for (Tag tag : topPostTags) {
+            Optional<UserTag> existingTagOpt = userTags.stream()
+                .filter(ut -> ut.getTag().equals(tag))
+                .findFirst();
+
+            if (existingTagOpt.isPresent()) {
+                UserTag existingTag = existingTagOpt.get();
+                if (existingTag.getHidden() && existingTag.getCounter() < MAX_COUNTER) {
+                    existingTag.setCounter(existingTag.getCounter() + 1);
+                }
+            } else {
+                long currentHiddenTagCount = userTags.stream().filter(UserTag::getHidden).count();
+
+                if (currentHiddenTagCount < MAX_HIDDEN_TAGS) {
+                    UserTag newUt = new UserTag();
+                    newUt.setTag(tag);
+                    newUt.setUser(user);
+                    newUt.setHidden(true);
+                    newUt.setCounter(1);
+                    userTags.add(newUt);
+                } else {
+                    UserTag weakestTag = userTags.stream()
+                        .filter(UserTag::getHidden)
+                        .min(Comparator.comparingInt(UserTag::getCounter)
+                            .thenComparing(UserTag::getLastUpdated, Comparator.nullsLast(Comparator.naturalOrder())))
+                        .orElse(null);
+
+                    if (weakestTag != null) {
+                        weakestTag.setCounter(weakestTag.getCounter() - 1);
+
+                        if (weakestTag.getCounter() <= 1) {
+                            userTags.remove(weakestTag);
+
+                            UserTag newUt = new UserTag();
+                            newUt.setTag(tag);
+                            newUt.setUser(user);
+                            newUt.setHidden(true);
+                            newUt.setCounter(1);
+                            newUt.setLastUpdated(OffsetDateTime.now());
+                            userTags.add(newUt);
+                        }
+                    }
+                }
+            }
+        }
+
+        userRepository.save(user);
+        boolean nowLiked = user.getLikedPosts().contains(post);
+        return new LikeStatusDto(post.getLikedBy().size(), nowLiked);
     }
 }

@@ -6,7 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TagDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,12 +43,12 @@ public class UserMapper {
     public PreferencesLocationDto userEntityToPreferencesLocationsDto(ApplicationUser applicationUser) {
         List<String> userPreferences = new ArrayList<>();
         List<String> userLocations = new ArrayList<>();
-        for (Tag tag : applicationUser.getPreferences()
+        for (UserTag userTag : applicationUser.getUserTags()
         ) {
-            if (tag.getType() == TagType.CONTENT) {
-                userPreferences.add(tag.getName());
+            if (userTag.getTag().getType() == TagType.CONTENT) {
+                userPreferences.add(userTag.getTag().getName());
             } else {
-                userLocations.add(tag.getName());
+                userLocations.add(userTag.getTag().getName());
             }
         }
         LOGGER.debug("userPreferences({})", userPreferences);
@@ -61,9 +61,9 @@ public class UserMapper {
 
     public UserProfileDto userEntityToUserProfileDto(ApplicationUser applicationUser) {
         List<TagDetailDto> userPreferences = new ArrayList<>();
-        for (Tag tag : applicationUser.getPreferences()
+        for (UserTag userTag : applicationUser.getUserTags()
         ) {
-            userPreferences.add(new TagDetailDto(tag.getName(), tag.getType()));
+            userPreferences.add(new TagDetailDto(userTag.getTag().getName(), userTag.getTag().getType()));
         }
 
 

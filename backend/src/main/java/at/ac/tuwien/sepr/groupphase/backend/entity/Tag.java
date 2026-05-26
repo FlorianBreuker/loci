@@ -7,7 +7,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
@@ -27,8 +26,18 @@ public class Tag {
     @Column(nullable = false)
     private TagType type;
 
-    @ManyToMany(mappedBy = "preferences")
-    private List<ApplicationUser> preferredBy = new ArrayList<>();
+    @OneToMany(mappedBy = "tag", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<UserTag> userTags = new ArrayList<>();
+
+    public void addUserTag(UserTag userTag) {
+        userTags.add(userTag);
+        userTag.setTag(this);
+    }
+
+    public void removeUserTag(UserTag userTag) {
+        userTags.remove(userTag);
+        userTag.setTag(null);
+    }
 
     @OneToMany(mappedBy = "tag", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PostTag> postTags = new ArrayList<>();
@@ -59,20 +68,20 @@ public class Tag {
         this.type = type;
     }
 
-    public List<ApplicationUser> getPreferredBy() {
-        return preferredBy;
-    }
-
-    public void setPreferredBy(List<ApplicationUser> preferredBy) {
-        this.preferredBy = preferredBy;
-    }
-
     public List<PostTag> getPostTags() {
         return postTags;
     }
 
     public void setPostTags(List<PostTag> postTags) {
         this.postTags = postTags;
+    }
+
+    public List<UserTag> getUserTags() {
+        return userTags;
+    }
+
+    public void setUserTags(List<UserTag> userTags) {
+        this.userTags = userTags;
     }
 
     @Override

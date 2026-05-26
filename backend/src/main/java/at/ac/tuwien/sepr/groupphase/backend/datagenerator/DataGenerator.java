@@ -5,18 +5,18 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PostTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
+import at.ac.tuwien.sepr.groupphase.backend.entity.UserTag;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.CollectionRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.CommentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImageRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.NotificationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostTagRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TagRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TagService;
+import at.ac.tuwien.sepr.groupphase.backend.repository.CommentRepository;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Comment;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
@@ -43,11 +43,9 @@ public class DataGenerator {
     private static final Random random = new Random(187L);
 
     private final ApplicationUserRepository userRepository;
-    private final CollectionRepository collectionRepository;
-    private final CommentRepository commentRepository;
-    private final NotificationRepository notificationRepository;
     private final PostRepository postRepository;
     private final TagRepository tagRepository;
+    private final CommentRepository commentRepository;
     private final PasswordEncoder passwordEncoder;
     private final TagService tagService;
 
@@ -55,20 +53,15 @@ public class DataGenerator {
 
     public DataGenerator(
         ApplicationUserRepository userRepository,
-        CollectionRepository collectionRepository,
-        CommentRepository commentRepository,
         ImageRepository imageRepository,
-        NotificationRepository notificationRepository,
         PostRepository postRepository,
         PostTagRepository postTagRepository,
-        TagRepository tagRepository,
+        TagRepository tagRepository, CommentRepository commentRepository,
         PasswordEncoder passwordEncoder, TagService tagService) {
         this.userRepository = userRepository;
-        this.collectionRepository = collectionRepository;
-        this.commentRepository = commentRepository;
-        this.notificationRepository = notificationRepository;
         this.postRepository = postRepository;
         this.tagRepository = tagRepository;
+        this.commentRepository = commentRepository;
         this.passwordEncoder = passwordEncoder;
         this.tagService = tagService;
     }
@@ -93,6 +86,9 @@ public class DataGenerator {
         } catch (ValidationException e) {
             throw new RuntimeException(e);
         }
+
+        List<Post> posts = postRepository.findAll();
+        generateLikesAndComments(users, posts);
 
         LOGGER.debug("Test data generation completed successfully.");
     }
@@ -141,6 +137,19 @@ public class DataGenerator {
     private List<ApplicationUser> generateUsers(List<Tag> existingTags) {
         List<ApplicationUser> persistedUsers = new ArrayList<>();
 
+        String[] biographies = {
+            "@User3. Just a passionate photographer capturing the beauty of everyday life. 📸✨",
+            "Travel enthusiast, coffee lover, and amateur chef. Always looking for the next adventure! 🌍☕",
+            "Digital artist and designer based in ~Vienna. I love experimenting with colors and light.",
+            "Exploring the world one city at a time. Minimalist & architecture nerd. 🏢",
+            "Nature and ~Bali lover. You'll usually find me hiking in the mountains or walking my dog in ~London.",
+            "Documenting my journey through #street-photography. Canon EOS R5 user.",
+            "Foodie, #tech geek, and aspiring full-stack developer. Let's connect! 💻",
+            "Finding art in the ordinary. Capturing moments that tell a story.",
+            "I write code by day and take photos by night. #Cyberpunk aesthetics enthusiast. ~Berlin",
+            "Living life to the fullest. Here to share my favorite moments and discover new inspirations."
+        };
+
         if (!userRepository.findAll().isEmpty()) {
             LOGGER.debug("Users already generated");
             return persistedUsers;
@@ -159,6 +168,7 @@ public class DataGenerator {
             user.setPassword(defaultEncodedPassword);
             user.setIsAdmin(true);
             user.setIsBanned(false);
+            user.setBiography(biographies[random.nextInt(biographies.length)]);
             user.setMemberSince(LocalDateTime.now());
 
             LOGGER.debug("Saving admin user: {}", user.getUsername());
@@ -186,16 +196,34 @@ public class DataGenerator {
             user.setPassword(defaultEncodedPassword);
             user.setIsAdmin(false);
             user.setIsBanned(false);
+            user.setBiography(biographies[random.nextInt(biographies.length)]);
             user.setMemberSince(LocalDateTime.now());
-            for (ApplicationUser persistedUser : persistedUsers) {
-                user.addFollowing(persistedUser);
-            }
 
             Collections.shuffle(existingTags, random);
             List<Tag> randomTags = existingTags.stream()
                 .limit(10)
                 .toList();
-            user.setPreferences(randomTags);
+
+            for (Tag tag : randomTags) {
+                UserTag userTag = new UserTag();
+                userTag.setTag(tag);
+                userTag.setUser(user);
+                userTag.setHidden(false);
+                user.addUserTag(userTag);
+            }
+
+            Collections.shuffle(existingTags, random);
+            List<Tag> randomHiddenTags = existingTags.stream()
+                .limit(10)
+                .toList();
+
+            for (Tag tag : randomHiddenTags) {
+                UserTag userTag = new UserTag();
+                userTag.setTag(tag);
+                userTag.setUser(user);
+                userTag.setHidden(true);
+                user.addUserTag(userTag);
+            }
 
             LOGGER.debug("Saving non-admin user: {}", user.getUsername());
             userRepository.save(user);
@@ -210,16 +238,33 @@ public class DataGenerator {
             return;
         }
 
+        List<ApplicationUser> admins = users.stream()
+            .filter(ApplicationUser::getIsAdmin)
+            .toList();
+
         boolean changed = false;
         for (int i = 0; i < users.size(); i++) {
             ApplicationUser current = users.get(i);
+            
             ApplicationUser target = users.get((i + 1) % users.size());
-            boolean alreadyFollowing = current.getFollowing().stream()
+            boolean alreadyFollowingTarget = current.getFollowing().stream()
                 .anyMatch(f -> f.getUsername().equalsIgnoreCase(target.getUsername()));
 
-            if (!alreadyFollowing && !current.getUsername().equalsIgnoreCase(target.getUsername())) {
+            if (!alreadyFollowingTarget && !current.getUsername().equalsIgnoreCase(target.getUsername())) {
                 current.getFollowing().add(target);
                 changed = true;
+            }
+
+            for (ApplicationUser admin : admins) {
+                if (!current.getUsername().equalsIgnoreCase(admin.getUsername())) {
+                    boolean alreadyFollowingAdmin = current.getFollowing().stream()
+                        .anyMatch(f -> f.getUsername().equalsIgnoreCase(admin.getUsername()));
+
+                    if (!alreadyFollowingAdmin) {
+                        current.getFollowing().add(admin);
+                        changed = true;
+                    }
+                }
             }
         }
 
@@ -409,4 +454,64 @@ public class DataGenerator {
         return persistedTags;
     }
 
+    private void generateLikesAndComments(List<ApplicationUser> users, List<Post> posts) {
+        if (commentRepository.count() > 0) {
+            LOGGER.debug("Likes and comments already generated.");
+            return;
+        }
+
+        List<ApplicationUser> freshUsers = userRepository.findAllWithLikedPosts();
+
+        LOGGER.debug("Generating likes and comments...");
+
+        String[] commentTexts = {
+            "Amazing shot!", "Love the colors here.", "Where was this taken?",
+            "Stunning!", "Great composition.", "Inspiring work.", "Beautiful!",
+            "Looks so peaceful.", "Nice perspective.", "Well done.", "Wow, incredible!",
+            "What camera did you use?",
+
+            "Incredible lighting! 📸",
+            "Such a mood.",
+            "This is my new wallpaper.",
+            "Can't stop looking at this.",
+
+            "Hey @user1, you need to see this!",
+            "Reminds me of our trip @user2",
+            "@admin is this allowed? Just kidding, great pic!",
+
+            "I need to visit ~Paris soon.",
+            "Nothing beats the sunsets in ~London.",
+            "Is this near ~Ludesch?",
+
+            "Absolutely perfect #Nature",
+            "Speechless... #Photography #Art",
+
+            "Take me back to ~Bali @user5 #vacation",
+            "Best #StreetPhotography I've seen today! ~Berlin"
+        };
+
+        for (Post post : posts) {
+            int numLikes = random.nextInt(11);
+            List<ApplicationUser> shuffledUsers = new ArrayList<>(freshUsers);
+            Collections.shuffle(shuffledUsers, random);
+
+            for (int i = 0; i < numLikes && i < shuffledUsers.size(); i++) {
+                shuffledUsers.get(i).getLikedPosts().add(post);
+            }
+
+            int numComments = random.nextInt(5);
+            for (int i = 0; i < numComments; i++) {
+                ApplicationUser commenter = freshUsers.get(random.nextInt(freshUsers.size()));
+                Comment comment = new Comment();
+                comment.setContent(commentTexts[random.nextInt(commentTexts.length)]);
+                comment.setCreatedAt(post.getCreatedAt().toLocalDateTime().plusHours(random.nextInt(48) + 1));
+                comment.setAuthor(commenter);
+                comment.setPost(post);
+                commentRepository.save(comment);
+            }
+        }
+
+        userRepository.saveAll(freshUsers);
+        LOGGER.debug("Successfully generated likes and comments.");
+    }
 }
