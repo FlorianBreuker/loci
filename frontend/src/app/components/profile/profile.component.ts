@@ -16,13 +16,14 @@ import {NetworkListComponent} from '../network-list/network-list.component';
 import {TagRendererComponent} from '../shared/tag-renderer/tag-renderer.component';
 import {MapComponent} from "../map/map.component";
 import {PostMapPinDto} from "../../dtos/post-map-pin";
+import {LoadingFullComponent} from "../loading-full/loading-full.component";
 
 @Component({
   selector: 'app-profile',
   standalone: true,
   imports: [AsyncPipe, TuiAvatar, TuiTabs,
     TuiButton, TuiButtonLoading, RouterLink,
-    TuiIcon, TagRendererComponent, MapComponent],
+    TuiIcon, TagRendererComponent, MapComponent, LoadingFullComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

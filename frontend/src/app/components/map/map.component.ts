@@ -1,6 +1,9 @@
-import {Component, inject, input, NgZone, OnInit, output, signal} from '@angular/core';
+import {Component, inject, input, NgZone, OnInit, PLATFORM_ID} from '@angular/core';
+import {isPlatformBrowser} from '@angular/common';
 import {PostMapPinDto} from "../../dtos/post-map-pin";
-import {Leaflet as L, MAP_CONFIG} from "../map.config";
+import * as L from 'leaflet';
+import 'leaflet.markercluster';
+import {MAP_CONFIG} from '../map.config';
 import type {Marker, MarkerClusterGroup, MarkerOptions} from 'leaflet';
 import {DialogUrlService} from "../../services/dialog-url.service";
 import {Router} from "@angular/router";
@@ -19,26 +22,32 @@ interface CustomPinMarkerOptions extends MarkerOptions {
   styleUrl: './map.component.scss',
 })
 export class MapComponent implements OnInit {
-  readonly pins = input.required<PostMapPinDto[]>();
-
   private readonly dialogUrlService = inject(DialogUrlService);
   private readonly router = inject(Router);
   private readonly ngZone = inject(NgZone);
+  private readonly platformId = inject(PLATFORM_ID);
+
+  readonly pins = input.required<PostMapPinDto[]>();
 
   private map!: L.Map;
   private markerClusterGroup!: MarkerClusterGroup;
   private maxScoreAllPins = 0;
+  private mapReady = false;
 
   ngOnInit(): void {
     this.initMap();
+    this.mapReady = true;
     this.addMarkersToMap(this.pins());
   }
 
   ngOnChanges(): void {
-    if (this.map) this.addMarkersToMap(this.pins());
+    if (!this.mapReady) return;
+    this.addMarkersToMap(this.pins());
   }
 
-  private initMap(): void {
+  private async initMap(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) return;
+
     L.Icon.Default.imagePath = MAP_CONFIG.defaultImagePath;
 
     this.map = L.map('map', {
