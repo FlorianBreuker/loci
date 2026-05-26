@@ -62,7 +62,7 @@
         <div #viewPostMap style="height: 200px; width: 100%;"></div>
       </div>
     } @else {
-      <div class="text-center text-white-50 py-5 rounded-4">
+      <div class="text-center text-white-50 py-2 rounded-4">
         Location is hidden.
       </div>
     }
@@ -132,7 +132,7 @@
       <app-tag-renderer
         [text]="post.value()?.content"
         class="px-1 text-body text overflow-y-auto"
-        style="white-space: pre-line; min-height: fit-content; max-height: 200px;"
+        style="display: block; min-height: 0; max-height: 200px; white-space: pre-line;"
       >
       </app-tag-renderer>
     }
