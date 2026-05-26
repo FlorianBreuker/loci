@@ -16,6 +16,10 @@ export class CommentService {
     return this.http.delete<void>(`${this.globals.backendUri}/comments/${id}`);
   }
 
+  deleteAsAdmin(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.globals.backendUri}/comments/admin/${id}`);
+  }
+
   getByPost(postId: number, depth?: number): Observable<CommentThread[]> {
     let params = new HttpParams();
     if (depth != null) {

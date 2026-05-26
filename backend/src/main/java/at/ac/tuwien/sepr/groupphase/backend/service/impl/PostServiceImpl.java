@@ -98,6 +98,11 @@ public class PostServiceImpl implements PostService {
             .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
 
         Post post = postMapper.postCreateDtoToEntity(dto);
+
+        if (dto.content() != null) {
+            applyManualTags(post, dto.content());
+        }
+
         post.setAuthor(author);
 
         if (dto.content() != null && !dto.content().isBlank()) {
@@ -191,6 +196,25 @@ public class PostServiceImpl implements PostService {
 
         if (!post.getAuthor().getUsername().equalsIgnoreCase(username)) {
             throw new AccessDeniedException("You do not have permission to delete this post.");
+        }
+
+        for (ApplicationUser likedBy : new ArrayList<>(post.getLikedBy())) {
+            likedBy.getLikedPosts().remove(post);
+        }
+
+        postRepository.delete(post);
+    }
+
+    @Override
+    @Transactional
+    public void deletePostAsAdmin(Long id) throws NotFoundException {
+        LOGGER.debug("deletePost({}) by admin", id);
+
+        Post post = postRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("No post found with ID: " + id));
+
+        for (ApplicationUser likedBy : new ArrayList<>(post.getLikedBy())) {
+            likedBy.getLikedPosts().remove(post);
         }
 
         postRepository.delete(post);

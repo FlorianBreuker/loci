@@ -122,7 +122,7 @@ export class SignUpComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.userService.getTags()
+    this.userService.getTags(20,30)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((options) => {
         this.availablePreferences = options.preferences ?? [];
@@ -199,35 +199,6 @@ export class SignUpComponent implements OnInit {
     this.signUpForm.controls.avatar.setValue(null);
     this.signUpForm.controls.avatar.markAsTouched();
     this.cdr.markForCheck();
-  }
-
-  sanitizePreferences(): void {
-    this.sanitizeSelection(
-      this.signUpForm.controls.preferences,
-      this.availablePreferences
-    );
-  }
-
-  sanitizeLocations(): void {
-    this.sanitizeSelection(
-      this.signUpForm.controls.locations,
-      this.availableLocations
-    );
-  }
-
-  private sanitizeSelection(
-    control: FormControl<string[] | null>,
-    allowedItems: readonly string[]
-  ): void {
-    const currentValue = control.value ?? [];
-
-    const sanitizedValue = currentValue.filter((item) =>
-      allowedItems.includes(item)
-    );
-
-    if (sanitizedValue.length !== currentValue.length) {
-      control.setValue(sanitizedValue);
-    }
   }
 }
 

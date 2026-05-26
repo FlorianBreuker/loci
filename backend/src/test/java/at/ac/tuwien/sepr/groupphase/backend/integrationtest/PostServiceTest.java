@@ -270,4 +270,26 @@ public class PostServiceTest implements TestData {
 
         assertTrue(hasIncrementedTag, "Hidden tag counter should increment to 2 after liking two posts with the same tag");
     }
+
+    @Test
+    public void givenExistingPost_whenDeletePostAsAdmin_thenPostIsRemoved() throws ValidationException {
+        PostSummaryDto created = postService.createPost(postCreateDto, testUser.getUsername());
+
+        postService.deletePostAsAdmin(created.id());
+
+        assertTrue(postRepository.findById(created.id()).isEmpty());
+    }
+
+    @Test
+    public void givenNonExistingPost_whenDeletePostAsAdmin_thenThrowsNotFoundExceptionAndExistingPostsRemain() throws ValidationException {
+        PostSummaryDto existingPost = postService.createPost(postCreateDto, testUser.getUsername());
+        Long existingPostId = existingPost.id();
+
+        assertThrows(
+            NotFoundException.class,
+            () -> postService.deletePostAsAdmin(-1L)
+        );
+
+        assertTrue(postRepository.findById(existingPostId).isPresent());
+    }
 }

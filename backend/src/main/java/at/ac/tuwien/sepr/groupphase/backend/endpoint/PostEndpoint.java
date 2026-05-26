@@ -64,6 +64,7 @@ public class PostEndpoint {
     }
 
     @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
     @PatchMapping("/{id}")
     public PostSummaryDto edit(@PathVariable("id") Long id, @Valid @RequestBody PostEditDto postEditDto, @AuthenticationPrincipal String username)
         throws ValidationException, ConflictException {
@@ -109,6 +110,13 @@ public class PostEndpoint {
         return commentService.getCommentsByPost(id, depth);
     }
 
+    @Secured("ROLE_ADMIN")
+    @GetMapping("/all")
+    public List<PostDetailedDto> getAllPosts() {
+        LOGGER.info("GET /api/v1/posts/all");
+        return postService.getAll();
+    }
+
     @Secured("ROLE_USER")
     @GetMapping("/{id}/like")
     public LikeStatusDto getLikeStatus(@PathVariable("id") Long id, @AuthenticationPrincipal String username) throws NotFoundException {
@@ -125,9 +133,10 @@ public class PostEndpoint {
     }
 
     @Secured("ROLE_ADMIN")
-    @GetMapping("/all")
-    public List<PostDetailedDto> getAllPosts() {
-        LOGGER.info("GET /api/v1/posts/all");
-        return postService.getAll();
+    @DeleteMapping("/admin/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePost(@PathVariable("id") Long id) throws NotFoundException {
+        LOGGER.info("DELETE /api/v1/posts/admin/{}", id);
+        postService.deletePostAsAdmin(id);
     }
 }

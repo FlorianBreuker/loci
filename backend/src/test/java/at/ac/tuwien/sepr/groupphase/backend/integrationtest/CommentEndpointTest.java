@@ -52,6 +52,7 @@ public class CommentEndpointTest implements TestData {
 
     private Post testPost;
     private ApplicationUser testUser;
+    private Comment comment;
     @Autowired
     private MockMvc mockMvc;
 
@@ -96,8 +97,15 @@ public class CommentEndpointTest implements TestData {
         post.setCreatedAt(OffsetDateTime.now());
         post.setAuthor(testUser);
         testPost = postRepository.save(post);
+
+        comment = new Comment();
+        comment.setContent(TEST_COMMENT_CONTENT);
+        comment.setCreatedAt(LocalDateTime.now());
+        comment.setAuthor(testUser);
+        testPost.addComment(comment);
+        comment = commentRepository.save(comment);
     }
-    
+
     @Test
     public void givenValidComment_whenCreate_then201AndCommentReturned() throws Exception {
         CommentCreateDto createDto = new CommentCreateDto(
@@ -128,7 +136,7 @@ public class CommentEndpointTest implements TestData {
             () -> assertNull(responseDto.parentId())
         );
 
-        assertEquals(1, commentRepository.count());
+        assertEquals(2, commentRepository.count());
     }
 
     @Test
@@ -240,6 +248,28 @@ public class CommentEndpointTest implements TestData {
             .andReturn();
 
         assertEquals(HttpStatus.NOT_FOUND.value(), mvcResult.getResponse().getStatus());
+    }
+
+    @Test
+    public void givenValidCommentIdAsAdmin_whenDeleteAsAdmin_then204AndCommentDeleted() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(delete(COMMENT_BASE_URI + "/admin/" + comment.getId())
+                .header(securityProperties.getAuthHeader(),
+                    jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, ADMIN_ROLES)))
+            .andReturn();
+
+        assertEquals(HttpStatus.NO_CONTENT.value(), mvcResult.getResponse().getStatus());
+        assertFalse(commentRepository.existsById(comment.getId()));
+    }
+
+    @Test
+    public void givenValidCommentIdAsUser_whenDeleteAsAdmin_then403AndCommentDeleted() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(delete(COMMENT_BASE_URI + "/admin/" + comment.getId())
+                .header(securityProperties.getAuthHeader(),
+                    jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES)))
+            .andReturn();
+
+        assertEquals(HttpStatus.FORBIDDEN.value(), mvcResult.getResponse().getStatus());
+        assertTrue(commentRepository.existsById(comment.getId()));
     }
 
 }

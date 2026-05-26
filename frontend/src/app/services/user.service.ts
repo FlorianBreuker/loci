@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, shareReplay } from 'rxjs/operators';
 import { Globals } from '../global/globals';
@@ -110,13 +110,26 @@ export class UserService {
   /**
    * retrieves all tags from backend
    */
-  getTags(): Observable<UserPreferencesLocations> {
+  getTags(days: number, limit: number): Observable<UserPreferencesLocations> {
     if (!this.tags$) {
+      const params = new HttpParams()
+        .set('days', days)
+        .set('limit', limit);
+
       this.tags$ = this.http
-        .get<UserPreferencesLocations>(`${this.tagBaseUri}/options`)
+        .get<UserPreferencesLocations>(`${this.tagBaseUri}/options`, {params})
         .pipe(shareReplay(1));
     }
 
     return this.tags$;
   }
+
+  banUser(username: string): Observable<any> {
+    return this.http.patch(`${this.userBaseUri}/${username}/ban`, null);
+  }
+
+  unbanUser(username: string): Observable<any> {
+    return this.http.patch(`${this.userBaseUri}/${username}/unban`, null);
+  }
+
 }

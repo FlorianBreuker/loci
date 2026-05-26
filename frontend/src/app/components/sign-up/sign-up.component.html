@@ -216,7 +216,6 @@
             tuiInputChip
             placeholder="Select genres"
             [formControl]="signUpForm.controls.preferences"
-            (blur)="sanitizePreferences()"
           />
 
           <tui-input-chip *tuiItem/>
@@ -239,7 +238,6 @@
             tuiInputChip
             placeholder="Select locations"
             [formControl]="signUpForm.controls.locations"
-            (blur)="sanitizeLocations()"
           />
 
           <tui-input-chip *tuiItem/>

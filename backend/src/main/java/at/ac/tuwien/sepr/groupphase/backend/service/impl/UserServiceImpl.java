@@ -12,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Collection;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Comment;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Notification;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Tag;
@@ -23,6 +24,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.CommentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
@@ -61,6 +63,7 @@ public class UserServiceImpl implements UserService {
     private final UserValidator userValidator;
     private final TagService tagService;
     private final PostRepository postRepository;
+    private final CommentRepository commentRepository;
 
     @Autowired
     public UserServiceImpl(
@@ -71,7 +74,7 @@ public class UserServiceImpl implements UserService {
         UserMapper userMapper,
         UserValidator userValidator,
         TagService tagService,
-        PostRepository postRepository) {
+        PostRepository postRepository, CommentRepository commentRepository) {
         this.userRepository = userRepository;
         this.imgBbRepository = imgBbRepository;
         this.passwordEncoder = passwordEncoder;
@@ -80,6 +83,7 @@ public class UserServiceImpl implements UserService {
         this.userValidator = userValidator;
         this.tagService = tagService;
         this.postRepository = postRepository;
+        this.commentRepository = commentRepository;
     }
 
     @Override
@@ -223,6 +227,7 @@ public class UserServiceImpl implements UserService {
             targetUser.getFollowers().size(),
             targetUser.getFollowing().size(),
             isFollowing,
+            targetUser.getIsBanned(),
             recentPosts
         );
     }
@@ -289,14 +294,7 @@ public class UserServiceImpl implements UserService {
 
         LOGGER.debug("updateProfile usertags({})", tags);
         if (userProfileUpdateDto.locations() != null && userProfileUpdateDto.preferences() != null) {
-
-            for (Tag tag : tags) {
-                UserTag userTag = new UserTag();
-                userTag.setTag(tag);
-                userTag.setUser(user);
-                userTag.setHidden(false);
-                user.addUserTag(userTag);
-            }
+            applyUserTags(user, tags);
         }
 
         userRepository.save(user);
@@ -427,5 +425,79 @@ public class UserServiceImpl implements UserService {
         userRepository.findByUsernameIgnoreCase(username)
             .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
         return postRepository.findMapPinsByUsername(username, LocationAccuracy.HIDDEN);
+    }
+
+    private void applyUserTags(ApplicationUser user, List<Tag> tags) {
+        for (UserTag tag : new ArrayList<>(user.getUserTags())) {
+            user.removeUserTag(tag);
+        }
+
+        for (Tag tag : tags) {
+            UserTag existingUserTag = user.getUserTags().stream()
+                .filter(ut -> ut.getTag().equals(tag))
+                .findFirst()
+                .orElse(null);
+
+            if (existingUserTag != null) {
+                existingUserTag.setHidden(false);
+            } else {
+                UserTag userTag = new UserTag();
+                userTag.setTag(tag);
+                userTag.setUser(user);
+                userTag.setHidden(false);
+                user.addUserTag(userTag);
+            }
+        }
+    }
+
+    @Override
+    @Transactional
+    public void setBanOfUser(String username, boolean banned) throws ConflictException {
+        LOGGER.trace("setBanOfUser({}) to {}", username, banned);
+        ApplicationUser user = userRepository.findByUsernameIgnoreCase(username)
+            .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
+        if (banned && user.getIsAdmin()) {
+            throw new ConflictException("Conflict", List.of("Admin users cannot be banned."));
+        }
+        if (banned) {
+            deleteAllPostsOfUser(user);
+            postRepository.flush();
+            deleteAllCommentsOfUser(user);
+        }
+
+        user.setIsBanned(banned);
+    }
+
+    private void deleteAllPostsOfUser(ApplicationUser user) {
+        for (Post post : new ArrayList<>(user.getPosts())) {
+            for (ApplicationUser likedBy : new ArrayList<>(post.getLikedBy())) {
+                likedBy.getLikedPosts().remove(post);
+            }
+
+            for (Collection collection : new ArrayList<>(post.getCollections())) {
+                collection.removePost(post);
+            }
+
+            for (Collection collection : new ArrayList<>(post.getCollections())) {
+                collection.removePost(post);
+            }
+            post.getCollections().clear();
+
+            user.getPosts().remove(post);
+            postRepository.delete(post);
+        }
+    }
+
+    private void deleteAllCommentsOfUser(ApplicationUser user) {
+        for (Comment comment : new ArrayList<>(user.getComments())) {
+            if (comment.getParent() != null) {
+                comment.getParent().getReplies().remove(comment);
+            } else {
+                comment.getPost().getComments().remove(comment);
+            }
+
+            user.getComments().remove(comment);
+            commentRepository.delete(comment);
+        }
     }
 }
