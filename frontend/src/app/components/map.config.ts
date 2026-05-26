@@ -1,10 +1,5 @@
 import { LatLngTuple, TileLayerOptions } from 'leaflet';
 
-import * as L from 'leaflet';
-import 'leaflet.markercluster';
-
-export const Leaflet = L;
-
 export type MapViewMode = 'friends' | 'foryou' | 'discover';
 
 export const MAP_CONFIG = {
