@@ -240,9 +240,6 @@ public class DataGenerator {
             user.setIsBanned(false);
             user.setBiography(biographies[random.nextInt(biographies.length)]);
             user.setMemberSince(LocalDateTime.now());
-            for (ApplicationUser persistedUser : persistedUsers) {
-                user.addFollowing(persistedUser);
-            }
 
             Collections.shuffle(existingTags, random);
             List<Tag> randomTags = existingTags.stream()
@@ -283,16 +280,33 @@ public class DataGenerator {
             return;
         }
 
+        List<ApplicationUser> admins = users.stream()
+            .filter(ApplicationUser::getIsAdmin)
+            .toList();
+
         boolean changed = false;
         for (int i = 0; i < users.size(); i++) {
             ApplicationUser current = users.get(i);
+            
             ApplicationUser target = users.get((i + 1) % users.size());
-            boolean alreadyFollowing = current.getFollowing().stream()
+            boolean alreadyFollowingTarget = current.getFollowing().stream()
                 .anyMatch(f -> f.getUsername().equalsIgnoreCase(target.getUsername()));
 
-            if (!alreadyFollowing && !current.getUsername().equalsIgnoreCase(target.getUsername())) {
+            if (!alreadyFollowingTarget && !current.getUsername().equalsIgnoreCase(target.getUsername())) {
                 current.getFollowing().add(target);
                 changed = true;
+            }
+
+            for (ApplicationUser admin : admins) {
+                if (!current.getUsername().equalsIgnoreCase(admin.getUsername())) {
+                    boolean alreadyFollowingAdmin = current.getFollowing().stream()
+                        .anyMatch(f -> f.getUsername().equalsIgnoreCase(admin.getUsername()));
+
+                    if (!alreadyFollowingAdmin) {
+                        current.getFollowing().add(admin);
+                        changed = true;
+                    }
+                }
             }
         }
 
@@ -488,6 +502,8 @@ public class DataGenerator {
             return;
         }
 
+        List<ApplicationUser> freshUsers = userRepository.findAllWithLikedPosts();
+
         LOGGER.debug("Generating likes and comments...");
 
         String[] commentTexts = {
@@ -518,30 +534,26 @@ public class DataGenerator {
 
         for (Post post : posts) {
             int numLikes = random.nextInt(11);
-            List<ApplicationUser> shuffledUsers = new ArrayList<>(users);
+            List<ApplicationUser> shuffledUsers = new ArrayList<>(freshUsers);
             Collections.shuffle(shuffledUsers, random);
 
             for (int i = 0; i < numLikes && i < shuffledUsers.size(); i++) {
-                ApplicationUser liker = shuffledUsers.get(i);
-                liker.getLikedPosts().add(post);
+                shuffledUsers.get(i).getLikedPosts().add(post);
             }
 
             int numComments = random.nextInt(5);
             for (int i = 0; i < numComments; i++) {
-                ApplicationUser commenter = users.get(random.nextInt(users.size()));
+                ApplicationUser commenter = freshUsers.get(random.nextInt(freshUsers.size()));
                 Comment comment = new Comment();
                 comment.setContent(commentTexts[random.nextInt(commentTexts.length)]);
-
                 comment.setCreatedAt(post.getCreatedAt().toLocalDateTime().plusHours(random.nextInt(48) + 1));
                 comment.setAuthor(commenter);
                 comment.setPost(post);
-
                 commentRepository.save(comment);
             }
         }
 
-        userRepository.saveAll(users);
+        userRepository.saveAll(freshUsers);
         LOGGER.debug("Successfully generated likes and comments.");
     }
-
 }

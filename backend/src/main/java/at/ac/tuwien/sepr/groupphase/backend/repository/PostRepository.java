@@ -19,26 +19,35 @@ import java.util.Optional;
 public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query("""
-            SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
-                p.id,
-                i.latitude,
-                i.longitude,
-                i.thumbUrl,
-                CAST(SIZE(p.likedBy) AS double)
+        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto(
+               p.id,
+               i.latitude,
+               i.longitude,
+               i.thumbUrl,
+               COALESCE((
+                   SELECT CAST(SUM(CASE WHEN ut.isHidden = false THEN 2.0 ELSE (0.2 * ut.counter) END) AS double)
+                   FROM UserTag ut
+                   JOIN ut.tag t
+                   JOIN t.postTags pt
+                   WHERE ut.user = u AND pt.post = p
+               ), 0.0)
             )
             FROM ApplicationUser u
             JOIN u.following f
             JOIN f.posts p
-            LEFT JOIN p.image i
+            JOIN p.image i
             WHERE u.username = :username
-                AND i.latitude IS NOT NULL
-                AND i.longitude IS NOT NULL
-                AND p.createdAt BETWEEN :fromDate AND :toDate
+               AND i.latitude IS NOT NULL
+               AND i.longitude IS NOT NULL
+               AND i.locationAccuracy <> :noneAccuracy
+               AND p.createdAt BETWEEN :fromDate AND :toDate
+            GROUP BY p.id, i.latitude, i.longitude, i.thumbUrl, p.createdAt
         """)
     List<MapPostPinDto> findFriendsPostsAsPins(
         @Param("username") String username,
         @Param("fromDate") OffsetDateTime fromDate,
-        @Param("toDate") OffsetDateTime toDate
+        @Param("toDate") OffsetDateTime toDate,
+        @Param("noneAccuracy") LocationAccuracy noneAccuracy
     );
 
     @Query("""

@@ -71,7 +71,7 @@
       </div>
 
       <div class="d-flex justify-content-center mb-4">
-        <tui-tabs [(activeItemIndex)]="activeTab">
+        <tui-tabs [(activeItemIndex)]="activeTab" (activeItemIndexChange)="onTabChange($event)">
           <button tuiTab class="d-inline-flex align-items-center">
             <tui-icon icon="@tui.image" class="me-2"/>
             Posts
@@ -95,34 +95,38 @@
         </div>
 
       } @else {
-        <div class="tab-content">
-          @switch (activeTab) {
-            @case (0) {
-              <div class="posts-grid">
-                @for (p of profile.recentPosts; track p.imageUrl) {
-                  <a
-                    class="post d-block overflow-hidden bg-secondary"
-                    [routerLink]="dialogUrl.getPostDialogUrl(p.id)"
-                  >
-                    <img
-                      class="w-100 h-100 object-fit-cover"
-                      [src]="p.imageUrl"
-                      alt="post preview"
-                    />
-                  </a>
-                }
-              </div>
-            }
-            @case (1) {
-              <app-profile-map [username]="profile.username"/>
-            }
-            @case (2) {
-              <div class="text-center text-white-50 py-5">
-                Collections content coming soon.
-              </div>
+      <div class="tab-content">
+        @switch (activeTab) {
+          @case (0) {
+            <div class="posts-grid">
+              @for (p of profile.recentPosts; track p.imageUrl) {
+                <a
+                  class="post d-block overflow-hidden bg-secondary"
+                  [routerLink]="dialogUrl.getPostDialogUrl(p.id)"
+                >
+                  <img
+                    class="w-100 h-100 object-fit-cover"
+                    [src]="p.imageUrl"
+                    alt="post preview"
+                  />
+                </a>
+              }
+            </div>
+          }
+          @case (1) {
+            @defer (on immediate) {
+              <app-map class="map" [pins]="pins()" />
+            } @placeholder {
+              <app-loading-full/>
             }
           }
-        </div>
+          @case (2) {
+            <div class="text-center text-white-50 py-5">
+              Collections content coming soon.
+            </div>
+          }
+        }
+      </div>
       }
     </div>
   </div>

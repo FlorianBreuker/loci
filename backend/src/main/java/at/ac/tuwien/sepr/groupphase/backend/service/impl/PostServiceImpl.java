@@ -47,6 +47,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class PostServiceImpl implements PostService {
@@ -346,15 +348,16 @@ public class PostServiceImpl implements PostService {
 
     private List<Tag> retrieveTagsFromCaption(String caption) throws ValidationException {
         List<Tag> tags = new ArrayList<>();
-        String[] splitByWhiteSpace = caption.split(" ");
 
-        for (String s : splitByWhiteSpace) {
-            if (!s.isEmpty()) {
-                if (s.charAt(0) == CONTENT_TAG_DELIMITER) {
-                    tags.add(tagService.getOrCreateTag(s.substring(1), TagType.CONTENT));
-                } else if (s.charAt(0) == LOCATION_TAG_DELIMITER) {
-                    tags.add(tagService.getOrCreateTag(s.substring(1), TagType.LOCATION));
-                }
+        Pattern pattern = Pattern.compile("(?:^|\\s)([#~][^\\s]*[a-zA-Z0-9À-ÿ_])");
+        Matcher matcher = pattern.matcher(caption);
+
+        while (matcher.find()) {
+            String token = matcher.group(1);
+            if (token.charAt(0) == CONTENT_TAG_DELIMITER) {
+                tags.add(tagService.getOrCreateTag(token.substring(1), TagType.CONTENT));
+            } else if (token.charAt(0) == LOCATION_TAG_DELIMITER) {
+                tags.add(tagService.getOrCreateTag(token.substring(1), TagType.LOCATION));
             }
         }
 
@@ -428,7 +431,7 @@ public class PostServiceImpl implements PostService {
                     UserTag weakestTag = userTags.stream()
                         .filter(UserTag::getHidden)
                         .min(Comparator.comparingInt(UserTag::getCounter)
-                        .thenComparing(UserTag::getLastUpdated, Comparator.nullsLast(Comparator.naturalOrder())))
+                            .thenComparing(UserTag::getLastUpdated, Comparator.nullsLast(Comparator.naturalOrder())))
                         .orElse(null);
 
                     if (weakestTag != null) {

@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, inject, Injector} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, inject, Injector, signal} from '@angular/core';
 import {AsyncPipe} from '@angular/common';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -11,17 +11,19 @@ import {PolymorpheusComponent} from '@taiga-ui/polymorpheus';
 import {SettingsComponent} from '../settings/settings.component';
 import {AuthService} from '../../services/auth.service';
 import {DialogUrlService} from '../../services/dialog-url.service';
-import {ProfileMapComponent} from "../profile-map/profile-map.component";
 import {PostService} from '../../services/post.service';
 import {NetworkListComponent} from '../network-list/network-list.component';
-import { TagRendererComponent } from '../shared/tag-renderer/tag-renderer.component';
+import {TagRendererComponent} from '../shared/tag-renderer/tag-renderer.component';
+import {MapComponent} from "../map/map.component";
+import {PostMapPinDto} from "../../dtos/post-map-pin";
+import {LoadingFullComponent} from "../loading-full/loading-full.component";
 
 @Component({
   selector: 'app-profile',
   standalone: true,
   imports: [AsyncPipe, TuiAvatar, TuiTabs,
     TuiButton, TuiButtonLoading, RouterLink,
-    ProfileMapComponent, TuiIcon, TagRendererComponent],
+    TuiIcon, TagRendererComponent, MapComponent, LoadingFullComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,8 +42,11 @@ export class ProfileComponent {
   readonly profile$ = new BehaviorSubject<UserProfileDto | null>(null);
   readonly isFollowingLoading$ = new BehaviorSubject<boolean>(false);
 
+  pins = signal<PostMapPinDto[]>([]);
+
   activeTab = 0;
   currentUsername = this.authService.getUserName();
+  private pinsLoaded = false;
 
   constructor(private notification: TuiNotificationService) {
     this.route.paramMap
@@ -69,6 +74,7 @@ export class ProfileComponent {
         }
       });
   }
+
 
   isOwnProfile(profile: UserProfileDto): boolean {
     return profile.username === this.currentUsername;
@@ -100,7 +106,7 @@ export class ProfileComponent {
     this.dialogs.open(
       new PolymorpheusComponent(NetworkListComponent, this.injector),
       {
-        data: { username, type },
+        data: {username, type},
         size: 'm',
       }
     ).subscribe();
@@ -127,6 +133,25 @@ export class ProfileComponent {
       },
       error: () => {
         this.isFollowingLoading$.next(false);
+      }
+    });
+  }
+
+  onTabChange(index: number): void {
+    this.activeTab = index;
+    if (index === 1 && !this.pinsLoaded) {
+      this.loadMapPins();
+    }
+  }
+
+  private loadMapPins(): void {
+    const username = this.profile$.value?.username;
+    if (!username) return;
+
+    this.userService.getProfileMapPins(username).subscribe({
+      next: (pins) => {
+        this.pins.set(pins);
+        this.pinsLoaded = true;
       }
     });
   }

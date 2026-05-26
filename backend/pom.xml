@@ -5,7 +5,7 @@
 
     <groupId>at.ac.tuwien.sepr.groupphase</groupId>
     <artifactId>backend</artifactId>
-    <version>1.0.0-RC1</version>
+    <version>1.0.0-RC4</version>
     <name>loci</name>
     <description>Loci is a web-based platform for discovering and sharing geotagged photos on an interactive map. Images are automatically enriched with EXIF metadata and displayed as location-based content.</description>
 

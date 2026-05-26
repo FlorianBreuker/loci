@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.map.MapPostPinDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Image;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Post;
+import at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ImgBbRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PostRepository;
@@ -95,12 +96,14 @@ public class MapEndpointTest implements TestData {
         image.setImageUrl("http://imgbb.com/image.jpg");
         image.setLatitude(41.11);
         image.setLongitude(11.11);
+        image.setLocationAccuracy(LocationAccuracy.PRECISE);
 
         Post post = new Post();
         post.setAuthor(friendUser);
         post.setContent("I have friends");
         post.setImage(image);
         post.setCreatedAt(OffsetDateTime.now());
+
         postRepository.save(post);
     }
 
@@ -277,26 +280,42 @@ public class MapEndpointTest implements TestData {
         userRepository.save(user);
 
         Image img1 = new Image();
-        img1.setThumbUrl("http://imgbb.com/1"); img1.setMediumUrl("http://imgbb.com/1"); img1.setImageUrl("http://imgbb.com/1");
-        img1.setLatitude(48.2); img1.setLongitude(16.3); img1.setLocationAccuracy(at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy.PRECISE);
+        img1.setThumbUrl("http://imgbb.com/1");
+        img1.setMediumUrl("http://imgbb.com/1");
+        img1.setImageUrl("http://imgbb.com/1");
+        img1.setLatitude(48.2);
+        img1.setLongitude(16.3);
+        img1.setLocationAccuracy(at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy.PRECISE);
 
         Post post1 = new Post();
-        post1.setAuthor(user); post1.setContent("Nature post"); post1.setCreatedAt(OffsetDateTime.now()); post1.setImage(img1);
+        post1.setAuthor(user);
+        post1.setContent("Nature post");
+        post1.setCreatedAt(OffsetDateTime.now());
+        post1.setImage(img1);
 
         at.ac.tuwien.sepr.groupphase.backend.entity.PostTag pt1 = new at.ac.tuwien.sepr.groupphase.backend.entity.PostTag();
-        pt1.setTag(natureTag); pt1.setGenerated(false);
+        pt1.setTag(natureTag);
+        pt1.setGenerated(false);
         post1.addPostTag(pt1);
         postRepository.save(post1);
 
         Image img2 = new Image();
-        img2.setThumbUrl("http://imgbb.com/2"); img2.setMediumUrl("http://imgbb.com/2"); img2.setImageUrl("http://imgbb.com/2");
-        img2.setLatitude(48.3); img2.setLongitude(16.4); img2.setLocationAccuracy(at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy.PRECISE);
+        img2.setThumbUrl("http://imgbb.com/2");
+        img2.setMediumUrl("http://imgbb.com/2");
+        img2.setImageUrl("http://imgbb.com/2");
+        img2.setLatitude(48.3);
+        img2.setLongitude(16.4);
+        img2.setLocationAccuracy(at.ac.tuwien.sepr.groupphase.backend.entity.enums.LocationAccuracy.PRECISE);
 
         Post post2 = new Post();
-        post2.setAuthor(user); post2.setContent("City post"); post2.setCreatedAt(OffsetDateTime.now()); post2.setImage(img2);
+        post2.setAuthor(user);
+        post2.setContent("City post");
+        post2.setCreatedAt(OffsetDateTime.now());
+        post2.setImage(img2);
 
         at.ac.tuwien.sepr.groupphase.backend.entity.PostTag pt2 = new at.ac.tuwien.sepr.groupphase.backend.entity.PostTag();
-        pt2.setTag(cityTag); pt2.setGenerated(false);
+        pt2.setTag(cityTag);
+        pt2.setGenerated(false);
         post2.addPostTag(pt2);
         postRepository.save(post2);
 
@@ -314,7 +333,8 @@ public class MapEndpointTest implements TestData {
         MockHttpServletResponse response = mvcResult.getResponse();
         assertEquals(HttpStatus.OK.value(), response.getStatus());
 
-        List<MapPostPinDto> responsePins = jsonMapper.readValue(response.getContentAsString(), new tools.jackson.core.type.TypeReference<>() {});
+        List<MapPostPinDto> responsePins = jsonMapper.readValue(response.getContentAsString(), new tools.jackson.core.type.TypeReference<>() {
+        });
 
 
         assertEquals(1, responsePins.size(), "Only the post matching the user's tags should be returned");
