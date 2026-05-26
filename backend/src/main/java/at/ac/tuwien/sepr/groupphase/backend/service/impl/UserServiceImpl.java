@@ -289,13 +289,21 @@ public class UserServiceImpl implements UserService {
 
         LOGGER.debug("updateProfile usertags({})", tags);
         if (userProfileUpdateDto.locations() != null && userProfileUpdateDto.preferences() != null) {
-
             for (Tag tag : tags) {
-                UserTag userTag = new UserTag();
-                userTag.setTag(tag);
-                userTag.setUser(user);
-                userTag.setHidden(false);
-                user.addUserTag(userTag);
+                UserTag existingUserTag = user.getUserTags().stream()
+                    .filter(ut -> ut.getTag().equals(tag))
+                    .findFirst()
+                    .orElse(null);
+
+                if (existingUserTag != null) {
+                    existingUserTag.setHidden(false);
+                } else {
+                    UserTag userTag = new UserTag();
+                    userTag.setTag(tag);
+                    userTag.setUser(user);
+                    userTag.setHidden(false);
+                    user.addUserTag(userTag);
+                }
             }
         }
 
