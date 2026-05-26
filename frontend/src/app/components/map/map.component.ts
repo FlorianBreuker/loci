@@ -2,7 +2,6 @@ import {Component, inject, input, NgZone, OnInit, PLATFORM_ID} from '@angular/co
 import {isPlatformBrowser} from '@angular/common';
 import {PostMapPinDto} from "../../dtos/post-map-pin";
 import * as L from 'leaflet';
-import 'leaflet.markercluster';
 import {MAP_CONFIG} from '../map.config';
 import type {Marker, MarkerClusterGroup, MarkerOptions} from 'leaflet';
 import {DialogUrlService} from "../../services/dialog-url.service";
@@ -31,11 +30,12 @@ export class MapComponent implements OnInit {
 
   private map!: L.Map;
   private markerClusterGroup!: MarkerClusterGroup;
+  private leaflet!: typeof L;
   private maxScoreAllPins = 0;
   private mapReady = false;
 
-  ngOnInit(): void {
-    this.initMap();
+  async ngOnInit(): Promise<void> {
+    await this.initMap();
     this.mapReady = true;
     this.addMarkersToMap(this.pins());
   }
@@ -48,13 +48,15 @@ export class MapComponent implements OnInit {
   private async initMap(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    L.Icon.Default.imagePath = MAP_CONFIG.defaultImagePath;
+    await import('leaflet.markercluster');
 
+    this.leaflet = ((window as any).L ?? L) as typeof L;
+
+    L.Icon.Default.imagePath = MAP_CONFIG.defaultImagePath;
     this.map = L.map('map', {
       center: MAP_CONFIG.initialCenter,
       zoom: MAP_CONFIG.initialZoom,
     });
-
     L.tileLayer(MAP_CONFIG.tileLayerUrl, MAP_CONFIG.tileLayerOptions).addTo(this.map);
   }
 
@@ -76,7 +78,7 @@ export class MapComponent implements OnInit {
   }
 
   private createMarkerClusterGroup(): MarkerClusterGroup {
-    return L.markerClusterGroup({
+    return ((window as any).L as typeof L).markerClusterGroup({
       chunkedLoading: true,
       iconCreateFunction: (cluster) => {
         const childMarkers = cluster.getAllChildMarkers();
