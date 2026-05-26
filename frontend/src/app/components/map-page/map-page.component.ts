@@ -7,6 +7,7 @@ import {TuiChevron, TuiDataListWrapperComponent, TuiSegmented, TuiSelectDirectiv
 import {TuiDropdownContent, TuiIcon, TuiTextfieldComponent} from "@taiga-ui/core";
 import {MapComponent} from "../map/map.component";
 import {FormsModule} from "@angular/forms";
+import {LoadingFullComponent} from "../loading-full/loading-full.component";
 
 @Component({
   selector: 'app-map-page',
@@ -19,7 +20,8 @@ import {FormsModule} from "@angular/forms";
     TuiSelectDirective,
     TuiDataListWrapperComponent,
     TuiDropdownContent,
-    FormsModule
+    FormsModule,
+    LoadingFullComponent
   ],
   templateUrl: './map-page.component.html',
   styleUrl: './map-page.component.scss',
