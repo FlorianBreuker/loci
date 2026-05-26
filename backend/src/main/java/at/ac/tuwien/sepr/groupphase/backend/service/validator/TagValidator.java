@@ -35,10 +35,6 @@ public class TagValidator {
             validationErrors.add("Tag must not contain spaces");
         }
 
-        if (!tag.matches("[\\p{L}\\p{N} ]+")) {
-            validationErrors.add("Tag must not contain special characters");
-        }
-
         if (!validationErrors.isEmpty()) {
             throw new ValidationException("Validation of tag create failed", validationErrors);
         }

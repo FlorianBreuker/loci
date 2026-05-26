@@ -104,26 +104,26 @@ public class DataGenerator {
         LOGGER.debug("Generating tag entries...");
 
         List<String> genres = List.of(
-            "Animal", "Architecture", "Astrophotography",
-            "BlackAndWhite", "Cityscape", "Documentary",
-            "Event", "Fashion", "Food", "Landscape",
-            "Macro", "Nature", "Night", "Portrait",
-            "Product", "Sports", "StreetPhotography",
-            "Travel", "Urban", "Wildlife"
+            "animal", "architecture", "astrophotography",
+            "blackandwhite", "cityscape", "documentary",
+            "event", "fashion", "food", "landscape",
+            "macro", "nature", "night", "portrait",
+            "product", "sports", "streetphotography",
+            "travel", "urban", "wildlife"
         );
         List<String> continents = List.of(
-            "Africa", "Antarctica", "Asia",
-            "Europe", "NorthAmerica", "Oceania",
-            "SouthAmerica"
+            "africa", "antarctica", "asia",
+            "europe", "northamerica", "oceania",
+            "southamerica"
         );
         List<String> countries = List.of(
-            "Austria", "France", "Italy",
-            "Germany", "Spain", "Portugal",
-            "Greece", "Switzerland", "UnitedKingdom",
-            "Iceland", "Norway", "Japan",
-            "SouthKorea", "Thailand", "Indonesia",
-            "UnitedStates", "Canada", "Mexico",
-            "Brazil", "Australia"
+            "austria", "france", "italy",
+            "germany", "spain", "portugal",
+            "greece", "switzerland", "unitedkingdom",
+            "iceland", "norway", "japan",
+            "southkorea", "thailand", "indonesia",
+            "unitedstates", "canada", "mexico",
+            "brazil", "australia"
         );
         // Adding genres to the DataBase
         persistedTags.addAll(persistListOfTags(genres, TagType.CONTENT));
@@ -245,7 +245,7 @@ public class DataGenerator {
         boolean changed = false;
         for (int i = 0; i < users.size(); i++) {
             ApplicationUser current = users.get(i);
-            
+
             ApplicationUser target = users.get((i + 1) % users.size());
             boolean alreadyFollowingTarget = current.getFollowing().stream()
                 .anyMatch(f -> f.getUsername().equalsIgnoreCase(target.getUsername()));
