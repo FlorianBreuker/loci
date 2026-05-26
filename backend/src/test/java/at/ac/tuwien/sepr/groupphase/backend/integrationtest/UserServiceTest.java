@@ -149,41 +149,22 @@ public class UserServiceTest implements TestData {
     }
     @Test
     public void givenAdminUserWithPostsAndComments_whenBanUser_thenThrowsConflictAndContentIsUnchanged() {
-        ApplicationUser admin = new ApplicationUser();
-        admin.setEmail(ADMIN_USER_EMAIL);
-        admin.setUsername(ADMIN_USER_USERNAME);
-        admin.setDisplayName(ADMIN_USER_USERNAME);
-        admin.setPassword("password123");
-        admin.setIsAdmin(true);
-        admin.setIsBanned(false);
-        admin.setMemberSince(LocalDateTime.now());
-        admin = userRepository.save(admin);
-
-        Post adminPost = new Post();
-        adminPost.setContent("admin post");
-        adminPost.setCreatedAt(OffsetDateTime.now());
-        adminPost.setAuthor(admin);
-        adminPost = postRepository.save(adminPost);
-
-        Comment adminComment = new Comment();
-        adminComment.setContent("admin comment");
-        adminComment.setCreatedAt(OffsetDateTime.now().toLocalDateTime());
-        adminComment.setAuthor(admin);
-        adminComment.setPost(testPost);
-        adminComment = commentRepository.save(adminComment);
-
-        String adminUsername = admin.getUsername();
+        testUser.setIsAdmin(true);
+        testUser = userRepository.save(testUser);
+        testComment.setPost(secondPost);
+        testComment = commentRepository.save(testComment);
 
         assertThrows(
             ConflictException.class,
-            () -> userService.setBanOfUser(adminUsername, true)
+            () -> userService.setBanOfUser(testUser.getUsername(), true)
         );
 
-        ApplicationUser unchangedAdmin = userRepository.findByUsernameIgnoreCase(adminUsername).orElseThrow();
+        ApplicationUser unchangedAdmin = userRepository.findByUsernameIgnoreCase(testUser.getUsername()).orElseThrow();
 
         assertFalse(unchangedAdmin.getIsBanned());
-        assertTrue(postRepository.findById(adminPost.getId()).isPresent());
-        assertTrue(commentRepository.findById(adminComment.getId()).isPresent());
+        assertTrue(postRepository.findById(testPost.getId()).isPresent());
+        assertTrue(commentRepository.findById(testComment.getId()).isPresent());
+        assertEquals(2, postRepository.findAll().size());
+        assertEquals(2, commentRepository.findAll().size());
     }
-
 }
