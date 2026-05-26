@@ -18,8 +18,10 @@
 
           <div class="d-flex gap-4 mt-3 small fw-semibold">
             <span><b>{{ profile.postCount }}</b> Posts</span>
-            <span style="cursor: pointer;" (click)="openNetworkList(profile.username, 'followers')"><b>{{ profile.followerCount }}</b> Followers</span>
-            <span style="cursor: pointer;" (click)="openNetworkList(profile.username, 'following')"><b>{{ profile.followingCount }}</b> Following</span>
+            <span style="cursor: pointer;"
+                  (click)="openNetworkList(profile.username, 'followers')"><b>{{ profile.followerCount }}</b> Followers</span>
+            <span style="cursor: pointer;"
+                  (click)="openNetworkList(profile.username, 'following')"><b>{{ profile.followingCount }}</b> Following</span>
           </div>
         </div>
 
@@ -46,7 +48,7 @@
       </div>
 
       <div class="d-flex justify-content-center mb-4">
-        <tui-tabs [(activeItemIndex)]="activeTab">
+        <tui-tabs [(activeItemIndex)]="activeTab" (activeItemIndexChange)="onTabChange($event)">
           <button tuiTab class="d-inline-flex align-items-center">
             <tui-icon icon="@tui.image" class="me-2"/>
             Posts
@@ -83,7 +85,7 @@
             </div>
           }
           @case (1) {
-            <app-profile-map [username]="profile.username"/>
+            <app-map class="map" [pins]="pins()" />
           }
           @case (2) {
             <div class="text-center text-white-50 py-5">
