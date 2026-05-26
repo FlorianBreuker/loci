@@ -1,19 +1,11 @@
-import {Component, inject, NgZone, OnInit, signal} from '@angular/core';
-import * as L from 'leaflet';
-import 'leaflet.markercluster';
+import {Component, inject, input, NgZone, OnInit, output, signal} from '@angular/core';
 import {PostMapPinDto} from "../../dtos/post-map-pin";
-import {MapService} from "../../services/map.service";
-import {MAP_CONFIG} from "../map.config";
-import {TuiChevron, TuiDataListWrapperComponent, TuiSegmented, TuiSelectDirective} from "@taiga-ui/kit";
-import {TuiDropdownOptionsDirective, TuiIcon, TuiTextfield} from "@taiga-ui/core";
+import {Leaflet as L, MAP_CONFIG} from "../map.config";
+import type {Marker, MarkerClusterGroup, MarkerOptions} from 'leaflet';
 import {DialogUrlService} from "../../services/dialog-url.service";
 import {Router} from "@angular/router";
-import {FormsModule} from "@angular/forms";
-import {buildMapRequestDto, TimeRangeEnum} from "../../dtos/map";
 
-export type MapViewMode = 'friends' | 'foryou' | 'discover';
-
-interface CustomPinMarkerOptions extends L.MarkerOptions {
+interface CustomPinMarkerOptions extends MarkerOptions {
   customData: {
     thumbUrl: string;
     score: number;
@@ -22,75 +14,28 @@ interface CustomPinMarkerOptions extends L.MarkerOptions {
 
 @Component({
   selector: 'app-map',
-  imports: [
-    TuiSegmented,
-    TuiIcon,
-    TuiTextfield,
-    TuiSelectDirective,
-    FormsModule,
-    TuiDataListWrapperComponent,
-    TuiChevron,
-  ],
+  imports: [],
   templateUrl: './map.component.html',
   styleUrl: './map.component.scss',
 })
 export class MapComponent implements OnInit {
-  private readonly viewModes: MapViewMode[] = ['friends', 'foryou', 'discover'];
-  protected readonly possibleTimeRanges = Object.values(TimeRangeEnum)
+  readonly pins = input.required<PostMapPinDto[]>();
 
-  private readonly mapService = inject(MapService);
   private readonly dialogUrlService = inject(DialogUrlService);
   private readonly router = inject(Router);
   private readonly ngZone = inject(NgZone);
 
-  private pins = signal<PostMapPinDto[]>([]);
-  currentView = signal<MapViewMode>('friends');
-  activeIndex = signal<number>(0);
-  timeRange = signal<TimeRangeEnum>(TimeRangeEnum.Days7);
-  query = signal<string>("");
-
   private map!: L.Map;
-  private markerClusterGroup!: L.MarkerClusterGroup;
+  private markerClusterGroup!: MarkerClusterGroup;
+  private maxScoreAllPins = 0;
 
   ngOnInit(): void {
     this.initMap();
-    this.loadDataForView(this.currentView());
+    this.addMarkersToMap(this.pins());
   }
 
-  onTimeRangeChange(newRange: TimeRangeEnum) {
-    this.timeRange.set(newRange);
-    this.loadDataForView(this.currentView());
-  }
-
-  onSegmentChange(index: number): void {
-    this.activeIndex.set(index);
-    const selectedView = this.viewModes[index];
-    this.currentView.set(selectedView);
-    this.loadDataForView(selectedView);
-  }
-
-  private loadDataForView(view: MapViewMode): void {
-    let dataStream$;
-    let requestDto = buildMapRequestDto(this.query(), this.timeRange());
-
-    switch (view) {
-      case 'friends':
-        dataStream$ = this.mapService.fetchFriendsPosts(requestDto);
-        break;
-      case 'foryou':
-        dataStream$ = this.mapService.fetchForYouPosts(requestDto);
-        break;
-      case 'discover':
-        dataStream$ = this.mapService.fetchDiscoverPosts(requestDto);
-        break;
-    }
-
-    dataStream$.subscribe({
-      next: (pins: PostMapPinDto[]) => {
-        this.pins.set(pins);
-        this.addMarkersToMap(pins);
-      }
-    });
+  ngOnChanges(): void {
+    if (this.map) this.addMarkersToMap(this.pins());
   }
 
   private initMap(): void {
@@ -109,6 +54,8 @@ export class MapComponent implements OnInit {
       this.map.removeLayer(this.markerClusterGroup);
     }
 
+    this.maxScoreAllPins = Math.max(...pins.map(p => p.score || 0), 1);
+
     this.markerClusterGroup = this.createMarkerClusterGroup();
 
     pins.forEach((pin) => {
@@ -119,22 +66,27 @@ export class MapComponent implements OnInit {
     this.map.addLayer(this.markerClusterGroup);
   }
 
-  private createMarkerClusterGroup(): L.MarkerClusterGroup {
+  private createMarkerClusterGroup(): MarkerClusterGroup {
     return L.markerClusterGroup({
       chunkedLoading: true,
       iconCreateFunction: (cluster) => {
         const childMarkers = cluster.getAllChildMarkers();
-        const firstMarkerOptions = childMarkers[0].options as CustomPinMarkerOptions;
-        const clusterImageUrl = firstMarkerOptions.customData.thumbUrl;
+        const topMarker = childMarkers.reduce((best, marker) => {
+          const bestScore = (best.options as CustomPinMarkerOptions).customData?.score || 0;
+          const currentScore = (marker.options as CustomPinMarkerOptions).customData?.score || 0;
+          return currentScore > bestScore ? marker : best;
+        }, childMarkers[0]);
+
+        const clusterImageUrl = (topMarker.options as CustomPinMarkerOptions).customData.thumbUrl;
         const count = childMarkers.length;
 
-        const totalClusterLikes = childMarkers.reduce((sum, marker) => {
+        const totalScore = childMarkers.reduce((sum, marker) => {
           const options = marker.options as CustomPinMarkerOptions;
           return sum + (options.customData?.score || 0);
         }, 0);
 
-        const size = this.calculateMarkerSize(totalClusterLikes);
-        const badgeCount = count > 99 ? '99+' : count;
+        const size = this.calculateMarkerSize(totalScore);
+        const badgeCount = count > 9 ? '9+' : count;
 
         return L.divIcon({
           html: `
@@ -155,7 +107,7 @@ export class MapComponent implements OnInit {
     });
   }
 
-  private createPinMarker(pin: PostMapPinDto): L.Marker {
+  private createPinMarker(pin: PostMapPinDto): Marker {
     const size = this.calculateMarkerSize(pin.score);
 
     const markerOptions: CustomPinMarkerOptions = {
@@ -176,7 +128,7 @@ export class MapComponent implements OnInit {
     return marker;
   }
 
-  private attachClickEventToMarker(marker: L.Marker, pin: PostMapPinDto): void {
+  private attachClickEventToMarker(marker: Marker, pin: PostMapPinDto): void {
     marker.on('click', () => {
       this.ngZone.run(() => {
         const url = this.dialogUrlService.getPostDialogUrl(pin.postId.toString());
@@ -186,9 +138,9 @@ export class MapComponent implements OnInit {
   }
 
   private calculateMarkerSize(relevance: number): number {
-    const baseSize = 30;
-    const maxSize = 120;
-    const calculatedSize = baseSize + Math.sqrt(relevance) * 1.001;
-    return Math.min(maxSize, calculatedSize);
+    const minSize = 25;
+    const maxSize = 60;
+    const fraction = Math.sqrt(relevance / this.maxScoreAllPins);
+    return minSize + fraction * (maxSize - minSize);
   }
 }
