@@ -8,6 +8,7 @@ export interface UserProfileDto {
   postCount: number;
   followerCount: number;
   followingCount: number;
+  isBanned: boolean;
   recentPosts: PostPreviewDto[];
   isFollowing?: boolean;
 }

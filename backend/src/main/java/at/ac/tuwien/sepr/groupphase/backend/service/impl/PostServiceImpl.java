@@ -198,6 +198,25 @@ public class PostServiceImpl implements PostService {
             throw new AccessDeniedException("You do not have permission to delete this post.");
         }
 
+        for (ApplicationUser likedBy : new ArrayList<>(post.getLikedBy())) {
+            likedBy.getLikedPosts().remove(post);
+        }
+
+        postRepository.delete(post);
+    }
+
+    @Override
+    @Transactional
+    public void deletePostAsAdmin(Long id) throws NotFoundException {
+        LOGGER.debug("deletePost({}) by admin", id);
+
+        Post post = postRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("No post found with ID: " + id));
+
+        for (ApplicationUser likedBy : new ArrayList<>(post.getLikedBy())) {
+            likedBy.getLikedPosts().remove(post);
+        }
+
         postRepository.delete(post);
     }
 

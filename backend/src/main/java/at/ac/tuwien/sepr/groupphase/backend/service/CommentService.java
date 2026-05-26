@@ -27,7 +27,14 @@ public interface CommentService {
      * @param username user that wants to delete the comment
      * @param id the comment to delete
      */
-    void delete(String username, long id);
+    void delete(String username, Long id);
+
+    /**
+     * Deletes a comment as an admin.
+     *
+     * @param id the comment to delete
+     */
+    void deleteAsAdmin(Long id);
 
     /**
      * fetches the comments and their replies till the depth.

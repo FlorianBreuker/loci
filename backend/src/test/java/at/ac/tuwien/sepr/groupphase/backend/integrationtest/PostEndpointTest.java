@@ -44,6 +44,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -639,6 +640,33 @@ public class PostEndpointTest implements TestData {
         assertTrue(postRepository.findById(postId).isPresent());
     }
 
+    @Test
+    public void givenAdminRole_whenDeleteAsAdmin_then204AndPostRemoved() throws Exception {
+        Long postId = createPost();
+
+        MvcResult mvcResult = mockMvc.perform(delete(POST_BASE_URI + "/admin/" + postId)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, ADMIN_ROLES)))
+            .andReturn();
+
+        assertEquals(HttpStatus.NO_CONTENT.value(), mvcResult.getResponse().getStatus());
+        assertTrue(postRepository.findById(postId).isEmpty());
+    }
+
+    @Test
+    public void givenUserRole_whenDeleteAsAdmin_then403AndPostUntouched() throws Exception {
+        Long postId = createPost();
+
+        MvcResult mvcResult = mockMvc.perform(delete(POST_BASE_URI + "/admin/" + postId)
+                .header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(DEFAULT_USER_USERNAME, USER_ROLES)))
+            .andReturn();
+
+        assertEquals(HttpStatus.FORBIDDEN.value(), mvcResult.getResponse().getStatus());
+        assertFalse(postRepository.findById(postId).isEmpty());
+    }
+
+
+
+
     private ApplicationUser createUser(String username, String displayName, String email) {
         ApplicationUser user = new ApplicationUser();
         user.setUsername(username);
@@ -665,4 +693,6 @@ public class PostEndpointTest implements TestData {
 
         return post;
     }
+
+
 }

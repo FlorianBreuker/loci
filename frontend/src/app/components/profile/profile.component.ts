@@ -4,9 +4,9 @@ import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {UserService} from '../../services/user.service';
 import {UserProfileDto} from '../../dtos/user-profile';
-import {TuiAvatar, TuiButtonLoading, TuiTabs} from '@taiga-ui/kit';
+import {TUI_CONFIRM, TuiAvatar, TuiButtonLoading, TuiConfirmData, TuiTabs} from '@taiga-ui/kit';
 import {BehaviorSubject, EMPTY, switchMap, tap} from 'rxjs';
-import {TuiButton, TuiDialogService, TuiIcon} from '@taiga-ui/core';
+import {TuiButton, TuiDialogService, TuiIcon, TuiNotificationService} from '@taiga-ui/core';
 import {PolymorpheusComponent} from '@taiga-ui/polymorpheus';
 import {SettingsComponent} from '../settings/settings.component';
 import {AuthService} from '../../services/auth.service';
@@ -48,7 +48,7 @@ export class ProfileComponent {
   currentUsername = this.authService.getUserName();
   private pinsLoaded = false;
 
-  constructor() {
+  constructor(private notification: TuiNotificationService) {
     this.route.paramMap
       .pipe(
         switchMap(params => {
@@ -153,6 +153,58 @@ export class ProfileComponent {
         this.pins.set(pins);
         this.pinsLoaded = true;
       }
+    });
+  }
+
+  protected isAdmin(): boolean {
+    return (this.authService.getUserRole() === 'ADMIN');
+  }
+
+  banProfile(profile: UserProfileDto) {
+    const data: TuiConfirmData = {
+      content: 'Are you sure you want to ban ' + profile.username + "?<br>" +
+        'This will delete all Posts and Comments of that user.',
+      yes: 'Ban',
+      no: 'Cancel',
+    };
+
+    this.dialogs
+      .open<boolean>(TUI_CONFIRM, {
+        label: 'Ban User?',
+        size: 's',
+        data,
+      }).subscribe((confirmed) => {
+      if (confirmed) {
+        this.userService.banUser(profile.username).subscribe({
+          next: () => {
+            this.notification.open('User banned successfully.', {
+              label: 'Banned:',
+              appearance: 'positive',
+              autoClose: 3000,
+            }).subscribe();
+            profile.isBanned = true;
+            this.router.navigateByUrl('/', {skipLocationChange: true}).then(() => {
+              this.router.navigate(['/profile', profile.username]);
+            });
+          },
+        });
+      }
+    });
+  }
+
+  unbanProfile(profile: UserProfileDto) {
+    this.userService.unbanUser(profile.username).subscribe({
+      next: () => {
+        this.notification.open('User unbanned successfully.', {
+          label: 'Unbanned:',
+          appearance: 'positive',
+          autoClose: 3000,
+        }).subscribe();
+        profile.isBanned = false;
+        this.router.navigateByUrl('/', {skipLocationChange: true}).then(() => {
+          this.router.navigate(['/profile', profile.username]);
+        });
+      },
     });
   }
 }

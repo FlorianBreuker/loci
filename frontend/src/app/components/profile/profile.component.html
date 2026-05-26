@@ -44,6 +44,29 @@
             (click)="toggleFollow()">
             {{ profile.isFollowing ? 'Unfollow' : 'Follow' }}
           </button>
+          @if (isAdmin()) {
+            @if (profile.isBanned) {
+              <button
+                tuiButton
+                type="button"
+                appearance="secondary"
+                size="m"
+                (click)="unbanProfile(profile)"
+              >
+                Unban User
+              </button>
+            } @else {
+              <button
+                tuiButton
+                type="button"
+                appearance="accent"
+                size="m"
+                (click)="banProfile(profile)"
+              >
+                Ban User
+              </button>
+            }
+          }
         }
       </div>
 
@@ -66,6 +89,12 @@
         </tui-tabs>
       </div>
 
+      @if (profile.isBanned) {
+        <div class="fw-bold">
+          <p style="font-size: 32px;">The user has been banned</p>
+        </div>
+
+      } @else {
       <div class="tab-content">
         @switch (activeTab) {
           @case (0) {
@@ -98,6 +127,7 @@
           }
         }
       </div>
+      }
     </div>
   </div>
 } @else {

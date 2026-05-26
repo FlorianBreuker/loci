@@ -82,8 +82,8 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     @Transactional
-    public void delete(String username, long id) {
-        LOGGER.trace("delete({})", id);
+    public void delete(String username, Long id) {
+        LOGGER.trace("delete({}) as user ({})", id, username);
 
         Comment comment = commentRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("No comment found with id: " + id));
@@ -94,6 +94,23 @@ public class CommentServiceImpl implements CommentService {
         if (!isCommentAuthor && !isPostAuthor) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to delete this comment");
         }
+
+        if (comment.getParent() != null) {
+            comment.getParent().getReplies().remove(comment);
+        } else {
+            comment.getPost().getComments().remove(comment);
+        }
+
+        commentRepository.delete(comment);
+    }
+
+    @Override
+    @Transactional
+    public void deleteAsAdmin(Long id) {
+        LOGGER.trace("deleteAsAdmin({})", id);
+
+        Comment comment = commentRepository.findById(id)
+            .orElseThrow(() -> new NotFoundException("No comment found with id: " + id));
 
         if (comment.getParent() != null) {
             comment.getParent().getReplies().remove(comment);

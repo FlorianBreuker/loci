@@ -62,4 +62,11 @@ public class CommentEndpoint {
 
         return commentService.getCommentReplies(id, depth);
     }
+
+    @Secured("ROLE_ADMIN")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/admin/{id}")
+    public void deleteAsAdmin(@PathVariable("id") Long id) {
+        commentService.deleteAsAdmin(id);
+    }
 }
