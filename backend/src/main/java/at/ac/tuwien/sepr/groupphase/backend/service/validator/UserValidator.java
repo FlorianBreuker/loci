@@ -3,11 +3,9 @@ package at.ac.tuwien.sepr.groupphase.backend.service.validator;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserProfileUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
-import at.ac.tuwien.sepr.groupphase.backend.entity.enums.TagType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ApplicationUserRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.TagRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,12 +20,10 @@ public class UserValidator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ApplicationUserRepository applicationUserRepository;
     private final PasswordEncoder passwordEncoder;
-    private final TagRepository tagRepository;
 
-    public UserValidator(ApplicationUserRepository applicationUserRepository, PasswordEncoder passwordEncoder, TagRepository tagRepository) {
+    public UserValidator(ApplicationUserRepository applicationUserRepository, PasswordEncoder passwordEncoder) {
         this.applicationUserRepository = applicationUserRepository;
         this.passwordEncoder = passwordEncoder;
-        this.tagRepository = tagRepository;
     }
 
     /**
@@ -60,9 +56,6 @@ public class UserValidator {
             conflictErrors.add("Username is already taken");
         }
 
-        validateTags(user.preferences(), TagType.CONTENT, "Preferences", validationErrors);
-        validateTags(user.locations(), TagType.LOCATION, "Locations", validationErrors);
-
         if (!user.password().equals(user.confirmPassword())) {
             validationErrors.add("Password and confirm password do not match");
         }
@@ -87,11 +80,8 @@ public class UserValidator {
 
         List<String> validationErrors = new ArrayList<>();
 
-        if (user.preferences() != null) {
-            validateTags(user.preferences(), TagType.CONTENT, "Preferences", validationErrors);
-        }
-        if (user.locations() != null) {
-            validateTags(user.locations(), TagType.LOCATION, "Locations", validationErrors);
+        if (user.biography() != null && user.biography().isBlank()) {
+            validationErrors.add("Biography must not be blank");
         }
 
         if (!validationErrors.isEmpty()) {
@@ -128,36 +118,6 @@ public class UserValidator {
 
         if (!conflictErrors.isEmpty()) {
             throw new ConflictException("Validation of user password change failed", conflictErrors);
-        }
-    }
-
-    private void validateTags(String[] tags, TagType expectedType, String fieldName, List<String> errors) {
-        if (tags == null) {
-            return;
-        }
-
-        List<String> unknownTags = new ArrayList<>();
-        boolean containsEmptyValue = false;
-
-        for (String tag : tags) {
-            if (tag == null || tag.isBlank()) {
-                containsEmptyValue = true;
-                continue;
-            }
-
-            String normalized = tag.trim();
-
-            if (!tagRepository.existsByNameAndType(normalized, expectedType)) {
-                unknownTags.add(normalized);
-            }
-        }
-
-        if (!unknownTags.isEmpty()) {
-            errors.add(fieldName + " contains unknown tags: " + String.join(", ", unknownTags));
-        }
-
-        if (containsEmptyValue) {
-            errors.add(fieldName + " must not contain empty values");
         }
     }
 

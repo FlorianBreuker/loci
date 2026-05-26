@@ -469,7 +469,6 @@ public class UserEndpointTest implements TestData {
                 .param("biography", "Just a test user.")
                 .param("preferences", TEST_PREFERENCES)
                 .param("locations", TEST_LOCATIONS))
-            .andDo(print())
             .andReturn();
 
         MockHttpServletResponse response = mvcResult.getResponse();

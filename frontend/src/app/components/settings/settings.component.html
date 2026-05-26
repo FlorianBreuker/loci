@@ -90,7 +90,6 @@
               tuiInputChip
               placeholder="Select genres"
               [formControl]="profileForm.controls.preferences"
-              (blur)="sanitizePreferences()"
             />
 
             <tui-input-chip *tuiItem />
@@ -113,7 +112,6 @@
               tuiInputChip
               placeholder="Select locations"
               [formControl]="profileForm.controls.locations"
-              (blur)="sanitizeLocations()"
             />
 
             <tui-input-chip *tuiItem />

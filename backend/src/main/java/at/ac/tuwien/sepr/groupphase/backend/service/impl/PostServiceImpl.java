@@ -98,6 +98,11 @@ public class PostServiceImpl implements PostService {
             .orElseThrow(() -> new UsernameNotFoundException("No user found with username: " + username));
 
         Post post = postMapper.postCreateDtoToEntity(dto);
+
+        if (dto.content() != null) {
+            applyManualTags(post, dto.content());
+        }
+
         post.setAuthor(author);
 
         if (dto.content() != null && !dto.content().isBlank()) {

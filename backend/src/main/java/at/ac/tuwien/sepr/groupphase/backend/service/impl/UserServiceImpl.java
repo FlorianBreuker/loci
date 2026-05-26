@@ -63,7 +63,6 @@ public class UserServiceImpl implements UserService {
     private final UserValidator userValidator;
     private final TagService tagService;
     private final PostRepository postRepository;
-    private final CommentRepository commentRepository;
 
     @Autowired
     public UserServiceImpl(
@@ -74,7 +73,7 @@ public class UserServiceImpl implements UserService {
         UserMapper userMapper,
         UserValidator userValidator,
         TagService tagService,
-        PostRepository postRepository, CommentRepository commentRepository) {
+        PostRepository postRepository) {
         this.userRepository = userRepository;
         this.imgBbRepository = imgBbRepository;
         this.passwordEncoder = passwordEncoder;
@@ -83,7 +82,6 @@ public class UserServiceImpl implements UserService {
         this.userValidator = userValidator;
         this.tagService = tagService;
         this.postRepository = postRepository;
-        this.commentRepository = commentRepository;
     }
 
     @Override
@@ -227,7 +225,6 @@ public class UserServiceImpl implements UserService {
             targetUser.getFollowers().size(),
             targetUser.getFollowing().size(),
             isFollowing,
-            targetUser.getIsBanned(),
             recentPosts
         );
     }
@@ -294,14 +291,7 @@ public class UserServiceImpl implements UserService {
 
         LOGGER.debug("updateProfile usertags({})", tags);
         if (userProfileUpdateDto.locations() != null && userProfileUpdateDto.preferences() != null) {
-
-            for (Tag tag : tags) {
-                UserTag userTag = new UserTag();
-                userTag.setTag(tag);
-                userTag.setUser(user);
-                userTag.setHidden(false);
-                user.addUserTag(userTag);
-            }
+            applyUserTags(user, tags);
         }
 
         userRepository.save(user);
@@ -432,6 +422,29 @@ public class UserServiceImpl implements UserService {
         userRepository.findByUsernameIgnoreCase(username)
             .orElseThrow(() -> new NotFoundException("No user found with username: " + username));
         return postRepository.findMapPinsByUsername(username, LocationAccuracy.HIDDEN);
+    }
+
+    private void applyUserTags(ApplicationUser user, List<Tag> tags) {
+        for (UserTag tag : new ArrayList<>(user.getUserTags())) {
+            user.removeUserTag(tag);
+        }
+
+        for (Tag tag : tags) {
+            UserTag existingUserTag = user.getUserTags().stream()
+                .filter(ut -> ut.getTag().equals(tag))
+                .findFirst()
+                .orElse(null);
+
+            if (existingUserTag != null) {
+                existingUserTag.setHidden(false);
+            } else {
+                UserTag userTag = new UserTag();
+                userTag.setTag(tag);
+                userTag.setUser(user);
+                userTag.setHidden(false);
+                user.addUserTag(userTag);
+            }
+        }
     }
 
     @Override
