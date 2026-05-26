@@ -51,4 +51,8 @@
   <tui-data-list-wrapper *tuiDropdown [items]="possibleTimeRanges"/>
 </tui-textfield>
 
-<app-map class="map" [pins]="pins()"/>
+@defer (on immediate) {
+  <app-map class="map" [pins]="pins()" />
+} @placeholder {
+  <app-loading-full/>
+}
